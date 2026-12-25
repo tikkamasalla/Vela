@@ -284,6 +284,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 
 - Directions by car, foot, bike or transit, from where you are or any start you pick. A drive is asked for
   when a place's page opens, so its time and line are there at the tap.
+- A route over a ferry says so, names the ferry in its steps, and draws the crossing as a dashed line.
 - A drive follows Google's route, which knows traffic and closures, with or without stops. Street
   names, lanes and exits come from open data. With Google off the route comes from open routers,
   and keeps off farm tracks.

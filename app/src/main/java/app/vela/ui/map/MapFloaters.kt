@@ -64,6 +64,7 @@ internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: Sh
         resultsUp = state.results.isNotEmpty() && state.selected == null && !searchOpen,
         sheet = sheet,
     )
+    PublishFerryLegs(state.activeRoute)
     // Driving mode's bar and buttons (issue #727); it draws only while the gates let it.
     DrivingChrome(state, vm)
     if (state.replaying && !state.demoDriving) ReplayControls(state, vm)

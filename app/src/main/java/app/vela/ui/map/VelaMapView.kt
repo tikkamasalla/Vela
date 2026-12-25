@@ -2287,6 +2287,8 @@ fun VelaMapView(
 
     IndoorMapEffect(indoor, mapRef, styleRef, darkTheme, navMode, context)
 
+    FerryLegEffect(styleRef)
+
     // Transit itinerary preview (issue #233): draw/clear the expanded chooser row's legs.
     val transitShapesVersion = TransitShapes.version.intValue
     LaunchedEffect(transitPreview, styleRef, transitShapesVersion, darkTheme) {

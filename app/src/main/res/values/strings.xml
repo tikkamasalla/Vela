@@ -2773,4 +2773,6 @@
     <string name="indoor_level">Level %1$s</string>
     <string name="settings_indoor_plans">Indoor plans</string>
     <string name="settings_indoor_plans_hint">Shows the floors and shops inside malls, stations and airports when you zoom in on one, where OpenStreetMap has them. Asks an OpenStreetMap server for the spot.</string>
+    <string name="route_has_ferry">Includes a ferry</string>
+    <string name="route_ferry_notice">This route includes a ferry</string>
 </resources>
