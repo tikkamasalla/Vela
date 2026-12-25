@@ -13,6 +13,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Road numbers look like the road's own sign in 133 countries: Interstate, US route and state signs,
   Canada's provinces and maple leaf, France's red, Germany's hexagon, China's green board, Japan's
   triangle. They are calmer at night and larger in a drive, and the turn card shows the same signs.
+- The map's colors follow the zoom: streets are quiet in a wide view and stand out up close, fields
+  and campuses have their own tint, and railways have cross ties. In a drive the ground is plainer and
+  the roads stand out more, by day and by night.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.
 - "Place icons on the map" draws businesses and landmarks from Vela data (open data, the default),
