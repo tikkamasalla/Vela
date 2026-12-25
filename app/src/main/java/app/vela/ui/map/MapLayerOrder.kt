@@ -47,6 +47,8 @@ object MapLayerOrder {
     const val ROAD_SHIELD_US = "road_shield_us"
     const val EXIT_SHIELD = "vela-exit-shield"
     const val SATELLITE = "vela-sat"
+    /** The topographic map, in the photo's place ([TopoMap]); the two are never on together. */
+    const val TOPO = "vela-topo"
     const val SATELLITE_ROADS = "vela-sat-roads"
 
     /** The route line's pieces, each with an outline under it (`<id>-ol`). */
@@ -153,7 +155,7 @@ object MapLayerOrder {
         // With imagery on they sit on it, or it buries them.
         Group("transit lines", 54, setOf("vela-transit", "vela-transit-lines"), highest = 64),
         Group("3D buildings", 60, setOf("building-3d")),
-        Group("satellite imagery", 62, setOf(SATELLITE, "vela-sat-deep", SATELLITE_ROADS)),
+        Group("satellite imagery", 62, setOf(SATELLITE, "vela-sat-deep", SATELLITE_ROADS, TOPO)),
         // Beside the traffic and the drawn shapes, in the order they are switched on.
         Group("lines of the open stop", 63, setOf("vela-stop-lines", "vela-stop-lines-casing"), highest = 66),
         Group("traffic raster", 64, setOf(TRAFFIC)),
@@ -414,7 +416,7 @@ object MapLayerOrder {
         return mine < 0 || (routeTop >= 0 && mine < routeTop)
     }
 
-    private fun satelliteTop(stack: LayerStack): String? = stack.firstOf(SATELLITE_ROADS, SATELLITE)
+    private fun satelliteTop(stack: LayerStack): String? = stack.firstOf(SATELLITE_ROADS, SATELLITE, TOPO)
 
     /** The traffic raster: on the imagery, else above the roads and buildings. */
     fun traffic(stack: LayerStack): Slot =
