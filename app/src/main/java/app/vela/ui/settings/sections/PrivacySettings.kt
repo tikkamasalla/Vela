@@ -115,10 +115,10 @@ internal fun PrivacySettingsScreen(vm: app.vela.ui.map.MapViewModel, onBack: () 
         Spacer(Modifier.height(8.dp))
         SettingsGroup {
             app.vela.ui.settings.ToggleRow(
-                label = stringResource(R.string.settings_bing_street),
-                checked = app.vela.ui.BingStreetPref.on.value,
-                onCheckedChange = { app.vela.ui.BingStreetPref.set(context, it) },
-                hint = stringResource(R.string.settings_bing_street_hint),
+                label = stringResource(R.string.settings_bing_details),
+                checked = app.vela.ui.BingDetailsPref.on.value,
+                onCheckedChange = { app.vela.ui.BingDetailsPref.set(context, it) },
+                hint = stringResource(R.string.settings_bing_details_hint),
             )
         }
         MapsLinksGroup()

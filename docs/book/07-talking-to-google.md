@@ -573,6 +573,14 @@ the map comes to rest one request brings the tiles the view lacks and what the n
 most. Every tile covers its own square and nothing else, so where none lies, offline, or after a
 refusal, OpenStreetMap's ground shows as before. SPEC 6.5 has the layers and colors.
 
+Some places come back with no hours, phone or website from Google, and with Google off most do.
+"Fill missing details from Bing" (Settings > Privacy, on by default) asks Bing Maps for what is
+still missing once Google has finished, one request per place with no key and no cookie. It fills
+empty fields only, the page says "Some details from Bing", and a candidate counts only when its
+name agrees and it is within 75 m, or within 1 km at the same house number and street. After a
+refusal Vela leaves Bing alone for 30 minutes
+([SPEC 5.9](../../SPEC.md#59-missing-details-from-bing)).
+
 ### The request counter
 
 `core/net/GoogleUsage` counts every request the phone sends to a Google host, by purpose and by

@@ -44,6 +44,8 @@ Settings opens over the map as a list of fourteen pages with a search field abov
   Google session, "Street pictures from Bing", the request counter, Google Maps links, Clear history
 - Privacy: "Use Vela without Google" with what still goes out under it (short Google Maps links,
   traffic colors from Bing), every switch for what Google is used for in one list, the
+  Google session, "Fill missing details from Bing", the request counter, Google Maps links, Clear
+  history
   ([chapter 7](07-talking-to-google.md)).
 - Performance: what loads ahead of time, how the map is drawn, and "Use less data", which leaves out most photos
   and other extras on any network the way a satellite link does.

@@ -257,6 +257,10 @@ data class Calibration(
     val airportWaitKeys: Map<String, String> = emptyMap(),
     // Bing's traffic tiles (SPEC 6.3, Rasters) without their hosts, which are compiled in; {quadkey} the tile.
     val bingTrafficPath: String = app.vela.core.tiles.BingTraffic.DEFAULT_PATH,
+    // The Bing Maps page that lists one place (SPEC 5.9), without its host, which is compiled in
+    // (`BingPlaces.HOST`): {QUERY} the place's name and address, {LAT} {LNG} its point, {N} {S} {E}
+    // {W} the box around it.
+    val bingPlacePath: String = app.vela.core.data.BingPlaces.DEFAULT_PATH,
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

@@ -343,6 +343,8 @@ class CalibrationStore @Inject constructor(
                 airportWaitKeys = (o["airportWaitKeys"] as? JsonObject)?.mapNotNull { (iata, v) -> (v as? JsonPrimitive)?.content?.trim()?.ifEmpty { null }?.let { iata to it } }?.toMap() ?: d.airportWaitKeys,
                 bingTrafficPath = str("bingTrafficPath", d.bingTrafficPath)
                     .takeIf { app.vela.core.tiles.BingTraffic.usablePath(it) } ?: d.bingTrafficPath,
+                bingPlacePath = str("bingPlacePath", d.bingPlacePath)
+                    .takeIf(app.vela.core.data.BingPlaces::usablePath) ?: d.bingPlacePath,
             )
         }.getOrNull()
 
