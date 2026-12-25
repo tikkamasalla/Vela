@@ -2413,6 +2413,7 @@ fun VelaMapView(
     val accentTrains = transitTrains && linesSettled && transitLines.none { it.kind == app.vela.core.data.transit.Transitous.Kind.TRAIN }
     val driveNavNow = driveLive && navDriveMode
 
+    val drive3d = app.vela.ui.DriveView3d.on.value && navMode && (navDriveMode || Drive3dState.walking.value) && !app.vela.ui.PipMode.active.value
     // The effects that keep the map's layers in step, in a function of their own for the method size
     // (SPEC 15, Method size). The lines inside keep their indentation.
     @Composable @DoNotInline fun MapLayerEffects() {
@@ -2562,7 +2563,6 @@ fun VelaMapView(
             ),
         )
     }
-    val drive3d = app.vela.ui.DriveView3d.on.value && navMode && (navDriveMode || Drive3dState.walking.value) && !app.vela.ui.PipMode.active.value
     // Light or dark matters only to a bubble that shows a light or stop sign (its drawn frame).
     LaunchedEffect(navTurnCallout, styleRef, navMode, navTurnCallout?.control?.let { darkTheme }, drive3d) {
         val style = styleRef ?: return@LaunchedEffect
@@ -6964,8 +6964,6 @@ fun VelaMapView(
                 puckMesh.draw(c.nativeCanvas, size.width / 2f, size.height / 2f, size.width, puckMeshRot.floatValue, puckMeshTilt.floatValue)
             }
         }
-    } else if (puckOverlayOn.value && walkDot) {
-        WalkDot(puckOverlayX, puckOverlayY, puckOverlaySquash, puckOverlayRot, navNorthUpOn)
     }
     @Composable @DoNotInline fun DrawPuckPicture() {
         val puckKey = app.vela.ui.PuckStyle.key()
@@ -6995,6 +6993,8 @@ fun VelaMapView(
         )
     ) {
         // Drawn: the hatchback or the coupe. A phone that cannot falls through to the simple car.
+    } else if (puckOverlayOn.value && walkDot) {
+        WalkDot(puckOverlayX, puckOverlayY, puckOverlaySquash, puckOverlayRot, navNorthUpOn)
     } else if (puckOverlayOn.value) { if (puckMesh != null) DrawPuckModel(puckMesh) else DrawPuckPicture() }
     if (PuckPicker.open.value) PuckPickerDialog(onClose = { PuckPicker.open.value = false })
     }
