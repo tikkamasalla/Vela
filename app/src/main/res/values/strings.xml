@@ -2769,4 +2769,8 @@
     <string name="safety_ov_low">Low</string>
     <string name="safety_ov_moderate">Moderate</string>
     <string name="safety_ov_high">High</string>
+    <!-- Indoor plans (SPEC 6.4a) -->
+    <string name="indoor_level">Level %1$s</string>
+    <string name="settings_indoor_plans">Indoor plans</string>
+    <string name="settings_indoor_plans_hint">Shows the floors and shops inside malls, stations and airports when you zoom in on one, where OpenStreetMap has them. Asks an OpenStreetMap server for the spot.</string>
 </resources>
