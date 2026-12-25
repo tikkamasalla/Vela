@@ -31,7 +31,7 @@ class LaneCloseup3dTest {
             PaintedRoads.Way(mapOf("highway" to "secondary", "lanes" to "2", "name" to "B Street"), listOf(at(0.0, 300.0), at(0.0, 0.0), at(0.0, -300.0))),
         ),
         listOf(PaintedRoads.Node(mapOf("highway" to "crossing", "crossing" to "marked"), at(-12.0, 0.0))),
-    ).map(PaintedRoadsLayer::feature)
+    ).map { PaintedRoadsLayer.feature(it) }
 
     private fun find(vararg valid: Boolean): LaneFinder.Result {
         val a = LaneCloseup3d.approachOf(turn(*valid), 600.0, null, route, cum)!!
@@ -46,8 +46,8 @@ class LaneCloseup3dTest {
         val ring = r.highlight.single()
         val across = ring.map { (it.lat - LAT) * ky }
         val along = ring.map { (it.lng - LNG) * kx }
-        // The lanes are 3.3 m wide, the route line in the middle of the road: the right one runs from 1.65 to about 5 m right of it.
-        assertTrue("$across", across.all { it in -5.3..-1.6 })
+        // The street paint cuts such a street to 12.2 m, so its lanes are 4.1 m wide: with the route line in the middle the right one runs from 2.05 to 6.2 m right of it.
+        assertTrue("$across", across.all { it in -6.4..-1.9 })
         assertTrue("$along", along.max() in -15.0..-12.0 && along.min() < -55.0)
     }
 

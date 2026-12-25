@@ -3736,10 +3736,11 @@ fun VelaMapView(
     }
 
     StreetPaintEffect(
-        styleRef, mapRef, mapView, darkTheme || amoled, navMode, driving = navMode && navDriveMode, planned = !navMode && navDriveMode,
+        styleRef, mapRef, mapView, darkTheme || amoled, navMode, driving = navMode && navDriveMode, planned = !navMode && navDriveMode, view3d = drive3d,
         PaintRoute(routePolyline.size, { m -> pointAtMeters(routePolyline, routeCum, m).first }, { navPuck.progressM.takeIf { navPuck.engaged && routePolyline.size >= 2 } }),
         myLocation, mapLifecycle,
     )
+    DriveWidthsEffect(styleRef, drive = driveLive && navDriveMode, view3d = drive3d)
 
     // Nav puck motion model (Google-style): a per-frame ticker glides the displayed
     // position forward along the route. Two pieces, both copied from how Google's puck
@@ -10454,18 +10455,18 @@ private fun syncOnewayTwins(style: StyleLayers) {
  *
  * The 3D drive view draws them [wider] times that, past the usual limits by [capScale].
  */
-internal fun widenStreets(style: StyleLayers, wider: Double = 1.0, capScale: Double = 1.0, paved: Boolean = false) {
+internal fun widenStreets(style: StyleLayers, wider: Double = 1.0, capScale: Double = 1.0, paved: Boolean = false, paved: Boolean = false, drive: Boolean = false) {
     val scale = roadWidthScale() * wider
     val edges = roadEdgesOn() && !app.vela.ui.MapColors.classic()
     val oneway = Expression.neq(Expression.coalesce(Expression.get("oneway"), Expression.literal(0)), Expression.literal(0))
     runCatching {
         // [paved]: the roads on the ground lie under the pavement, the bridges and tunnels do not.
         for (under in if (paved) listOf(false, true) else listOf(null)) for (cls in RoadWidths.BASE.keys) {
-            val twoWayM = RoadWidths.WIDTH_M.getValue(cls) * scale
-            val oneWayM = (RoadWidths.ONEWAY_WIDTH_M[cls] ?: RoadWidths.WIDTH_M.getValue(cls)) * scale
+            val twoWayM = RoadWidths.meters(cls, oneway = false, drive) * scale
+            val oneWayM = RoadWidths.meters(cls, oneway = true, drive) * scale
             val zs = (10..40).map { it / 2.0 } // z5 .. z20 every half level
             fun at(z: Double, realM: Double) = if (under == true) RoadWidths.underPavement(cls, realM != twoWayM, realM, z) else realM
-            fun fillAt(z: Double, realM: Double) = RoadWidths.fill(cls, z, at(z, realM, capScale))
+            fun fillAt(z: Double, realM: Double) = RoadWidths.fill(cls, z, at(z, realM, capScale), capScale)
             fun casingAt(z: Double, realM: Double) = RoadWidths.casing(cls, z, at(z, realM), edges, capScale)
             // A one-way piece of a major class is usually one carriageway of a divided road, which
             // OSM draws as two ways: each at the whole road's width made a blob twice the road with
@@ -10535,6 +10536,17 @@ private fun DriveGroundEffect(styleRef: Style?, dark: Boolean, amoled: Boolean, 
     }
 }
 
+/** A drive's wider streets on the loaded style, and the browse map's back after it. The 3D view has widths of its own ([DriveLook3d]) and puts
+ *  the browse map's back when it ends, and so does the pavement when a drive begins, so this comes after both. */
+@Composable
+private fun DriveWidthsEffect(styleRef: Style?, drive: Boolean, view3d: Boolean) {
+    LaunchedEffect(drive, view3d, styleRef) {
+        val style = styleRef ?: return@LaunchedEffect
+        // Only a style painted as the Vela look has these widths.
+        if (!view3d && style.getLayer(MapGround.FAR_LAYER) != null) runCatching { widenStreets(StyleHost(style), drive = drive) }
+    }
+}
+
 /** The per-theme colors of Vela's own symbol and dot layers, on every look. */
 private fun applyVelaLayerColors(style: StyleLayers, dark: Boolean, amoled: Boolean) {
     // Ambient Google-POI labels match the ICON's category color, Google-style: saturated in light,
@@ -10597,7 +10609,7 @@ internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = 
         else -> applyLight(style) // Contrast by day draws as Modern
     }
     applyWaterLabels(style, dark || amoled)
-    widenStreets(style)
+    widenStreets(style, drive = drive)
     paintGround(style, dark, amoled, drive)
     // Country and city names in the reader's language (issue #598). Here rather than in the four
     // palette functions: the text does not change with the colors, and a language change recreates

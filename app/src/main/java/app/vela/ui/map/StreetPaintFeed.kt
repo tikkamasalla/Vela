@@ -35,6 +35,9 @@ internal class StreetPaintFeed private constructor(private val supply: PaintSupp
     @Volatile var shown: Shown? = null
         private set
     private var seen = -1
+    /** Whether a drive's crosswalks are cut to the wider streets it has seen flat ([RoadWidths.DRIVE_WIDTH_M]) or to the map's own widths. */
+    @Volatile var wide = drive
+    private var madeWide = wide
 
     /** Counts up when squares or Google's street tiles came, or the map stands where nothing was laid out yet ([looked]). */
     val arrivals: Int get() = supply.arrivals.value + StreetTiles.came.value + moves.value
@@ -197,15 +200,16 @@ internal class StreetPaintFeed private constructor(private val supply: PaintSupp
         val old = shown
         if (!drive && old != null && old.box !== box && old.marks.isNotEmpty()) keep(old) // the way back finds it
         val n = news() // a move alone changes nothing in the squares
-        if (old == null || old.box !== box || n != seen) {
+        if (old == null || old.box !== box || n != seen || wide != madeWide) {
             val v = withContext(Dispatchers.IO) {
                 if (url.isEmpty()) supply.view(box)
                 else runCatching { PaintedRoads.fetchFrom(http, url) }.getOrNull()?.let { PaintSupply.View(it.first, it.second, 0) }
             }
             val walks = if (v == null) emptyList() else withContext(Dispatchers.IO) { walks(box) }
             if (v != null) {
-                shown = if (old != null && v.ways == old.ways && v.nodes == old.nodes && walks == old.walks) Shown(box, old.ways, old.nodes, old.marks, v.missing, old.walks)
+                shown = if (old != null && wide == madeWide && v.ways == old.ways && v.nodes == old.nodes && walks == old.walks) Shown(box, old.ways, old.nodes, old.marks, v.missing, old.walks)
                 else {
+                    madeWide = wide
                     val marks = withContext(Dispatchers.Default) { marks(box, v, walks) }
                     Log.i(TAG, "${if (drive) "drive: " else ""}${v.ways.size} ways, ${v.nodes.size} nodes, ${marks.size} marks (${marks.count { it.source == "tile" }} of ${walks.size} crosswalks from tiles), ${v.missing} squares missing")
                     if (!drive && ask && marks.isNotEmpty()) last?.edit()?.putString(LAST, want.joinToString(","))?.apply() // the next start makes the small box, not the long one
@@ -220,7 +224,7 @@ internal class StreetPaintFeed private constructor(private val supply: PaintSupp
 
     private fun walks(box: DoubleArray) = runCatching { StreetTiles.crossings(box, far = drive) }.getOrDefault(emptyList())
     private fun marks(box: DoubleArray, v: PaintSupply.View, walks: List<List<LatLng>>): List<PaintedRoads.Mark> =
-        PaintedRoads.build(v.ways, v.nodes, mainlineArrows = drive, country = DrivingConvention.countryAt((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), mapRoads = drive, pavement = !drive, walks = walks)
+        PaintedRoads.build(v.ways, v.nodes, mainlineArrows = drive, country = DrivingConvention.countryAt((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), mapRoads = drive, pavement = !drive, walks = walks, wide = wide)
 
     companion object {
         private const val TAG = "VelaPaint"
