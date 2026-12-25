@@ -113,46 +113,7 @@ internal fun StopDepartureBoard(
 ) {
     StopCalloutsEffect(d.takeIf { cachedAt == null })
     if (board == null && !loading) return
-    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Sym.DirectionsTransit, contentDescription = null, tint = dim, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.place_departures), style = MaterialTheme.typography.titleSmall, color = ink)
-    }
-    // A board kept for offline says when it was seen: the lines are right, the times are of that hour.
-    if (board != null && cachedAt != null) Text(
-        stringResource(R.string.place_transit_cached, android.text.format.DateUtils.getRelativeTimeSpanString(cachedAt).toString()),
-        style = MaterialTheme.typography.bodySmall, color = dim, modifier = Modifier.padding(top = 4.dp),
-    )
-    if (board == null) {
-        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-            Text(stringResource(R.string.place_finding_transit), style = MaterialTheme.typography.bodyMedium, color = dim)
-        }
-        return
-    }
-    val nowSec by produceState(initialValue = DemoClock.nowSec()) {
-        while (true) { delay(30_000L); AppVisibility.foreground.first { it }; value = DemoClock.nowSec() }
-    }
-    // The feed names the stop's own zone: a stop far away reads by its own clock and days.
-    val zone = remember(place.id, board.zoneId) {
-        board.zoneId?.let { PlaceZones.learn(place.featureId, place.location.lat, place.location.lng, it) }
-        PlaceZones.zoneFor(place)
-    }
-    val chips = remember(board) { board.lines.filter { it.lineKey.isNotEmpty() }.distinctBy { it.lineKey } }
-    var picked by remember(place.id) { mutableStateOf<String?>(null) }
-    val line = picked?.takeIf { p -> chips.any { it.lineKey == p } }
-    if (chips.size > 1) LineChips(chips, line, ink, dim, dark) { picked = it }
-    val (gone, next) = remember(board, line, nowSec) { boardRows(board, line, nowSec) }
-    if (gone.isNotEmpty()) PreviousDepartures(gone, nowSec, zone, ink, dim, dark, onTapRoute)
-    Column(Modifier.padding(top = 4.dp)) {
-        var day = 0L
-        next.forEachIndexed { i, r ->
-            val d = r.dep.epochSec?.let { boardDay(it, nowSec, zone) } ?: 0L
-            if (d > day) { day = d; Text(dayName(d, r.dep.epochSec ?: 0L, zone), style = MaterialTheme.typography.labelMedium, color = dim, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)) }
-            key(r.dep.tripId ?: i, r.dep.epochSec) { DepartureRow(r, nowSec, zone, ink, dim, dark, onTapRoute) }
-            if (i < next.lastIndex) HorizontalDivider(color = SheetPalette.row(dark), thickness = 0.5.dp)
-        }
-    }
-}
+    StopBoardWait(dim, stringResource(R.string.place_finding_transit))
 
 /** "Tomorrow, Dec 23", later "Thu, Dec 24", in the stop's zone. */
 @Composable
