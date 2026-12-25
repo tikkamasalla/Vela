@@ -90,7 +90,6 @@ object PopularTimesParser {
             svYawDeg = matched?.svYawDeg,
             category = matched?.category,
             name = matched?.name,
-            nativeName = matched?.nativeName,
             placeType = matched?.placeType,
             temporarilyClosed = matched?.temporarilyClosed == true,
             atThisPlace = if (!app.vela.core.search.AddressBusinesses.on()) emptyList() else runCatching {
@@ -100,7 +99,6 @@ object PopularTimesParser {
             menuHighlights = matched?.menuHighlights.orEmpty(),
             actions = matched?.actions.orEmpty(),
             areaType = matched?.areaType,
-            nativeName = matched?.nativeName,
             parentLine = matched?.parentLine,
             descriptionSourceLabel = place?.descriptionSourceLabel,
             descriptionSourceUrl = place?.descriptionSourceUrl,

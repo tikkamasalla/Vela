@@ -51,8 +51,6 @@ data class Place(
     val hotelCheckOut: String? = null,
     /** The place's country as Google gives it in the search reply ("GB", "FR"), null elsewhere. */
     val countryCode: String? = null,
-    /** The place's name in its own script when [name] is in another ("金牛火锅"), from the search reply; null when they are the same. */
-    val nativeName: String? = null,
     /** A hotel's rates by booking site for the stay Google chose; not kept with a saved place. */
     @kotlinx.serialization.Transient val hotelRates: app.vela.core.hotel.HotelRates? = null,
     val phone: String? = null,
@@ -267,7 +265,6 @@ data class PlaceDetails(
     val name: String? = null,
     /** An area's type, header lines and text source ([Place.areaType] and the fields beside it). */
     val areaType: String? = null,
-    val nativeName: String? = null,
     val placeType: String? = null,
     val actions: List<PlaceAction> = emptyList(),
     val parentLine: String? = null,

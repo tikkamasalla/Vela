@@ -95,10 +95,6 @@ data class Calibration(
     val bingTranslatePath: String = app.vela.core.placedata.BingTranslator.DEFAULT_PATH,
     // The same URL with this proto gives the place's menu as text.
     val placeMenuProto: String = DEFAULT_PLACE_MENU_PROTO,
-    // Google's public text translator, for the Order and Reserve pages (SPEC 7): {TO} the language.
-    val translateUrl: String = DEFAULT_TRANSLATE_URL,
-    // Bing's, without its host, which is compiled in: {IG} {IID} from the translator's own page.
-    val bingTranslatePath: String = app.vela.core.placedata.BingTranslator.DEFAULT_PATH,
     // A hotel's rates for other dates (SPEC 3.7), and its proto (`HotelRatesRequest`).
     val hotelRatesUrl: String = DEFAULT_HOTEL_RATES_URL,
     val hotelRatesPb: String = app.vela.core.hotel.HotelRatesRequest.DEFAULT_PB,

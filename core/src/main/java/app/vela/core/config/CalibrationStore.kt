@@ -267,9 +267,6 @@ class CalibrationStore @Inject constructor(
                 bingTranslatePath = str("bingTranslatePath", d.bingTranslatePath)
                     .takeIf(app.vela.core.placedata.BingTranslator::usablePath) ?: d.bingTranslatePath,
                 placeMenuProto = template("placeMenuProto", d.placeMenuProto),
-                translateUrl = template("translateUrl", d.translateUrl),
-                bingTranslatePath = str("bingTranslatePath", d.bingTranslatePath)
-                    .takeIf(app.vela.core.placedata.BingTranslator::usablePath) ?: d.bingTranslatePath,
                 hotelRatesUrl = str("hotelRatesUrl", d.hotelRatesUrl),
                 hotelRatesPb = template("hotelRatesPb", d.hotelRatesPb),
                 homeWarmUrl = str("homeWarmUrl", d.homeWarmUrl),
@@ -334,10 +331,13 @@ class CalibrationStore @Inject constructor(
                     (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { host to it }
                 }?.toMap() ?: d.waterServers,
                 weatherWarningServers = (o["weatherWarningServers"] as? JsonObject)?.mapNotNull { (id, v) ->
-                areaPageServers = (o["areaPageServers"] as? JsonObject)?.mapNotNull { (id, v) ->
                     val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
                     (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { id to it }
                 }?.toMap() ?: d.weatherWarningServers,
+                areaPageServers = (o["areaPageServers"] as? JsonObject)?.mapNotNull { (id, v) ->
+                    val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
+                    (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { id to it }
+                }?.toMap() ?: d.areaPageServers,
                 gasBuddyQuery = str("gasBuddyQuery", d.gasBuddyQuery).takeIf { "locationBySearchTerm" in it } ?: d.gasBuddyQuery,
                 openDataUrls = openDataUrls(o["openDataUrls"]),
                 roadIncidentFeeds = (o["roadIncidentFeeds"] as? JsonObject)?.mapNotNull { (id, v) ->
@@ -363,7 +363,6 @@ class CalibrationStore @Inject constructor(
                     val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
                     (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { id to it }
                 }?.toMap() ?: d.mapWeatherServers,
-                }?.toMap() ?: d.areaPageServers,
             )
         }.getOrNull()
 
