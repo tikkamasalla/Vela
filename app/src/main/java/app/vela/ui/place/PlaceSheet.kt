@@ -746,7 +746,14 @@ fun PlaceSheet(
             // places layer carries no Google id until the details land, which is exactly the case
             // the slot is for.
             val photosExpected = !pointPlace && ((detailsLoading && !place.category.isNullOrBlank()) || resolving)
-            if (onShowPhotos != null) {
+            // An address or a dropped pin has no gallery: one large picture of its street instead. A stop has its under the board.
+            val streetStill = rememberStreetStill(place, resolving)
+            val stillHere = !landscapeSheet && !StreetStills.isStop(place) && StreetStills.wanted(place, resolving)
+            if (stillHere && place.photoUrls.isEmpty() && streetStill == null) {
+                PhotoShimmerTile(dim, Modifier.padding(bottom = 12.dp).fillMaxWidth().height(StreetStills.HEIGHT))
+            } else if (stillHere && place.photoUrls.isEmpty() && streetStill?.picture != null) {
+                StreetStillImage(streetStill, onStreetView, Modifier.padding(bottom = 12.dp).fillMaxWidth().height(StreetStills.HEIGHT))
+            } else if (onShowPhotos != null) {
                 FilledTonalButton(onClick = onShowPhotos, shape = CircleShape, modifier = Modifier.padding(bottom = 12.dp).dpadHighlight(CircleShape)) {
                     Icon(Sym.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -765,6 +772,9 @@ fun PlaceSheet(
                     Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (stillHere && streetStill?.picture != null) item(key = "street") {
+                        StreetStillImage(streetStill, onStreetView, Modifier.size(width = 152.dp, height = 110.dp))
+                    }
                     items(shown, key = { it }) { i ->
                         PlacePhoto(
                             url = place.photoUrls[i].atWidth(stripPx),
@@ -1215,6 +1225,10 @@ fun PlaceSheet(
                 },
             ) {
             StopDepartureBoard(stopDepartures, stopDeparturesLoading, ink, dim, dark, onTapRoute, stopDeparturesCachedAt)
+            // The stop itself, under its departures.
+            if (!landscapeSheet && StreetStills.isStop(place)) rememberStreetStill(place, resolving)?.let {
+                StreetStillImage(it, onStreetView, Modifier.padding(top = 16.dp).fillMaxWidth().height(StreetStills.HEIGHT))
+            }
             // A bike-share station: its free bikes and docks (SPEC 8, Bike-share stations).
             place.bikeShare?.let { BikeShareLine(it, ink, dim) }
             // Gas stations: the fuel price, bold, first in the body like Google's gas prices card
@@ -3517,11 +3531,10 @@ private fun SheetSkeleton(
 /** A photo-tile-sized placeholder that gently pulses while the full gallery scrapes in —
  *  signals "more photos loading" at the end of the strip (or fills it when there's no preview yet). */
 @Composable
-private fun PhotoShimmerTile(base: Color) {
+private fun PhotoShimmerTile(base: Color, modifier: Modifier = Modifier.size(width = 152.dp, height = 110.dp)) {
     val pulse = rememberPulse()
     Box(
-        Modifier
-            .size(width = 152.dp, height = 110.dp)
+        modifier
             .pulsing(base, pulse, RoundedCornerShape(12.dp)),
     )
 }

@@ -118,6 +118,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   UK station's last report is.
 - Street View in the app: full screen or over the map, with a sheet that names the spot, shares it and lists older captures as
   pictures. Opened from a place, it keeps the place's sheet and shows its name in the picture until you walk off. A double tap zooms in. A window
+- An address, a dropped pin or a stop without photos shows one large picture of its street on its page.
+  A tap opens Street View there.
 - "Street pictures from Bing" (on by default) opens Bing's picture where Google has no Street View,
   or with Google off, or first while Google gives its limited view, and you can walk on from it,
   with arrows to the pictures around you. The window above a place card shows Bing's picture of
