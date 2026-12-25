@@ -8344,8 +8344,6 @@ class MapViewModel @Inject constructor(
                 _state.update {
                     it.copy(routes = r, activeRoute = r.first(), flockOnRoute = emptyList(), transit = emptyList(), transitLoading = false, status = null)
                 }
-            } finally {
-                walk?.cancel() // no drive, no walk to add
             }
         }
         return try { withContext(early) { fetch() } } finally { landed = true }
