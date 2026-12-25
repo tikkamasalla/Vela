@@ -5014,8 +5014,11 @@ class MapViewModel @Inject constructor(
                 }
                 if (boardParts !== parts) return@launch // the person is at another stop already
                 parts.open = board
+                if (boardParts !== parts) return@launch // the person is at another stop already
+                parts.open = board
                 startBoardRefresh(p.id, found.first, p.location, p.name)
                 if (fid != null || app.vela.data.LiveBoards.covers(p.location)) fillBoardFromGoogle(parts, fid, p.id, p.name, p.location, askGoogle = fid != null)
+                if (fid != null) fillBoardFromGoogle(parts, fid, p.id, p.name, p.location)
                 return@launch
             }
             // The Google fallbacks need a Google listing and Google itself.
@@ -13650,6 +13653,7 @@ class MapViewModel @Inject constructor(
             if (boardParts !== parts) return@launch
             parts.open = rows
             if (rows != null) startBoardRefresh(placeholder.id, stop, placeholder.location, stop.name)
+            fillBoardFromGoogle(parts, null, stop.stopId, stop.name, placeholder.location)
             fillBoardFromGoogle(parts, null, stop.stopId, stop.name, placeholder.location)
         }
     }
