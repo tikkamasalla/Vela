@@ -77,6 +77,7 @@ class MapLayerOrderTest {
             looks.getValue(look).forEach { layers += L(it.id, it.type, it.sourceLayer) }
             top("org.maplibre.annotations.points", "symbol") // MapLibre's, added with the style
             ensureLayers()
+            if (painted(look)) placeNames()
             if (painted(look)) onewayTwins()
             if (!sat) sinkWater()
             place(L(MapLayerOrder.EXIT_SHIELD, "symbol"), MapLayerOrder.exitShields(stack))
@@ -85,7 +86,29 @@ class MapLayerOrderTest {
                 place(L(id, "line"), if (i == 0) MapLayerOrder.traffic(stack) else MapLayerOrder.Slot.Above(MapLayerOrder.TRAFFIC_LINES[i - 1]))
             }
             if (transit) place(L("vela-transit", "line"), MapLayerOrder.transit(stack))
+            if (painted(look)) raiseNames()
             return this
+        }
+
+        /** `MapNameLayers.add`: the names Liberty does not have, each under the layer it yields to. */
+        private fun placeNames() {
+            below("vela-neighborhood-suburb", "symbol", "label_other", "place")
+            below("vela-neighborhood-quarter", "symbol", "vela-neighborhood-suburb", "place")
+            below("vela-neighborhood-hood", "symbol", "vela-neighborhood-quarter", "place")
+            below(MapLayerOrder.REGION_EARLY, "symbol", "label_state", "place")
+            below(MapLayerOrder.COUNTRY_LATE, "symbol", "label_city", "place")
+            below(MapLayerOrder.TOWN_AHEAD, "symbol", "label_village", "place")
+            below("vela-county-labels", "symbol", "label_state")
+        }
+
+        /** `MapNameLayers.raise`: the city and country names over the place icons, under the search results. */
+        private fun raiseNames() {
+            val lift = MapLayerOrder.placeNames(stack) ?: return
+            for (id in lift.ids) {
+                val l = layers.first { it.id == id }
+                layers.remove(l)
+                place(l, lift.slot)
+            }
         }
 
         private fun ensureLayers() {
@@ -455,6 +478,10 @@ class MapLayerOrderTest {
         "VelaMapView.kt: FillLayer(id" to listOf("vela-shapes-fill", "vela-shapes-draft-fill"),
         // The traffic lines, one loop over their ids.
         "TrafficVectorLayer.kt: LineLayer(id" to MapLayerOrder.TRAFFIC_LINES,
+        // MapNameLayers' placeLayer() and its county names.
+        "MapNameLayers.kt: SymbolLayer(id" to listOf("vela-neighborhood-suburb", "vela-neighborhood-quarter", "vela-neighborhood-hood",
+            MapLayerOrder.REGION_EARLY, MapLayerOrder.COUNTRY_LATE, MapLayerOrder.TOWN_AHEAD),
+        "MapNameLayers.kt: CountyLabels.LAYER" to listOf("vela-county-labels"),
         // The live car map's line(), head() and glyph() helpers.
         "CarLiveMap.kt: LineLayer(id" to MapLayerOrder.CAR_ROUTE + listOf("vela-car-arrow-edge", "vela-car-arrow-body"),
         "CarLiveMap.kt: SymbolLayer(id" to listOf("vela-car-arrow-head-edge", "vela-car-arrow-head", "vela-car-stops", "vela-car-lights"),
