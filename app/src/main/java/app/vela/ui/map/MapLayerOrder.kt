@@ -183,7 +183,7 @@ object MapLayerOrder {
         Group("lanes to take", 68, setOf("vela-drive3d-lanes")),
         // The bridges a drive passes under, in the 3D drive view: over the roads, under the route.
         Group("raised overpasses", 69, prefixes = listOf("vela-overpass")),
-        Group("alternate routes", 70, setOf(ALT_ROUTE, "vela-alt-route-edge", WALK_ALTERNATES, CAR_ROUTE.first())),
+        Group("alternate routes", 70, setOf(ALT_ROUTE, "vela-alt-route-edge", WALK_ALTERNATES, "vela-stop-preview", "vela-stop-preview-edge", CAR_ROUTE.first())),
         Group("route outlines", 72, ROUTE_PIECES.map { it + "-ol" }.toSet()),
         Group(
             "tracks and transit preview", 74,
@@ -220,7 +220,7 @@ object MapLayerOrder {
         Group("open places", 165, prefixes = listOf("vela-places-")),
         // Over the places: someone who turned the cameras on wants to see them.
         Group("traffic cameras", 166, prefixes = listOf("vela-trafficcams")),
-        Group("search results", 170, setOf(MARKERS, "vela-stopnums", "vela-gpx-start")),
+        Group("search results", 170, setOf(MARKERS, "vela-stopnums", "vela-stop-preview-a", "vela-gpx-start")),
         Group("pins", 175, setOf("vela-parking", "vela-saved", "vela-sv")),
         Group("drawing labels and points", 175, setOf("vela-shapes-label", "vela-shapes-area-label", "vela-shapes-dots")),
         Group("safety names", 175, SAFETY_NAMES.toSet()),
