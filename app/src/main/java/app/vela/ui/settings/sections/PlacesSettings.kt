@@ -49,6 +49,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
             onCheckedChange = { app.vela.ui.map.DriveAheadPref.set(context, it) },
             hint = stringResource(R.string.settings_route_with_place_hint),
         )
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_drive_time),
+            checked = app.vela.ui.place.DriveTime.on.value,
+            onCheckedChange = { app.vela.ui.place.DriveTime.set(context, it) },
+            hint = stringResource(R.string.settings_drive_time_hint),
+        )
         }
         Spacer(Modifier.height(24.dp))
     }
