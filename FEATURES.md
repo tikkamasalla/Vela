@@ -48,6 +48,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - A blue dot with a heading cone, or a wide circle when the fix is approximate.
 - On screens faster than 60 Hz the app asks for the screen's fastest refresh rate at the current
   resolution.
+- A blue dot with an arrowhead where the phone points, and a circle at the fix's true accuracy, which is
+  wide when the location is approximate.
 - When the phone runs hot during a drive, the map draws at 30 frames a second to leave room for
   the voice.
 - Driving with no route, the map turns heading-up and shows your speed and the limit. "Turn the
