@@ -1139,6 +1139,11 @@ the page fills it after load, and a small stub sits beside it.
 - An address picked as Home or Work from a suggestion is searched for once, right after the pick, because a
   suggestion's point is 100 to 200 m off for a house number. The shortcut moves to a result of the same name 3 m to
   1 km away (`ShortcutPoint`); a listing, "Use Vela without Google" and no connection skip it.
+- A plus code row follows the address row on every sheet, dropped pins included. `PlusCodeLabel.label`
+  encodes the point to ten digits (`PlusCode.encode`, the Open Location Code specification, no network)
+  and drops the first four characters when `townFromAddress` finds a town in a comma-separated address
+  of three or more parts: "G7V5+XR Davis". The row waits for the address while the details load; a
+  dropped pin shows the whole code until its address is known. Its button copies the text shown.
 - Tabs sit under the action pills and open on Overview (info rows, popular times, a review
   summary card, About, related places). A long press on an info row (the address, the phone
   number, the website, a dropped pin's coordinates, the hours) copies it, with a tick and a
@@ -7244,6 +7249,17 @@ when the feature ids match. Two requests at most.
   numbers, each with a decimal point, separated by a comma with any spaces around it or by
   spaces alone, and in range. Every space character counts as a space (a no-break space pasted
   from mail). "1451 W Covell Blvd 95616", "route 9 12" and three numbers stay searches.
+- A typed plus code drops a pin the same way (`PlusCodeQuery.of`, after the coordinates check in
+  `runSearch`). A full code needs nothing else. A short code alone counts from the map center, else the
+  user, else the search bias; with none of them it is searched as text. A short code with text after it
+  (`NearTown`) searches that text first, online or in the downloaded places, and counts the code from the
+  first hit (`searchPlusCodeNearTown`); if no town is found the whole entry is searched as text
+  (`runSearch(plusCode = false)`). A phone number, a count such as 55+ or a word with a plus is not a code
+  (`PlusCode.find` wants at least four digits before the plus and two after).
+- A `plus.codes` link opens the same way, tapped (the manifest lists the host), shared or pasted: a whole
+  code is its point, a short one is searched like a typed one (`MapLinkParser.parsePlusCodeLink`). A plus code
+  as the place or the query of a Google Maps link opens at its point too, a short one counted from the link's
+  own coordinate. Share > "Plus code" sends the name, the code as the row shows it and its `plus.codes` link.
 
 #### Rail stations
 
@@ -7427,7 +7443,7 @@ longer text is not looked up again.
   name is taken only when it agrees with the saved one.
 - Android offers Vela a Google Maps web link (`http` or `https`) through two `VIEW` and
   `BROWSABLE` filters on `MainActivity`: `www.google.com`, `google.com` and `goo.gl` under
-  `/maps`, and `maps.google.com` and `maps.app.goo.gl` whole. Android matches every host in a filter
+  `/maps`, and `maps.google.com`, `maps.app.goo.gl` and `plus.codes` whole. Android matches every host in a filter
   against every path in it, so the two kinds stay in separate filters. Vela cannot verify
   Google's hosts (`autoVerify="false"`), so on Android 12 and up a link opens in Vela only once
   its host is added on Vela's Open by default page. Android gives a host to one app. Google's
