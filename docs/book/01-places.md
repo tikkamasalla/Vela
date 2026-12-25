@@ -112,6 +112,13 @@ the airport's own site where it publishes one, and FlightQueue or Lufthaven for 
 apart: LIVE for a reading, ESTIMATE for a guess from past days. The same figure stands under the airport's name on
 the map and beside your arrival time. [SPEC 5.10](../../SPEC.md#510-airport-security-waits) has the rules.
 
+### A city, a region or a country
+
+A tapped city label, or a search for exactly a city's or a country's name, opens a page made for it. "When to visit" starts
+folded and holds the climate and the crowds of each month; below it are hotels, sights and the weather now. With Google off the same
+page comes from Wikipedia, Wikidata, NASA and Open-Meteo. [SPEC 5.13](../../SPEC.md#513-city-region-and-country-pages) says where
+each part comes from.
+
 ### Route preview and drives
 
 While the route chooser is open the map shows no places: the archive's icons and dots, the

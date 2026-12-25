@@ -58,6 +58,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
         )
         GroupDivider()
         ToggleRow(
+            label = stringResource(R.string.settings_area_pages),
+            checked = app.vela.ui.AreaPages.on.value,
+            onCheckedChange = { app.vela.ui.AreaPages.set(context, it) },
+            hint = stringResource(R.string.settings_area_pages_hint),
+        )
+        GroupDivider()
+        ToggleRow(
             label = stringResource(R.string.settings_hide_adult),
             checked = app.vela.ui.HideAdult.on.value,
             onCheckedChange = { app.vela.ui.HideAdult.set(context, it) },

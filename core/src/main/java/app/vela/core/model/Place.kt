@@ -33,9 +33,20 @@ data class Place(
      *  null for places from other sources. */
     val placeType: String? = null,
     /** Its name in the place's own script when that differs ("澳門國際機場"), from Google's reply. */
+    /** What kind of area this is, as Google types it ("locality", "country", "administrative_area_level_1"),
+     *  or a business type; null when the reply names none ([app.vela.core.area.AreaClassifier]). */
+    val areaType: String? = null,
+    /** The name in the place's own language ("Ísland" for Iceland), when it differs. */
     val nativeName: String? = null,
     /** Set on a place read off Google's map tiles: how the map draws it, and the mark that its page opens by [featureId], not by name. */
     @kotlinx.serialization.Transient val mapLabel: MapLabel? = null,
+    /** The line under an area's name ("Bolivar, Colombia"), from the reply's own address parts. */
+    val parentLine: String? = null,
+    /** A hotel's price for one night, its star class and the two dates, as the reply writes them. */
+    val hotelPriceText: String? = null,
+    val hotelStarClass: String? = null,
+    val hotelCheckIn: String? = null,
+    val hotelCheckOut: String? = null,
     /** The place's country as Google gives it in the search reply ("GB", "FR"), null elsewhere. */
     val countryCode: String? = null,
     /** The place's name in its own script when [name] is in another ("金牛火锅"), from the search reply; null when they are the same. */
@@ -97,6 +108,9 @@ data class Place(
     /** The business's own posts ("From the owner" updates), newest first. */
     val updates: List<PlaceUpdate> = emptyList(),
     val editorialSummary: String? = null,   // Google's one-line description ("Classic burger chain serving…")
+    /** Who wrote [editorialSummary] when it is an area's text from another site ("Wikipedia"), and its page. */
+    val descriptionSourceLabel: String? = null,
+    val descriptionSourceUrl: String? = null,
     val ownerDescription: String? = null,   // "From the owner" — the business's own longer blurb
     val popularTimes: PopularTimes? = null, // Google's "popular times" histogram
     val similarPlaces: List<SimilarPlace> = emptyList(), // "People also search for"
@@ -241,15 +255,20 @@ data class PlaceDetails(
     val menuHighlights: List<MenuHighlight> = emptyList(),
     /** The name in the app's language, the one in the place's own script and Google's type, for a place opened with the map's words. */
     val name: String? = null,
+    /** An area's type, header lines and text source ([Place.areaType] and the fields beside it). */
+    val areaType: String? = null,
     val nativeName: String? = null,
     val placeType: String? = null,
     val actions: List<PlaceAction> = emptyList(),
+    val parentLine: String? = null,
+    val descriptionSourceLabel: String? = null,
+    val descriptionSourceUrl: String? = null,
 ) {
     val isEmpty: Boolean get() = popularTimes == null && editorialSummary == null && ownerDescription == null &&
         rating == null && reviewCount == null && ratingHistogram == null && reviewTopics.isEmpty() && hours.isEmpty() && address == null && phone == null &&
         website == null && statusText == null && openNow == null && priceText == null && priceLevel == null &&
         about.isEmpty() && featuredReview == null && updates.isEmpty() && svPanoId == null &&
-        category == null && !temporarilyClosed && atThisPlace.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty() && actions.isEmpty()
+        category == null && !temporarilyClosed && atThisPlace.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty() && actions.isEmpty() && areaType == null && nativeName == null && parentLine == null
 }
 
 /** One item of a menu: its name, the listing's description and the price as written. */

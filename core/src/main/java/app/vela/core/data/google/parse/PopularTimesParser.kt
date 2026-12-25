@@ -98,6 +98,11 @@ object PopularTimesParser {
             menu = matched?.menu.orEmpty(),
             menuHighlights = matched?.menuHighlights.orEmpty(),
             actions = matched?.actions.orEmpty(),
+            areaType = matched?.areaType,
+            nativeName = matched?.nativeName,
+            parentLine = matched?.parentLine,
+            descriptionSourceLabel = place?.descriptionSourceLabel,
+            descriptionSourceUrl = place?.descriptionSourceUrl,
         )
         return if (details.isEmpty && !(bare && details.name != null)) null else details
     }
