@@ -75,6 +75,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   day, with whether the hours shown are the holiday's own. A place with more hour sets, such as Kitchen or Drive-through, says "See more hours" on the closed card.
 - How long the drive from where you are takes, without traffic, on the place's page. Settings >
   Places turns it off.
+- Tabs slide as they switch, each keeps its own place when you come back to it, and Back returns to Overview.
 - Tabs for Overview, Reviews, Photos, Menu, Updates (the owner's posts) and About (description and
   attributes).
 - Reviews with reviewers' photos, a star breakdown, sorting and search. "Read all reviews" opens
