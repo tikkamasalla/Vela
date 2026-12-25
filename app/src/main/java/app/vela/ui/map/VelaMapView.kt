@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import androidx.annotation.DoNotInline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -1606,7 +1607,7 @@ fun VelaMapView(
     // We drive the map through MapDpadController instead, so make the MapView (and its
     // surface child) non-focusable, unconditionally: touch gestures don't need view focus,
     // so nothing is lost, and key events now flow to the Compose focus system.
-    val mapView = remember {
+    @DoNotInline fun createMapView(): MapView {
         // GPU-driver crash fallback (issue #95): some budget tablets' GL drivers (Samsung's
         // Android 14 update on Unisoc/Mali chips) kill the process the instant the map's GL
         // surface initializes - before the user can reach any setting. Sentinel: mark
@@ -1645,7 +1646,7 @@ fun VelaMapView(
             val zoom = openZoom?.takeIf { cameraTarget != null } ?: 15.5
             opts.camera(org.maplibre.android.camera.CameraPosition.Builder().target(MLLatLng(p.lat, p.lng)).zoom(zoom).build())
         }
-        MapView(context, opts).apply {
+        return MapView(context, opts).apply {
             onCreate(null)
             MapThreads.attach(this)
             isFocusable = false
@@ -1653,6 +1654,7 @@ fun VelaMapView(
             descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
         }
     }
+    val mapView = remember { createMapView() }
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
     var mapInitRequested by remember { mutableStateOf(false) }
@@ -1689,7 +1691,7 @@ fun VelaMapView(
     // off they are MapLibre's. A pinch reports through MapLibre's scale listener either way.
     // The same effect lends the voice search's retry the loaded street names (VoiceStreetRetry).
     val smoothZoom = app.vela.ui.SmoothZoom.on.value
-    DisposableEffect(mapView, mapRef, smoothZoom) {
+    @Composable @DoNotInline fun SmoothZoomGestures() = DisposableEffect(mapView, mapRef, smoothZoom) {
         val map = mapRef
         if (map == null) onDispose { } else {
             val streets: (LatLng, Double) -> List<String> = { c, r -> streetNamesNear(map, c, r) }
@@ -1801,6 +1803,7 @@ fun VelaMapView(
             }
         }
     }
+    SmoothZoomGestures()
     // Ending nav returns the camera to Google's flat north-up browse view — the follow camera's
     // last bearing/tilt used to linger, which also left the compass pinned on the map (it only
     // hides facing north; user 2026-07-10). Below mapRef so the handle is in scope.
@@ -1932,7 +1935,7 @@ fun VelaMapView(
     val navFurnitureHolder = rememberUpdatedState(navFurniture)
     val upcomingRoadsHolder = rememberUpdatedState(navUpcomingRoads)
     val navRoadLatinHolder = rememberUpdatedState(onNavRoadLatin)
-    LaunchedEffect(navMode, routePolyline, styleRef) {
+    @Composable @DoNotInline fun NavRoadNames() = LaunchedEffect(navMode, routePolyline, styleRef) {
         val style = styleRef ?: return@LaunchedEffect
         if (!navMode || routePolyline.size < 2) { if (!navMode) app.vela.ui.nav.RoadSigns.seen = app.vela.ui.nav.RoadSigns.Seen(); return@LaunchedEffect }
         resetNavLabelsForLine(style)
@@ -2167,6 +2170,7 @@ fun VelaMapView(
             }
         }
     }
+    NavRoadNames()
     // Accelerometer feed for the puck's speed Kalman — collected only during nav, written into a
     // PLAIN array (not compose state: sensor-rate updates through MutableState would recompose
     // the world 60×/s; the frame ticker below reads it directly instead).
@@ -2174,7 +2178,7 @@ fun VelaMapView(
     // label loop a bubble could hang up to two seconds past its cut, then vanish in one frame.
     val navBarTopHolder = rememberUpdatedState(navBarTopPx)
     val walkHolder = rememberUpdatedState(navWalkMode)
-    LaunchedEffect(navMode, routePolyline, styleRef) {
+    @Composable @DoNotInline fun PassedBubbleFade() = LaunchedEffect(navMode, routePolyline, styleRef) {
         val style = styleRef ?: return@LaunchedEffect
         if (!navMode || routePolyline.size < 2) return@LaunchedEffect
         val margin = 28f * context.resources.displayMetrics.density
@@ -2197,6 +2201,7 @@ fun VelaMapView(
             kotlinx.coroutines.delay(NAV_XLABEL_TICK_MS)
         }
     }
+    PassedBubbleFade()
     val motionProvider = remember { app.vela.core.location.MotionProvider(context) }
     val worldAccel = remember { floatArrayOf(0f, 0f) }
     val worldAccelAt = remember { longArrayOf(0L) } // elapsedRealtime of its last reading
@@ -2204,7 +2209,7 @@ fun VelaMapView(
     // phone's REAL accelerometer - a handset sitting on a desk fed live sensor noise into the
     // Kalman while the trace played, and the puck jittered "very slightly all over" (and the
     // camera, which follows it). Replays dead-reckon on the recorded speeds alone.
-    LaunchedEffect(navMode, replaying) {
+    @Composable @DoNotInline fun LinearMotion() = LaunchedEffect(navMode, replaying) {
         worldAccel[0] = 0f
         worldAccel[1] = 0f
         if (!navMode || replaying) return@LaunchedEffect
@@ -2216,13 +2221,14 @@ fun VelaMapView(
             }
         }
     }
+    LinearMotion()
 
     // The car's rate of turn for the gyroscope-turned arrow (GyroTurn, Settings > Diagnostics):
     // [rate in deg/s, elapsedRealtime of the reading, 1 when it is played from a nav trace]. Only
     // while that switch is on in a live drive. With the adb dial gyroTrace the rate is a recorded
     // trace's, played by time (YawSource), for a mock drive on a phone lying still.
     val gyroYaw = remember { doubleArrayOf(Double.NaN, 0.0, 0.0) }
-    LaunchedEffect(navMode, replaying, app.vela.ui.GyroTurn.on.value) {
+    @Composable @DoNotInline fun GyroYaw() = LaunchedEffect(navMode, replaying, app.vela.ui.GyroTurn.on.value) {
         gyroYaw[0] = Double.NaN
         gyroYaw[2] = 0.0
         if (!navMode || replaying || !app.vela.ui.GyroTurn.on.value) return@LaunchedEffect
@@ -2236,6 +2242,7 @@ fun VelaMapView(
             }
         }
     }
+    GyroYaw()
 
     // Declutter POIs during turn-by-turn (Google-style): POI labels re-run symbol collision on
     // every nav camera rotate/zoom and pop in and out at zoom thresholds. Hide ALL POI tiers
@@ -2398,6 +2405,17 @@ fun VelaMapView(
         }
     }
 
+    // The plain two-color highlight steps aside for a kind once that kind has colored lines in
+    // view (two drawings of one track, a few meters apart, read as a smear).
+    // It also waits while the lines are still being asked for, or every track of a city flashes up in it first.
+    val linesSettled = app.vela.ui.TransitLayer.settled.value
+    val accentMetro = transitMetro && linesSettled && transitLines.none { it.kind == app.vela.core.data.transit.Transitous.Kind.METRO }
+    val accentTrains = transitTrains && linesSettled && transitLines.none { it.kind == app.vela.core.data.transit.Transitous.Kind.TRAIN }
+    val driveNavNow = driveLive && navDriveMode
+
+    // The effects that keep the map's layers in step, in a function of their own for the method size
+    // (SPEC 15, Method size). The lines inside keep their indentation.
+    @Composable @DoNotInline fun MapLayerEffects() {
     // Deep satellite imagery (issue #244): the base source is capped at z19, so past that the
     // renderer stretched the z19 tile. Where the VM's availability probe found deeper Esri tiles,
     // a second raster layer serves them; where Esri tops out, Google's imagery tiles fill the deep
@@ -3046,13 +3064,6 @@ fun VelaMapView(
         }
     }
 
-    // The plain two-color highlight steps aside for a kind once that kind has colored lines in
-    // view (two drawings of one track, a few meters apart, read as a smear). It also waits while the
-    // lines are still being asked for, or every track of a city flashes up in it first.
-    val linesSettled = app.vela.ui.TransitLayer.settled.value
-    val accentMetro = transitMetro && linesSettled && transitLines.none { it.kind == app.vela.core.data.transit.Transitous.Kind.METRO }
-    val accentTrains = transitTrains && linesSettled && transitLines.none { it.kind == app.vela.core.data.transit.Transitous.Kind.TRAIN }
-    val driveNavNow = driveLive && navDriveMode
     // Which lines are drawn and where (LineStrokes), of the kinds that are on. A large city takes a moment, so it runs off the main thread and the strokes on
     // screen stay until it is done.
     var drawnLines by remember { mutableStateOf(emptyList<app.vela.core.data.transit.Transitous.MapLine>()) }
@@ -3337,6 +3348,9 @@ fun VelaMapView(
         }
     }
 
+    } // MapLayerEffects
+    MapLayerEffects()
+
     // Free-drive follow (no route open, driveFollowing on): a per-frame ticker that does for
     // browsing what the nav ticker does for navigating - it OWNS the location source so the
     // heading beam eases smoothly (killing the per-recomposition compass jitter) and glides the
@@ -3378,7 +3392,7 @@ fun VelaMapView(
         }) { browseFlying[0] = false }
         browseFlying[0] = cameraFlight[0] != null // after the call: the end of a flight in the air clears it
     }
-    LaunchedEffect(navMode, driveFollowing) {
+    @Composable @DoNotInline fun BrowseFollow() = LaunchedEffect(navMode, driveFollowing) {
         browseUserTurn[0] = Double.NaN
         if (navMode || !driveFollowing) {
             HeadingFollow.leave()
@@ -3722,6 +3736,7 @@ fun VelaMapView(
             }
         }
     }
+    BrowseFollow()
 
     // The in-nav ROUTE OVERVIEW (Google's fly-over): fit the road AHEAD while the drive keeps
     // navigating - the VM marked the camera detached, so the follow ticker has already stepped
@@ -3734,7 +3749,7 @@ fun VelaMapView(
     // ends it (`overviewLive`, cleared by those handlers). Keyed on the polyline too, so a
     // reroute refits the NEW route; a polyline change while the overview is not live is ignored
     // (the tick is the user's request, the polyline key is not).
-    LaunchedEffect(navOverviewTick, routePolyline) {
+    @Composable @DoNotInline fun RouteOverview() = LaunchedEffect(navOverviewTick, routePolyline) {
         val fresh = overviewTickSeen[0] != navOverviewTick
         overviewTickSeen[0] = navOverviewTick
         if (navOverviewTick == 0 || !navMode || routePolyline.size < 2) return@LaunchedEffect
@@ -3805,6 +3820,7 @@ fun VelaMapView(
             }
         }
     }
+    RouteOverview()
 
     // Center on the user ONCE per session, the moment the map AND the first fix are both ready. A cold
     // launch gets this for free, but a crash relaunch restores MapLibre's last (wide) camera and the
@@ -3876,7 +3892,7 @@ fun VelaMapView(
         }
     }
 
-    LaunchedEffect(navMode, routePolyline, navFreeDrawn) {
+    @Composable @DoNotInline fun DriveFrames() = LaunchedEffect(navMode, routePolyline, navFreeDrawn) {
         if (!navMode) {
             // AUDIT FIX 7 (2026-07-15): only tear the camera down on an ACTUAL nav exit. This
             // effect is keyed on routePolyline too (so reroutes relaunch the puck ticker), which
@@ -4909,6 +4925,7 @@ fun VelaMapView(
             }
         }
     }
+    DriveFrames()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -4943,6 +4960,7 @@ fun VelaMapView(
     }
 
     androidx.compose.foundation.layout.Box(modifier) {
+    @Composable @DoNotInline fun MapItself() =
     AndroidView(factory = { mapView }, modifier = Modifier.matchParentSize().onSizeChanged { if (mapHeightPx.intValue != it.height) mapHeightPx.intValue = it.height }) { mv ->
         // Re-assert non-focusability each pass — MapLibre re-enables it on surface
         // (re)creation, which would let it eat D-pad keys again (docs/dpad.md).
@@ -6910,6 +6928,7 @@ fun VelaMapView(
             }
         }
     }
+    MapItself()
     Drive3dRing(drive3d, puckOverlayOn, { puckOverlayX.floatValue }, { puckOverlayY.floatValue }, Modifier.matchParentSize())
     ScanIntro(Modifier.matchParentSize(), app.vela.ui.DriveView3d.switchedAt.longValue, drive3d, mapRef, styleRef, puckOverlayX, puckOverlayY, darkTheme, puckOverlayOn)
     // A new navigation icon replaces the symbol's image on the loaded style. The picker changes it
@@ -6929,15 +6948,7 @@ fun VelaMapView(
         scale = { mapRef?.cameraPosition?.zoom?.let { Math.pow(2.0, it - (DriveCamera3d.WALK_ZOOM - 0.5)).toFloat() } ?: 1f }, speedMps = { navPuck.speed }, dark = darkTheme,
     )
     val detailedCar = if (puckOverlayOn.value) app.vela.ui.PuckStyle.detailedCar(app.vela.ui.PuckStyle.shape.value) else null
-    if (person3d) {
-        // drawn above
-    } else if (detailedCar != null && app.vela.ui.map.car.DetailedCarOverlay(
-            detailedCar, app.vela.ui.map.car.CarPaint.of(app.vela.ui.PuckStyle.carColor.value), puckOverlayX, puckOverlayY, puckOverlayRot, puckOverlayTilt,
-            (202 * app.vela.ui.PuckStyle.phoneScale()).toInt(), darkTheme,
-        )
-    ) {
-        // Drawn: the hatchback or the coupe. A phone that cannot falls through to the simple car.
-    } else if (puckOverlayOn.value && puckMesh != null) {
+    @Composable @DoNotInline fun DrawPuckModel(puckMesh: PuckModel) {
         // The car, UFO, ship and duck are 3D models drawn from the camera's own tilt and the
         // heading each frame (both read in the draw phase, so no recomposition per frame).
         val sizePx = ((if (car3d) DRIVE_CAR_DP * density.density else 202f) * app.vela.ui.PuckStyle.phoneScale()).toInt()
@@ -6955,7 +6966,8 @@ fun VelaMapView(
         }
     } else if (puckOverlayOn.value && walkDot) {
         WalkDot(puckOverlayX, puckOverlayY, puckOverlaySquash, puckOverlayRot, navNorthUpOn)
-    } else if (puckOverlayOn.value) {
+    }
+    @Composable @DoNotInline fun DrawPuckPicture() {
         val puckKey = app.vela.ui.PuckStyle.key()
         val puckImg = remember(puckKey, powerSaving) { (if (powerSaving) PowerSavingMap.puck() else navPuckBitmap()).asImageBitmap() }
         val sizePx = puckImg.width
@@ -6975,6 +6987,15 @@ fun VelaMapView(
                 .size(with(density) { sizePx.toDp() }),
         )
     }
+    if (person3d) {
+        // drawn above
+    } else if (detailedCar != null && app.vela.ui.map.car.DetailedCarOverlay(
+            detailedCar, app.vela.ui.map.car.CarPaint.of(app.vela.ui.PuckStyle.carColor.value), puckOverlayX, puckOverlayY, puckOverlayRot, puckOverlayTilt,
+            (202 * app.vela.ui.PuckStyle.phoneScale()).toInt(), darkTheme,
+        )
+    ) {
+        // Drawn: the hatchback or the coupe. A phone that cannot falls through to the simple car.
+    } else if (puckOverlayOn.value) { if (puckMesh != null) DrawPuckModel(puckMesh) else DrawPuckPicture() }
     if (PuckPicker.open.value) PuckPickerDialog(onClose = { PuckPicker.open.value = false })
     }
 }

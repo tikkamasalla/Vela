@@ -23,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import android.widget.Toast
+import androidx.annotation.DoNotInline
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -866,7 +867,9 @@ fun MapScreen(
         // shape of it on a locked-down ROM that answers the prompt on the user's behalf.
         if (granted) startLocalVoice() else voiceError = app.vela.voice.VoiceResult.Reason.PERMISSION
     }
-    voiceError?.let { reason ->
+    // This and the other @DoNotInline functions in here only keep MapScreen under the method size limit
+    // (SPEC 15, Method size): local, so they read the screen's own values and recompose with it.
+    @Composable @DoNotInline fun VoiceErrorDialog(reason: app.vela.voice.VoiceResult.Reason) {
         // One dialog, the real reason, and a route to the fix. VelaDialog is already D-pad-correct.
         app.vela.ui.VelaDialog(
             onDismissRequest = { voiceError = null },
@@ -897,6 +900,7 @@ fun MapScreen(
             },
         )
     }
+    voiceError?.let { VoiceErrorDialog(it) }
 
     val voiceProviderAvailable = remember { app.vela.ui.VoiceSearch.hasProvider(context) }
     val voicePrompt = stringResource(R.string.search_voice_prompt)
@@ -957,7 +961,7 @@ fun MapScreen(
             },
         )
     }
-    if (showAsrOffer) {
+    @Composable @DoNotInline fun AsrOfferDialog() {
         app.vela.ui.VelaDialog(
             onDismissRequest = { showAsrOffer = false },
             title = stringResource(R.string.map_asr_offer_title),
@@ -969,6 +973,7 @@ fun MapScreen(
             text = { Text(stringResource(R.string.map_asr_offer_body)) },
         )
     }
+    if (showAsrOffer) AsrOfferDialog()
     // Reflect whether the on-device model is present, so the mic + Settings update without a relaunch.
     LaunchedEffect(Unit) { vm.refreshAsr() }
     // POI visibility prefs act immediately (clear + re-resolve), not on the next pan.
@@ -1043,7 +1048,7 @@ fun MapScreen(
     // Name-this-drive prompt (opt-in, Settings > Diagnostics). Shown on the MAP right after a
     // recorded drive ends, because that is when you remember what the drive was; a name applied
     // later from the trips list is the same rename, just harder to recall.
-    state.tripToName?.let { justRecorded ->
+    @Composable @DoNotInline fun TripNameDialog(justRecorded: app.vela.replay.TripMeta) {
         var draft by remember(justRecorded.id) { mutableStateOf(justRecorded.label) }
         app.vela.ui.VelaDialog(
             onDismissRequest = { vm.dismissTripNaming() },
@@ -1066,10 +1071,11 @@ fun MapScreen(
             )
         }
     }
+    state.tripToName?.let { TripNameDialog(it) }
     // A downloaded update that would cost this phone its Android Auto listing (issue #179). The
     // install source is what the head unit keys on and a self-install overwrites it, so the file
     // is offered instead: installing it through AAEnabler or King Installer keeps the car.
-    state.updateApkPending?.let {
+    @Composable @DoNotInline fun UpdateFileDialog() {
         app.vela.ui.VelaDialog(
             onDismissRequest = { vm.dismissPendingUpdate() },
             title = stringResource(R.string.update_car_title),
@@ -1082,6 +1088,7 @@ fun MapScreen(
             Text(stringResource(R.string.update_car_body), style = MaterialTheme.typography.bodyMedium)
         }
     }
+    if (state.updateApkPending != null) UpdateFileDialog()
     // START from the place sheet (issue #272): the pill routes, and guidance begins the moment a
     // route exists. It goes through onStartNav, NOT straight to the ViewModel, so the precise-
     // location and notification gates still get their say - a one-tap Start must not be a way to
@@ -1124,7 +1131,7 @@ fun MapScreen(
             }
         }
     }
-    if (showPreciseNeeded) {
+    @Composable @DoNotInline fun PreciseNeededDialog() {
         app.vela.ui.VelaDialog(
             onDismissRequest = { showPreciseNeeded = false },
             title = stringResource(R.string.nav_precise_title),
@@ -1141,7 +1148,8 @@ fun MapScreen(
             text = { Text(stringResource(R.string.nav_precise_body)) },
         )
     }
-    if (showLocationOff) {
+    if (showPreciseNeeded) PreciseNeededDialog()
+    @Composable @DoNotInline fun LocationOffDialog() {
         app.vela.ui.VelaDialog(
             onDismissRequest = { showLocationOff = false },
             title = stringResource(R.string.loc_off_title),
@@ -1163,7 +1171,8 @@ fun MapScreen(
             text = { Text(stringResource(R.string.loc_off_body)) },
         )
     }
-    if (showApproxNotice) {
+    if (showLocationOff) LocationOffDialog()
+    @Composable @DoNotInline fun ApproxNoticeDialog() {
         app.vela.ui.VelaDialog(
             onDismissRequest = { showApproxNotice = false },
             title = stringResource(R.string.loc_approx_title),
@@ -1180,6 +1189,7 @@ fun MapScreen(
             text = { Text(stringResource(R.string.loc_approx_body)) },
         )
     }
+    if (showApproxNotice) ApproxNoticeDialog()
 
     // Toggling the Flock layer in Settings refetches for the current view right away (otherwise the
     // cameras wouldn't appear until the next pan). Clears the layer when turned off.
@@ -1272,7 +1282,7 @@ fun MapScreen(
         // Hidden while previewing a step (previewing must not change where you "are"), in PiP,
         // and until the ticker has reported a puck position.
         val roadLabelMode = roadLabelNow()
-        if (state.navigating && !pipUi && state.previewStepIndex == null && roadLabelMode != app.vela.ui.RoadLabel.OFF && roadLabelMode != app.vela.ui.RoadLabel.IN_BAR) {
+        @Composable @DoNotInline fun CurrentRoadPill() {
             val onRoad = navRoadLabel(state)
             // Composition reads only "do we have a position"; the value itself is read in layout.
             val havePuck = puckScreen.have.value
@@ -1351,6 +1361,7 @@ fun MapScreen(
                 )
             }
         }
+        if (state.navigating && !pipUi && state.previewStepIndex == null && roadLabelMode != app.vela.ui.RoadLabel.OFF && roadLabelMode != app.vela.ui.RoadLabel.IN_BAR) CurrentRoadPill()
         NavigationChromeTransition(state) { state ->
         if (state.navigating) {
             NavTurnBanner(state, vm, landscapeChrome, sidePanelWidthDp, onMic) { navBannerBottomPx = it }
@@ -1565,7 +1576,7 @@ fun MapScreen(
         // re-center button joining the stack when panned away / previewing a step. Hidden
         // while the along-route results own the bottom slot, and while the step list is open
         // (the sheet reaches the turn banner; they would sit on top of it).
-        if (state.navigating && state.results.isEmpty() && !state.showSteps && !state.editingStops) {
+        @Composable @DoNotInline fun NavButtons() {
             Column(
                 verticalArrangement = app.vela.ui.nav.NavButtonLook.column(landscapeChrome),
                 // END, not centered: the hold control grows to the LEFT when its mute button slides
@@ -1608,12 +1619,13 @@ fun MapScreen(
                 ) { Icon(Sym.Search, contentDescription = stringResource(R.string.place_search_along_route)) }
             }
         }
+        if (state.navigating && state.results.isEmpty() && !state.showSteps && !state.editingStops) NavButtons()
 
         // "Searching for GPS" chip — the banner distance/ETA freeze silently on signal loss
         // (tunnel, garage, Location toggled off); a confident-looking frozen arrow with no hint
         // it's stale was the audit's "GPS loss is completely invisible" finding. The dot/puck
         // already grays via the same flag.
-        if (state.navigating && (state.myLocationStale || state.navStarved)) {
+        @Composable @DoNotInline fun GpsLostChip() {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.errorContainer,
@@ -1655,6 +1667,7 @@ fun MapScreen(
                 )
             }
         }
+        if (state.navigating && (state.myLocationStale || state.navStarved)) GpsLostChip()
 
         // Unified speed readout (Google-style), bottom-left while MOVING - during nav AND during a
         // free-drive (browsing without a route, moving on the clean map). Always shows the current
@@ -1671,7 +1684,7 @@ fun MapScreen(
             (state.navCameraDetached || state.previewStepIndex != null || navZoomOverride)
         NavCorner(state, navAway, movingFree, postedLimitKmh, landscapeChrome, navBarClearance, chromeLift, onRecenter = { vm.recenterNav(); navRecenterTick++ })
 
-        if (!state.navigating && state.showSearchThisArea && state.selected == null && !searchOpen && !resultsShown) {
+        @Composable @DoNotInline fun SearchThisAreaButton() {
             UnderBarChip(
                 stringResource(R.string.mapscreen_search_this_area), vm::searchThisArea,
                 // Under the search bar, and under an imported list's Save offer; beside the side panel in landscape.
@@ -1681,6 +1694,7 @@ fun MapScreen(
                 ),
             )
         }
+        if (!state.navigating && state.showSearchThisArea && state.selected == null && !searchOpen && !resultsShown) SearchThisAreaButton()
 
         // Resume-navigation prompt (ResumeNavCard): a drive was cut off by a process kill.
         if (state.resumeNavLabel != null && !state.navigating && state.selected == null && !searchOpen) ResumeNavCard(state.resumeNavLabel!!, vm)
@@ -2230,7 +2244,7 @@ fun MapScreen(
             state.selected == null && state.drawing == null && !state.directionsOpen && !state.showSteps &&
             state.activeRoute == null && state.routes.isEmpty() &&
             (state.results.isEmpty() || state.resultsCollapsed)
-        if (zoomButtonsVisible) {
+        @Composable @DoNotInline fun ZoomButtons() {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -2263,6 +2277,7 @@ fun MapScreen(
                 }
             }
         }
+        if (zoomButtonsVisible) ZoomButtons()
 
         // Replaying a recorded trip drives the dot + camera like a live drive; give the
         // user an explicit way out (its tap stops the replay and resumes live GPS). A DEMO drive
@@ -2298,7 +2313,8 @@ fun MapScreen(
         // bottom-LEFT chrome (scale bar) yields to it and the attribution centers in the strip.
         val sidePanelUp = landscapeChrome &&
             (placeSheetUp || (state.results.isNotEmpty() && state.selected == null && !searchOpen))
-        MapButtonFade(fabChromeOk && (landscapeChrome || (state.selected == null && !resultsShown))) {
+        @Composable @DoNotInline fun CornerButtons() {
+            MapButtonFade(fabChromeOk && (landscapeChrome || (state.selected == null && !resultsShown))) {
             // Stock M3 FAB, deliberately: a Google-style flat circle was tried (2026-07-08)
             // and reverted — every surface tone melted into the dark tiles.
             FloatingActionButton(
@@ -2341,6 +2357,8 @@ fun MapScreen(
             }
             if (!sidePanelUp) ScaleBarReader(metersPerPixelState, chromeLift)
         }
+        }
+        CornerButtons()
             // Outside the FAB-chrome block on purpose: the Your-lists button in the search bar is
             // reachable while the search overlay is open, and that block is not composed then,
             // so the button set a flag nothing rendered (issue #343).
@@ -2366,6 +2384,7 @@ fun MapScreen(
             // flag while the card never grows, so the button vanished with the card unmoved
             // (the same phantom-expanded class as the search-bar/layers hides).
             // Landscape needs none of this: the side panel leaves the normal FABs standing.
+            @Composable @DoNotInline fun LocateButtonOverCard() {
             MapButtonFade(
                 fabChromeOk && !landscapeChrome && state.selected != null &&
                     state.pickOnMap == null && sheetEdge.below55.value,
@@ -2389,6 +2408,8 @@ fun MapScreen(
                     LocateGlyph(darkTheme)
                 }
             }
+            }
+            LocateButtonOverCard()
 
             // Layers/satellite toggle, top-right under the chips, or under the bar while the chips
             // are hidden (TopButtons, issue #1141). Shown on the browse
@@ -2463,10 +2484,7 @@ fun MapScreen(
         // keeps every card off. Notices and the update offer stay bare-map only.
         val downloadsOk = !searchOpen
         val fasterOffer = state.navigating && state.fasterRoute != null
-        if (state.status != null || fasterOffer ||
-            (bareMap && (state.notices.isNotEmpty() || state.updateInfo != null)) ||
-            (downloadsOk && (downloadingVoiceId != null || state.asrDownloadPct != null || downloadingRegion || state.areaDownloadPct != null))
-        ) {
+        @Composable @DoNotInline fun NoticeStack() {
             val bannerBottom = with(LocalDensity.current) { navBannerBottomPx.toDp() }
             Column(
                 Modifier
@@ -2597,6 +2615,10 @@ fun MapScreen(
                 }
             }
         }
+        if (state.status != null || fasterOffer ||
+            (bareMap && (state.notices.isNotEmpty() || state.updateInfo != null)) ||
+            (downloadsOk && (downloadingVoiceId != null || state.asrDownloadPct != null || downloadingRegion || state.areaDownloadPct != null))
+        ) NoticeStack()
         }
         if (state.areaPicking && !pipUi) {
             AreaPickOverlay(state, vm, zoomButtons = dpadMode || app.vela.ui.PreferButtons.on.value) { mapDpad.zoomBy(it) }
