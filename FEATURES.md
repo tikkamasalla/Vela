@@ -120,7 +120,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   pictures. Opened from a place, it keeps the place's sheet and shows its name in the picture until you walk off. A double tap zooms in. A window
 - "Street pictures from Bing" (on by default) opens Bing's picture where Google has no Street View,
   or with Google off, or first while Google gives its limited view, and you can walk on from it,
-  with arrows to the pictures around you. The pictures ahead are loaded before you step,
+  with arrows to the pictures around you. The window above a place card shows Bing's picture of
+  the place where it has one close by. The pictures ahead are loaded before you step,
   and the edges of their six faces are evened out.
   above the place card shows the view, or a 360° button to open it when there is no picture.
 - "Show reviews" and "Load photos" turn those off. "Load reviews only when I tap" and "Load photos
