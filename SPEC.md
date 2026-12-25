@@ -5484,6 +5484,9 @@ ends shows as dropped map frames (33 against 57 fps on a 117 km demo drive from 
   runs the same way and is at most 10 m farther, since the tiles do not say which line is a cycleway.
   When every line crosses the course there is no answer, and the last limit is kept as above. The
   phone, the car's sign and the limits read along the route ahead use it.
+- A `maxspeed` that is a country's code reads as the number the law gives it (`MaxspeedZones`:
+  "FR:rural" 80 km/h, "GB:nsl_single" 60 mph), 28 countries and Great Britain. A code with more
+  than one number behind it stays blank: "DE:motorway", "BE:rural", "NL:motorway".
 - The streamed archive carries `maxspeed:conditional`. `OsmMaxspeed.conditionalKmh` applies its
   time rules at the phone's local time on every lookup: hour ranges, past midnight included,
   optionally after weekdays. The last rule in force wins. Weather, weight, date ranges and a rule
