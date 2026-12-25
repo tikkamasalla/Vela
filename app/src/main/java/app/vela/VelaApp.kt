@@ -291,6 +291,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.place.FoodInspectionNotes.init(this)
         app.vela.ui.place.SafetyNotes.init(this)
         app.vela.ui.GoogleFree.init(this) // "Use Vela without Google": mirrors into the :core NoGoogle flag
+        app.vela.ui.GoogleMapDetail.init(this, http) // "Detailed map from Google": its switch and its tiles
         app.vela.ui.Buildings3d.init(this)
         app.vela.ui.RouteTrail.init(this)
         app.vela.ui.RouteLineWidth.init(this) // route line thickness, Normal by default (issue #1125)

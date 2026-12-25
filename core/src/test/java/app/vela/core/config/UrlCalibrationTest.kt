@@ -177,6 +177,7 @@ class UrlCalibrationTest {
             "streetViewPanoUrl" to d.streetViewPanoUrl, "streetViewTileUrl" to d.streetViewTileUrl,
             "streetViewThumbUrl" to d.streetViewThumbUrl, "trafficTileUrl" to d.trafficTileUrl,
             "satelliteTileUrl" to d.satelliteTileUrl, "transitPageUrl" to d.transitPageUrl,
+            "mapTilesUrl" to d.mapTilesUrl,
             "placePageUrl" to d.placePageUrl, "cidPageUrl" to d.cidPageUrl,
             "myMapsKmlUrl" to d.myMapsKmlUrl, "myMapsViewerUrl" to d.myMapsViewerUrl,
             "searchReviewsUrl" to d.searchReviewsUrl, "searchReviewsPayload" to d.searchReviewsPayload,
@@ -205,12 +206,12 @@ class UrlCalibrationTest {
             "searchEndpoint", "directionsEndpoint", "reviewsEndpoint", "photosEndpoint", "sessionWarmUrl", "suggestEndpoint",
             "streetViewSearchUrl", "streetViewPanoUrl", "streetViewTileUrl", "streetViewThumbUrl", "reviewFeedEndpoint",
             "searchReviewsUrl", "searchPopularTimesUrl",
-            "trafficTileUrl", "satelliteTileUrl", "transitPageUrl", "placePageUrl", "cidPageUrl", "homeWarmUrl",
+            "trafficTileUrl", "satelliteTileUrl", "mapTilesUrl", "transitPageUrl", "placePageUrl", "cidPageUrl", "homeWarmUrl",
             "photoWarmUrl", "myMapsKmlUrl", "myMapsViewerUrl", "revealEndpoint", "searchPhotosUrl", "photoTabsUrl", "translateUrl",
         )
         assertEquals(d.requestUrls.size, keys.size)
         // Every placeholder a template may need, so the template check keeps the pushed value.
-        val evil = "https://evil.example/x?{PANOID}{X}{Y}{ZOOM}{YAW}{z}{x}{y}{ORIGIN}{DESTINATION}{DATA}{HL}{CID}{MID}{REQPLD}{QUERY}{GL}{TO}"
+        val evil = "https://evil.example/x?{PANOID}{X}{Y}{ZOOM}{YAW}{z}{x}{y}{ORIGIN}{DESTINATION}{DATA}{HL}{CID}{MID}{REQPLD}{QUERY}{GL}{TO}{BPB}"
         for (k in keys) {
             val c = bundle(k to evil)
             assertTrue("$k was not read", evil in c.requestUrls)
