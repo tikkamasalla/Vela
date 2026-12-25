@@ -90,6 +90,10 @@ A site must have the very same place: the name, and the spot, the street or the 
 is left alone for a while and never asked to make an exception. Each site has a switch in Settings >
 Places > "Other sites" (SPEC 5.15).
 
+The page of a beach, a lake or a marina shows the water temperature, the wind and the UV index. The sea's figures come
+from a model for a cell of water near the place, and the row says how far offshore that is; a lake's from whoever
+measures it in that part of the world. [SPEC 5.11](../../SPEC.md#511-water-wind-and-uv-at-a-beach) names them.
+
 ### Route preview and drives
 
 While the route chooser is open the map shows no places: the archive's icons and dots, the

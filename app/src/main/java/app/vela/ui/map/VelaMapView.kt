@@ -5784,6 +5784,7 @@ fun VelaMapView(
                     }
                 }
                 mapRef = map
+                ShoreProbe.map = java.lang.ref.WeakReference(map)
             }
         }
         val map = mapRef ?: return@AndroidView

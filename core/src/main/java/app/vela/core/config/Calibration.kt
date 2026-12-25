@@ -225,6 +225,9 @@ data class Calibration(
     // compiled in (`BingStreetside`): {N} {S} {E} {W} the box, {COUNT} the most rows; {KEY} the tile.
     val bingStreetListPath: String = app.vela.core.data.BingStreetside.DEFAULT_LIST_PATH,
     val bingStreetTilePath: String = app.vela.core.data.BingStreetside.DEFAULT_TILE_PATH,
+    // Replacements for the servers of the water, wind and UV at a beach (`SeaLoader`, SPEC 5.11), by host: another
+    // https server, or "" to ask that one nothing.
+    val waterServers: Map<String, String> = emptyMap(),
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

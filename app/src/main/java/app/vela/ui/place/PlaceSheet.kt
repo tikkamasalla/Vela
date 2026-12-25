@@ -1247,6 +1247,7 @@ fun PlaceSheet(
             if (!landscapeSheet && StreetStills.isStop(place)) rememberStreetStill(place, resolving)?.let {
                 StreetStillImage(it, onStreetView, Modifier.padding(top = 16.dp).fillMaxWidth().height(StreetStills.HEIGHT))
             }
+            SeaRow(place, dark, ink, dim)
             // A bike-share station: its free bikes and docks (SPEC 8, Bike-share stations).
             place.bikeShare?.let { BikeShareLine(it, ink, dim) }
             RideWaitsCard(place, ink, dim, dark)

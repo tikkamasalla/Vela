@@ -318,6 +318,10 @@ class CalibrationStore @Inject constructor(
                     .takeIf { app.vela.core.data.BingStreetside.usablePath(it, "{N}", "{S}", "{E}", "{W}") } ?: d.bingStreetListPath,
                 bingStreetTilePath = str("bingStreetTilePath", d.bingStreetTilePath)
                     .takeIf { app.vela.core.data.BingStreetside.usablePath(it, "{KEY}") } ?: d.bingStreetTilePath,
+                waterServers = (o["waterServers"] as? JsonObject)?.mapNotNull { (host, v) ->
+                    val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
+                    (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { host to it }
+                }?.toMap() ?: d.waterServers,
             )
         }.getOrNull()
 
