@@ -207,6 +207,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   rating a place page lacks, with or without Google, and the page names the source.
 - "Reviews from other sites" (on by default) lists Yelp, Tripadvisor and hotel site reviews
   with Google's, up to 15 per site, each with a link to the whole review.
+- "Restaurant Guru ratings and reviews" (on by default) shows what Tripadvisor, Foursquare,
+  Facebook, OpenTable and other sites say about a restaurant, cafe or bar, with their reviews a tap
+  away, and Google's rating as that page repeats it while Vela runs without Google.
 - Street View in the app: look around, walk between panoramas, view older captures. A window
   above the place card shows the view, or a 360° button to open it when there is no picture.
 - "Show reviews" and "Load photos" turn those off. "Load reviews only when I tap" and "Load photos

@@ -3738,6 +3738,7 @@ private fun PlaceTabs(
     // zero reviews - that's the ONLY clause suppressed for a bare stop; real review content still shows.
     val hasReviews = app.vela.ui.ShowReviews.on.value && (place.isListing() || reviews.isNotEmpty()) && (
         onShowReviews != null || place.rating != null || reviews.isNotEmpty() || reviewsLoading || place.featuredReview != null ||
+            (place.carried != null && app.vela.ui.RestaurantGuruPref.on.value) ||
             (app.vela.ui.LiveReviews.on.value && place.featureId?.contains(":") == true && !isBareStop)
         )
     val hasAbout = !isBareStop && (place.about.isNotEmpty() || place.editorialSummary != null || place.ownerDescription != null)
@@ -3987,6 +3988,170 @@ private fun FullScreenReviewsContent(featureId: String, place: Place, ink: Color
     }
     reviewPhotos?.let { (urls, caps, start) ->
         PhotoGallery(urls, caps, start) { reviewPhotos = null }
+    }
+}
+
+@Composable
+internal fun mayLoad(url: String): Boolean = app.vela.ui.LoadPhotos.on.value &&
+    (!app.vela.ui.GoogleFree.on.value || Uri.parse(url).host?.let { !app.vela.core.net.GoogleUsage.isGoogle(it) } == true)
+
+/** What Restaurant Guru has on the place, with its copies of Google's where they stand in for Google
+ *  and without them where Google's own are on the page. Null when that leaves nothing. */
+@Composable
+internal fun shownCarried(place: Place, limited: Boolean): app.vela.core.model.CarriedReviews? {
+    val all = place.carried?.takeIf { app.vela.ui.RestaurantGuruPref.on.value } ?: return null
+    val r = if (app.vela.ui.RestaurantGuruPref.standsInForGoogle(limited)) all else all.withoutGoogle
+    return r.takeIf { it.ratings.isNotEmpty() || it.reviews.isNotEmpty() || it.more || it.moreOfGoogle }
+}
+
+/** What other sites rate the place, one line each, as [carried]'s site states it. */
+@Composable
+internal fun SiteRatings(carried: app.vela.core.model.CarriedReviews, ink: Color, dim: Color) {
+    if (carried.ratings.isEmpty()) return
+    val context = LocalContext.current
+    Text(
+        stringResource(R.string.place_site_ratings),
+        style = MaterialTheme.typography.titleMedium, color = ink,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+    )
+    carried.ratings.forEach { r ->
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            val line = Modifier.align(Alignment.CenterVertically)
+            Text(r.site, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = ink, modifier = line)
+            Text(String.format(Locale.getDefault(), "%.1f", r.stars), style = MaterialTheme.typography.bodyMedium, color = ink, modifier = line)
+            RatingStars(r.stars, line, starSize = 12.dp)
+            r.count?.let {
+                Text(pluralStringResource(R.plurals.place_review_count, it, it), style = MaterialTheme.typography.bodySmall, color = dim, modifier = line)
+            }
+        }
+    }
+    if (app.vela.ui.HideExternalLinks.on.value) {
+        Text(stringResource(R.string.place_review_via, carried.via), style = MaterialTheme.typography.bodySmall, color = dim)
+    } else {
+        TextButton(
+            onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(carried.url))) } },
+            modifier = Modifier.dpadHighlight(CircleShape),
+        ) { Text(stringResource(R.string.place_review_via, carried.via)) }
+    }
+}
+
+/** Emphasize every occurrence of [query] in [text] (case-insensitive) in bold — used to show
+ *  what a review search matched. Empty query → plain text. */
+private fun emphasize(text: String, query: String): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
+    if (query.isBlank()) { append(text); return@buildAnnotatedString }
+    val lc = text.lowercase()
+    val q = query.lowercase()
+    var i = 0
+    while (true) {
+        val idx = lc.indexOf(q, i)
+        if (idx < 0) { append(text.substring(i)); break }
+        append(text.substring(i, idx))
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(idx, idx + query.length)) }
+        i = idx + query.length
+    }
+}
+
+// Lines a review's body shows before it collapses behind a "More" toggle (Google shows ~4).
+private const val REVIEW_COLLAPSED_LINES = 4
+
+@Composable
+private fun ReviewRow(review: Review, ink: Color, dim: Color, onPhotoTap: (List<String>, Int, String?) -> Unit = { _, _, _ -> }, query: String = "") {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (review.authorPhoto != null) {
+                OnScreenAsyncImage(
+                    model = review.authorPhoto,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(32.dp).clip(CircleShape).background(dim.copy(alpha = 0.2f)),
+                )
+            } else {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(dim.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center,
+                ) { Text(review.author.take(1), style = MaterialTheme.typography.bodyMedium, color = ink) }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(emphasize(review.author, query), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = ink, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RatingStars(review.rating.toDouble(), starSize = 12.dp)
+                    review.relativeTime?.let {
+                        Spacer(Modifier.width(6.dp))
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = dim)
+                    }
+                }
+            }
+        }
+        review.text?.let { body ->
+            // Collapse a long review to a few lines with a tappable "More" (Google-style) so one wordy
+            // review doesn't force endless scrolling past the rest (user 2026-07-19). The full text is
+            // already captured (issue #181), so expanding is a pure display toggle, no extra fetch. The
+            // "More"/"Less" toggle shows ONLY when the body actually overflows the collapsed cap.
+            var expanded by remember(review.author, body) { mutableStateOf(false) }
+            var overflows by remember(review.author, body) { mutableStateOf(false) }
+            Text(
+                emphasize(body, query),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ink,
+                maxLines = if (expanded) Int.MAX_VALUE else REVIEW_COLLAPSED_LINES,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
+                modifier = Modifier.padding(top = 6.dp)
+                    // Touch-only convenience: the More label below is the focusable D-pad path,
+                    // so the body tap must not become an invisible focus stop (dpad audit).
+                    .then(
+                        if (overflows && !expanded) {
+                            Modifier.pointerInput(Unit) {
+                                detectTapGestures { expanded = true }
+                            }
+                        } else Modifier,
+                    ),
+            )
+            if (overflows) {
+                Text(
+                    stringResource(if (expanded) R.string.place_review_less else R.string.place_review_more),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = ink,
+                    modifier = Modifier.padding(top = 2.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .dpadHighlight(RoundedCornerShape(6.dp))
+                        .clickable { expanded = !expanded }
+                        .padding(vertical = 2.dp, horizontal = 2.dp),
+                )
+            }
+        }
+        // User-attached review photos (Google-style thumbnail strip) — tap to open the shared
+        // full-screen gallery, captioned "Author · date" (the whole review's photo set, opened
+        // at the tapped index).
+        if (review.photos.isNotEmpty()) {
+            val caption = listOfNotNull(review.author.ifBlank { null }, review.relativeTime).joinToString(" · ").ifBlank { null }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                review.photos.forEachIndexed { i, url ->
+                    OnScreenAsyncImage(
+                        model = url,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        // Subtle fill so the slot isn't a transparent gap while the
+                        // thumbnail loads (or if it fails).
+                        modifier = Modifier.size(104.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(dim.copy(alpha = 0.12f))
+                            .dpadHighlight(RoundedCornerShape(10.dp))
+                            .clickable { onPhotoTap(review.photos, i, caption) },
+                    )
+                }
+            }
+        }
     }
 }
 

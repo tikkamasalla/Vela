@@ -345,7 +345,18 @@ internal fun ReviewsTab(
     // Other sites' reviews wait for Google's first ones, and stay below what is already on screen.
     var waited by remember(place.id) { mutableStateOf(false) }
     LaunchedEffect(place.id) { kotlinx.coroutines.delay(ReviewOrder.HOLD_OTHERS_MS); waited = true }
-    val others = remember(place.siteReviews) { place.siteReviews.map { it.toReview() } }
+    // What other sites say: the listed ones and what Restaurant Guru carries (5.11), one of each, never Google's own again.
+    val carried = shownCarried(place, limited)
+    val othersListed = remember(place.siteReviews, carried, reviews) {
+        app.vela.core.data.RestaurantGuru.bySite(place.siteReviews, carried?.reviews.orEmpty(), reviews.map { it.text }).flatMap { it.second }
+    }
+    val others = othersListed.map { r ->
+        val via = r.via?.takeIf { it != r.site }?.let { stringResource(R.string.place_review_via, it) }
+        r.toReview().copy(
+            authorPhoto = r.portrait?.takeIf(::mayLoad), photos = r.photos.filter(::mayLoad),
+            relativeTime = listOfNotNull(r.date, via).joinToString(" \u00b7 ").ifEmpty { null },
+        )
+    }
     val shownOthers = if (loading && reviews.isEmpty() && !waited) emptyList() else others
     var latched by remember(place.id) { mutableIntStateOf(-1) }
     val all = remember(reviews, shownOthers, latched) { ReviewOrder.merged(reviews, ReviewOrder.firstCount(latched, reviews.size), shownOthers) }
@@ -392,6 +403,7 @@ internal fun ReviewsTab(
                 list.take(composed).forEach { r -> key(r.id ?: (r.site.orEmpty() + r.author + r.text.orEmpty().take(40))) { ReviewCard(r, place, ink, dim, dark, onPhotoTap, filter.query.trim()) } }
             }
         }
+        if (carried != null) SiteRatings(carried, ink, dim)
         // The sites that know this kind of place, each under its own heading.
         OtherSiteReviews(place.id, ink) { ReviewCard(it, place, ink, dim, dark, onPhotoTap, filter.query.trim()) }
         // What the end of the list asks for once it is on the screen: Google's next page, then the other sites'.

@@ -263,6 +263,9 @@ data class Calibration(
     val bingPlacePath: String = app.vela.core.data.BingPlaces.DEFAULT_PATH,
     /** The path and query of one page of a site's reviews on Bing (SPEC 5.10). */
     val bingReviewsPath: String = app.vela.core.data.BingSiteReviews.DEFAULT_PATH,
+    // Restaurant Guru's search (SPEC 5.11), without its host as well (`RestaurantGuru.SEARCH_HOST`):
+    // {QUERY} the restaurant's name, {LAT} {LNG} its point.
+    val restaurantGuruPath: String = app.vela.core.data.RestaurantGuru.DEFAULT_PATH,
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:
