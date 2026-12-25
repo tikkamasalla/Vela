@@ -17,7 +17,7 @@ object BingPlaceCard {
     /** Compiled in: a pushed bundle can change the page's path and never where it is asked. */
     const val HOST = "https://www.bing.com"
 
-    /** The page's path and query (`Calibration.bingPlacePath`). */
+    /** The page's path and query (`Calibration.bingPlaceCardPath`). */
     const val DEFAULT_PATH = "/maps/overlaybfpr?q={QUERY}&localMapView={N}~{W}~{S}~{E}" +
         "&filters=MapCardType%3A%22unknown%22%20direction_partner%3A%22maps%22&cp={LAT}~{LNG}&bmpoint={LAT}%2C{LNG}" +
         "&count=20&ecount=20&first=0&efirst=1&form=MPSRDF&cardType=unknown&cardWidth=424&srs=na&suppressBrandBundle=1&mapsV10=1"
@@ -50,7 +50,7 @@ object BingPlaceCard {
         fun f6(x: Double) = String.format(java.util.Locale.US, "%.6f", x)
         fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
         val (la, ln, d) = Triple(at.lat, at.lng, 0.007)
-        val url = HOST + PlaceSources.calibration().bingPlacePath
+        val url = HOST + PlaceSources.calibration().bingPlaceCardPath
             .replace("{LAT}", f6(la)).replace("{LNG}", f6(ln))
             .replace("{N}", f6(la + d)).replace("{S}", f6(la - d)).replace("{W}", f6(ln - 2 * d)).replace("{E}", f6(ln + 2 * d))
             .replace("{QUERY}", enc(query))

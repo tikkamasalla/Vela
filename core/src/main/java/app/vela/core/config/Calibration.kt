@@ -264,6 +264,8 @@ data class Calibration(
     // (`BingPlaces.HOST`): {QUERY} the place's name and address, {LAT} {LNG} its point, {N} {S} {E}
     // {W} the box around it.
     val bingPlacePath: String = app.vela.core.data.BingPlaces.DEFAULT_PATH,
+    // Bing's page read for the missing details (SPEC 5.9): {QUERY} name and address, {LAT} {LNG} the point, {N} {S} {E} {W} the box.
+    val bingPlaceCardPath: String = app.vela.core.placedata.BingPlaceCard.DEFAULT_PATH,
     /** The path and query of one page of a site's reviews on Bing (SPEC 5.10). */
     val bingReviewsPath: String = app.vela.core.data.BingSiteReviews.DEFAULT_PATH,
     // Restaurant Guru's search (SPEC 5.11), without its host as well (`RestaurantGuru.SEARCH_HOST`):

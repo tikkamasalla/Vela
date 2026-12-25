@@ -363,7 +363,7 @@ class CalibrationStore @Inject constructor(
                     val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
                     (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { id to it }
                 }?.toMap() ?: d.mapWeatherServers,
-                bingPlacePath = sourcePath(str("bingPlacePath", d.bingPlacePath), d.bingPlacePath, "{QUERY}", "{LAT}", "{LNG}"),
+                bingPlaceCardPath = sourcePath(str("bingPlaceCardPath", d.bingPlaceCardPath), d.bingPlaceCardPath, "{QUERY}", "{LAT}", "{LNG}"),
                 duckPlacePath = sourcePath(str("duckPlacePath", d.duckPlacePath), d.duckPlacePath, "{QUERY}"),
                 appleBootstrapPath = sourcePath(str("appleBootstrapPath", d.appleBootstrapPath), d.appleBootstrapPath),
                 appleSearchPath = sourcePath(str("appleSearchPath", d.appleSearchPath), d.appleSearchPath, "{QUERY}", "{LAT}", "{LNG}"),
