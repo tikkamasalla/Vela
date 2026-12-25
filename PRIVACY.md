@@ -48,8 +48,9 @@ logged-out browser's. They are not tied to an account.
   those links. With the traffic overlay on as well, its colors come from Bing (Microsoft); "Traffic
   colors from Bing" in the same place turns that off.
 - **Bing Maps (Microsoft) is asked too, unless you turn it off.** When a place page lacks its hours,
-  phone, website or address, Vela asks Bing for that place, with Google on or off. Settings >
-  Privacy > "Fill missing details from Bing" turns it off.
+  phone, website or address, or when you open its reviews, Vela asks Bing for that place, with
+  Google on or off. Settings > Privacy > "Fill missing details from Bing" and "Reviews from other
+  sites" turn it off.
 - **A few open services** get small, specific requests (map tiles, routing, address lookups,
   transit boards, terrain). The table lists them.
 - **Your places, history and settings stay on the phone.** There is no cloud sync.
@@ -156,6 +157,7 @@ logged-out browser's. They are not tied to an account.
 | **Bing Maps** (Microsoft, `tiles.virtualearth.net`, `t0.ssl.ak.tiles.virtualearth.net`) | opening Street View where Google has no picture, with Google off, or in Google's limited view, and walking on from there, with Settings > Privacy > "Street pictures from Bing" on (on by default) | your IP, a box of up to 200 m to each side of the spot, which pictures you view or could step to next (up to 6 ahead are loaded before you walk there), and a browser's User-Agent. No cookie is sent or kept |
 | **gasbuddy.com** (fuel prices) | with "Fuel prices from GasBuddy" on (the default), in the United States, Canada and Mexico: you open a gas station, or a search lists gas stations and Google has no price for one of them; at most every 15 minutes for the same square kilometer | your IP, a point at the station, and a cookie that lasts until Vela is closed |
 | **Bing Maps** (Microsoft, `www.bing.com`) | opening a place page with no hours, phone number, website or address, with Settings > Privacy > "Fill missing details from Bing" on (on by default) | your IP, the place's name, address and point, and a browser's User-Agent. No cookie is sent or kept |
+| **Bing Maps** (Microsoft, `www.bing.com`) | opening a place page with no hours, phone number, website or address, with Settings > Privacy > "Fill missing details from Bing" on; opening a place's reviews, with "Reviews from other sites" on (both on by default) | your IP, the place's name, address and point, and a browser's User-Agent. No cookie is sent or kept |
 | **GitHub release files** (UK fuel prices) | a gas station in the UK shows up in your results or on a place page without a price; at most every 3 hours after that | your IP. The file is the same one nationwide for everyone, so it says only that you looked at a UK gas station |
 | **Gault&Millau** (`www.gaultmillau.com`, `search.gaultmillau.com`: a restaurant's score) | opening a restaurant in one of about 20 countries the guide covers (not the US or Canada), once a month per restaurant, and the guide's search page once a week; not with Settings > Places > "Gault&Millau scores" off or in low data mode | your IP and a circle of 300 m around the restaurant | no account, no cookie; the key sent is the site's own public search key |
 | **La Liste** (`www.laliste.com`: a restaurant's score) | opening a restaurant within 40 km of one of the guide's 80 cities, once a month per city; not with Settings > Places > "La Liste scores" off or in low data mode | your IP and the city; the restaurant is looked for on the phone | no account, no key, no cookie |

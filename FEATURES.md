@@ -201,6 +201,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   and Panoramax (France) can show theirs, and the dates row switches between them and Google's.
 - "Fill missing details from Bing" (on by default) adds the hours, phone, website, address or
   rating a place page lacks, with or without Google, and the page names the source.
+- "Reviews from other sites" (on by default) shows the newest few Yelp or Tripadvisor reviews under
+  Google's, each with a link to the whole review.
+- Street View in the app: look around, walk between panoramas, view older captures. A window
   above the place card shows the view, or a 360° button to open it when there is no picture.
 - "Show reviews" and "Load photos" turn those off. "Load reviews only when I tap" and "Load photos
   only when I tap" defer them.
