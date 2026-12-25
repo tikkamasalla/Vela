@@ -7200,6 +7200,13 @@ class MapViewModel @Inject constructor(
     /** The timer on the saved spot (SPEC 5.7). */
     val parkingTimers = app.vela.parking.ParkingTimers(appContext, parkingStore, viewModelScope, app.vela.parking.SignReader(appContext, http))
 
+    /** The middle of the map on screen: where the parking button's "Parking nearby" looks. */
+    fun mapMiddle(): LatLng? = mapCenter ?: _state.value.myLocation
+
+    /** The public car parks around [at], or null when no server answered. */
+    suspend fun nearbyParking(at: LatLng): List<app.vela.core.data.ParkingLot>? =
+        withContext(Dispatchers.IO) { runCatching { app.vela.core.data.NearbyParking.fetch(http, at) }.getOrNull() }
+
     fun clearParkingSpot() {
         // Only the CURRENT spot clears, with its timer. The history stays (it's the safety net).
         parkingTimers.end()

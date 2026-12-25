@@ -66,6 +66,7 @@ internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: Sh
     androidx.compose.runtime.SideEffect { OpenPlaceEdge.sheet.value = sheet; OpenPlaceEdge.place.value = pinned }
     MapKeysCrosshair(state)
     app.vela.ui.place.YourLocationSheetHost(state, vm)
+    app.vela.ui.place.ParkingNearbyHost(load = vm::nearbyParking, onPick = vm::selectPlace)
 }
 
 /** The map strip beside the landscape panel the Street View window needs: 12 dp off the panel, the

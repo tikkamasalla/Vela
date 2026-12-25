@@ -1157,6 +1157,7 @@ fun PlaceSheet(
             // body and then jumping when the listing lands (user 2026-09-22).
             if (bodySkeleton) { if (pointPlace) PinSkeleton(dim) else OverviewSkeleton(dim) }
             else Column(bodyReveal) {
+            ParkingNearbyRow(place, dark)
             // Live departure board for a transit stop, FIRST in the body (user 2026-07-13: the schedule
             // is what you open a stop for - Google leads with it too). Renders nothing for non-transit
             // places, so the unconditional position is safe.

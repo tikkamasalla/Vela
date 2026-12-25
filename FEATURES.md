@@ -572,6 +572,10 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   and with a notification when it is up, with Vela closed too. It takes a note with the level, zone
   and stall, and "Add 15 min". "Read a sign" reads a photo of a parking sign on the phone and offers
   its time limit.
+- "Parking nearby", in the parking button's menu, lists the public garages and lots around the
+  middle of the map, with the walk to each and, where OpenStreetMap knows, the number of spaces and
+  whether it costs money. With no spot saved, hold the button for the menu. A car park's page has
+  the same list around it.
 - "Save where I park" (off by default) saves the spot by itself after a drive: when you walk
   away from the car, when Android Auto disconnects, or when you leave Vela at your destination.
   An option adds the car's Bluetooth disconnecting, with Vela closed too.
