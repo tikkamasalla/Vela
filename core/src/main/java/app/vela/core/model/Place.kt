@@ -141,6 +141,8 @@ data class Place(
     /** What another site collected about this place from several others (SPEC 5.11). Never saved. */
     @kotlinx.serialization.Transient
     val reviewTopics: List<ReviewTopic> = emptyList(),
+    /** What another site collected about this place from several others (SPEC 5.11). Never saved. */
+    @kotlinx.serialization.Transient
     val carried: CarriedReviews? = null,
     /** Google lists the place with no address and no country, and a phone number or a website: a
      *  business that hides its address and serves an area. The point Google gives it is a stand-in
@@ -427,7 +429,9 @@ data class ReviewTopic(val label: String, val count: Int? = null) {
 data class SiteReview(
     val site: String, val author: String, val stars: Int, val date: String?, val text: String, val url: String, val via: String? = null,
     val portrait: String? = null, val photos: List<String> = emptyList(),
-)
+) {
+    fun toReview() = Review(author, null, stars, date, text, site = site, url = url)
+}
 
 /** What [site] says of a place, out of five stars. */
 data class SiteRating(val site: String, val stars: Double, val count: Int? = null)
@@ -439,10 +443,12 @@ data class CarriedReviews(
     val more: Boolean = false, val moreOfGoogle: Boolean = false,
 ) {
     /** Without Google's figures and reviews, which the place page has from Google itself. */
-    val withoutGoogle: CarriedReviews get() = copy(ratings = ratings.filter { it.site != "Google" }, reviews = reviews.filter { it.site != "Google" }, moreOfGoogle = false) {
-    fun toReview() = Review(author, null, stars, date, text, site = site, url = url)
+    val withoutGoogle: CarriedReviews get() = copy(ratings = ratings.filter { it.site != "Google" }, reviews = reviews.filter { it.site != "Google" }, moreOfGoogle = false)
 }
-}
+
+/** How Google's map draws a place (`core.gtiles.GPlaces`): its icon ([look]), its text as broken into lines ([text]; [local] the same in the place's script), its
+ *  [rank] (higher is placed first), and for a town its importance ([size]). [kind] is a `GNameKind` name, or DOT for a small dot. */
+data class MapLabel(val kind: String, val look: String, val text: String, val local: String, val rank: Int, val size: Int)
 
 data class SearchResult(
     val query: String,
