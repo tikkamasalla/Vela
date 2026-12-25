@@ -261,6 +261,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.HideExternalLinks.init(this)
         app.vela.ui.place.DriveTime.init(this) // the drive's minutes on a place's page, on by default
         app.vela.ui.map.HomeTimes.init(this)
+        app.vela.ui.place.GuideAwards.init(this)
         app.vela.ui.GoogleFree.init(this) // "Use Vela without Google": mirrors into the :core NoGoogle flag
         app.vela.ui.Buildings3d.init(this)
         app.vela.ui.RouteTrail.init(this)
