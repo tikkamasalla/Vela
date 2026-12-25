@@ -1137,6 +1137,7 @@ fun VelaMapView(
     onOverlayState: (String) -> Unit = {},
     darkTheme: Boolean,
     amoled: Boolean = false,
+    powerSaving: Boolean = false, // the drive's power saving screen: the black map of PowerSavingMap
     applyKeylessTheme: Boolean,
     trafficOn: Boolean,
     transitOn: Boolean = false, // highlight rail (train + subway/tram) lines from the basemap tiles
@@ -1595,6 +1596,7 @@ fun VelaMapView(
     // capped: nothing is written to it.
     val capApplied = remember(mapView) { intArrayOf(HeatCap.UNCAPPED) }
     HeatCap.Apply(mapView, mapRef != null, driveLive, capApplied)
+    val savingHolder = rememberUpdatedState(powerSaving)
     // When a ticker last found the map shown again, for the frame probe's line (0 = logged).
     val shownAgainMs = remember { longArrayOf(0L) }
     fun mapShownAgain() {
@@ -1736,6 +1738,7 @@ fun VelaMapView(
     }
     val styleRefState = remember { mutableStateOf<Style?>(null) }
     var styleRef by styleRefState
+    PowerSavingMapEffect(powerSaving, styleRef)
     val navPuck = remember { NavPuck() }
     // Bumped when the nav ticker restarts with a fresh fix in hand: the recomposition takes that fix
     // as new and engages the puck on it (see the restart in the nav ticker's effect).
@@ -2477,7 +2480,8 @@ fun VelaMapView(
             src = style.getSourceAs<GeoJsonSource>(NAV_TURN_SRC)
         }
         if (src == null) return@LaunchedEffect
-        val c = navTurnCallout.takeIf { navMode }
+        // The power saving map draws no lights and stop signs, so its bubble has the name alone.
+        val c = navTurnCallout.takeIf { navMode }?.let { if (PowerSavingMap.style) TurnCallout(it.at, it.label, it.side) else it }
         val d = context.resources.displayMetrics.density
         // A turn at a light or a stop sign: the whole bubble is one image with the sign in a tile
         // at the tail's end (turnCardBitmap), drawn again when the bubble changes sides.
@@ -3919,7 +3923,10 @@ fun VelaMapView(
         while (true) {
             // Before the arrow engages (a car parked off the road) its speed is not modeled: only
             // whether anything moved decides.
-            if (idleFrames > 60 && !navFlight.active && (!navPuck.engaged || navPuck.speed < 0.3)) kotlinx.coroutines.delay(NAV_IDLE_TICK_MS)
+            // The power saving screen moves the camera a few times a second, and looks once a second while the car stands.
+            val saving = savingHolder.value
+            if (idleFrames > 60 && !navFlight.active && (!navPuck.engaged || navPuck.speed < 0.3)) kotlinx.coroutines.delay(if (saving) PowerSavingMap.STOPPED_TICK_MS else NAV_IDLE_TICK_MS)
+            else if (saving) kotlinx.coroutines.delay(PowerSavingMap.TICK_MS)
             val now = withFrameNanos { it }
             // Two frame deltas: dtRaw (true wall-clock, for the PHYSICS — a janky 150 ms frame
             // must integrate 150 ms of travel, else the puck loses distance and lurches at each
@@ -6265,10 +6272,11 @@ fun VelaMapView(
         // The offline basemap rides the key: entering or leaving an installed region reloads the
         // style with its tile source pointed at the local archive (or back at OpenFreeMap), and so
         // does the streamed map going offline (fonts and sprite from files, SPEC 7.5).
-        val styleKey = "$styleUri|dark=$darkTheme|amoled=$amoled|pal=${app.vela.ui.MapColors.current()}|sat=$satelliteOn|topo=$topoMapOn|hn=${app.vela.ui.HouseNumbers.level.value}|names=${app.vela.ui.MapNames.mode.value}|base=${basemapArchive ?: ""}"
+        val styleKey = "$styleUri|dark=$darkTheme|amoled=$amoled|pal=${app.vela.ui.MapColors.current()}|sat=$satelliteOn|topo=$topoMapOn|hn=${app.vela.ui.HouseNumbers.level.value}|names=${app.vela.ui.MapNames.mode.value}|base=${basemapArchive ?: ""}|saving=$powerSaving"
         if (appliedStyleKey != styleKey) {
             StyleSwitch.begin(mv, appliedStyleKey, styleKey, navMode) // light to dark: the old picture stands until the new map is whole
             appliedStyleKey = styleKey
+            PowerSavingMap.style = powerSaving // before the build: the images registered with the style are drawn for it
             // An installed offline basemap, or the streamed map held offline, wins over every style
             // source: the remote Liberty URL cannot load with no signal, and the rewrite needs the
             // JSON in hand anyway. The MapFonts patch (Roboto glyphs) is used when it exists, else
@@ -6395,6 +6403,7 @@ fun VelaMapView(
                 ensureTopography(style, topographyOn && !topoMapOn)
                 MapNameLayers.browseLook(style, !driveLive, context.resources.displayMetrics.density)
                 if (painted) MapNameLayers.raise(style)
+                if (powerSaving) PowerSavingMap.apply(style, map.cameraPosition.target?.latitude ?: 40.0)
             }
         } else {
             styleRef?.let {
@@ -6868,10 +6877,10 @@ fun VelaMapView(
     // mid-drive, where a style reload blanked the map and rebuilt every layer.
     val puckImgKey = app.vela.ui.PuckStyle.key()
     val walkDot = navWalkMode && navMode
-    LaunchedEffect(puckImgKey, walkDot, styleRef) { styleRef?.let { st -> runCatching { st.addImage(NAV_PUCK_IMG, if (walkDot) WalkView.bitmap(density.density) else navPuckBitmap()) } } }
+    LaunchedEffect(puckImgKey, walkDot, styleRef) { styleRef?.let { st -> runCatching { st.addImage(NAV_PUCK_IMG, if (walkDot) WalkView.bitmap(density.density) else drivePuckBitmap()) } } }
     // The arrow is a car in the 3D drive view; an icon the user picked stays.
     val car3d = drive3d && navDriveMode && app.vela.ui.PuckStyle.shape.value == app.vela.ui.PuckStyle.SHAPE_ARROW
-    val puckMesh = if (puckOverlayOn.value && !walkDot) remember(app.vela.ui.PuckStyle.key(), car3d) {
+    val puckMesh = if (puckOverlayOn.value && !walkDot && !powerSaving) remember(app.vela.ui.PuckStyle.key(), car3d) {
         if (car3d) PuckModels.driveCar() else PuckModels.forShape(app.vela.ui.PuckStyle.shape.value, app.vela.ui.PuckStyle.carColor.value)
     } else null
     CyberFocusOverlay(Modifier.matchParentSize(), mapRef) // empty unless a bus or train is picked in the Cyber style (SPEC 8)
@@ -6909,7 +6918,7 @@ fun VelaMapView(
         WalkDot(puckOverlayX, puckOverlayY, puckOverlaySquash, puckOverlayRot, navNorthUpOn)
     } else if (puckOverlayOn.value) {
         val puckKey = app.vela.ui.PuckStyle.key()
-        val puckImg = remember(puckKey) { navPuckBitmap().asImageBitmap() }
+        val puckImg = remember(puckKey, powerSaving) { (if (powerSaving) PowerSavingMap.puck() else navPuckBitmap()).asImageBitmap() }
         val sizePx = puckImg.width
         androidx.compose.foundation.Image(
             bitmap = puckImg,
@@ -7081,7 +7090,7 @@ private fun ensureLayers(style: Style, painted: Boolean, dark: Boolean) {
     }
 
     if (style.getImage(ME_ARROW_IMG) == null) style.addImage(ME_ARROW_IMG, PuckLook.arrowheadBitmap())
-    if (style.getImage(NAV_PUCK_IMG) == null) style.addImage(NAV_PUCK_IMG, navPuckBitmap())
+    if (style.getImage(NAV_PUCK_IMG) == null) style.addImage(NAV_PUCK_IMG, drivePuckBitmap())
 
     // Terrain relief — only over the OpenMapTiles basemap (the keyless path).
     if (basemapSrc(style) != null) ensureHillshade(style)
@@ -8182,7 +8191,7 @@ private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, blu
             // The exit callout wears the green of the signs on the road.
             green -> 0xFF14713C.toInt()
             // The turn callout wears the route's blue.
-            blue -> 0xFF1A66D9.toInt()
+            blue -> if (PowerSavingMap.style) PowerSavingMap.BUBBLE else 0xFF1A66D9.toInt()
             dark -> 0xFF3D4B63.toInt()
             else -> 0xFFFFFFFF.toInt()
         }
@@ -8192,7 +8201,7 @@ private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, blu
         strokeWidth = 1.1f * d
         color = when {
             green -> 0xFFE8F5EC.toInt()
-            blue -> 0xFFE8F0FE.toInt()
+            blue -> if (PowerSavingMap.style) PowerSavingMap.BUBBLE_EDGE else 0xFFE8F0FE.toInt()
             dark -> 0xFF6B7C96.toInt()
             else -> 0xFFAEB7C2.toInt()
         }
@@ -9090,6 +9099,7 @@ private const val TURN_ARROW_HEAD_IMG = "vela-turn-arrow-head-fill"
 private const val TURN_ARROW_CASING_OF_ROUTE = 0.72
 private const val TURN_ARROW_BODY_OF_ROUTE = 0.54
 private const val TURN_ARROW_EDGE = "#1A1470" // Google's dark indigo edge, on any route color
+private fun turnArrowEdge(): String = if (PowerSavingMap.style) PowerSavingMap.ARROW_EDGE else TURN_ARROW_EDGE
 // The head at icon size 1, in dp, against a [TURN_ARROW_REF_DP] shaft (its dark edge's width): a
 // plain triangle 1.45 shafts wide with a 74 degree tip and rounded corners, no swept-back barbs.
 private const val TURN_ARROW_REF_DP = 10f
@@ -9182,7 +9192,7 @@ private class TurnArrowCut {
                 for (id in ids) style.getLayer(id)?.setProperties(PropertyFactory.visibility(Property.VISIBLE))
             }
             val cut = if (texel < 0) 0f else f
-            style.getLayer(ids[0])?.setProperties(PropertyFactory.lineGradient(turnArrowCutGradient(cut, android.graphics.Color.parseColor(TURN_ARROW_EDGE))))
+            style.getLayer(ids[0])?.setProperties(PropertyFactory.lineGradient(turnArrowCutGradient(cut, android.graphics.Color.parseColor(turnArrowEdge()))))
             style.getLayer(ids[2])?.setProperties(PropertyFactory.lineGradient(turnArrowCutGradient(cut, android.graphics.Color.WHITE)))
         }
         painted[i] = texel
@@ -9260,8 +9270,8 @@ private fun ensureTurnArrows(style: Style, arrows: List<app.vela.core.nav.TurnAr
         // with the shared source's: the head's edge lies under the white shaft, so no dark line
         // crosses the joint, and no arrow's edge draws over another's white where two overlap.
         val ordered = ArrayList<org.maplibre.android.style.layers.Layer>()
-        ordered += shaft(TURN_ARROW_CASING_LAYER, TURN_ARROW_SRC, TURN_ARROW_EDGE, turnArrowCasingWidth(), near = false)
-        for (i in 0 until TURN_ARROW_NEAR) ordered += shaft(nearIds[i][0], turnArrowNearSrc(i), TURN_ARROW_EDGE, turnArrowCasingWidth(), near = true)
+        ordered += shaft(TURN_ARROW_CASING_LAYER, TURN_ARROW_SRC, turnArrowEdge(), turnArrowCasingWidth(), near = false)
+        for (i in 0 until TURN_ARROW_NEAR) ordered += shaft(nearIds[i][0], turnArrowNearSrc(i), turnArrowEdge(), turnArrowCasingWidth(), near = true)
         ordered += head(TURN_ARROW_HEAD_CASING_LAYER, TURN_ARROW_HEAD_CASING_IMG)
         for (i in 0 until TURN_ARROW_NEAR) ordered += head(nearIds[i][1], TURN_ARROW_HEAD_CASING_IMG, turnArrowNearSrc(i), near = true)
         ordered += shaft(TURN_ARROW_LAYER, TURN_ARROW_SRC, "#FFFFFF", turnArrowBodyWidth(), near = false)
@@ -9370,7 +9380,7 @@ private fun turnArrowHeadBitmap(edge: Boolean): Bitmap {
     Canvas(bmp).drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
         pathEffect = android.graphics.CornerPathEffect(TURN_ARROW_HEAD_ROUND_DP * d)
         if (edge) {
-            color = android.graphics.Color.parseColor(TURN_ARROW_EDGE); style = Paint.Style.FILL_AND_STROKE
+            color = android.graphics.Color.parseColor(turnArrowEdge()); style = Paint.Style.FILL_AND_STROKE
             strokeWidth = 2 * e * d; strokeJoin = Paint.Join.ROUND
         } else { color = 0xFFFFFFFF.toInt(); style = Paint.Style.FILL }
     })
@@ -11892,7 +11902,8 @@ private fun trafficLevelColor(level: Int): Int = when {
 
 /** The route line's driven part: gray with "Road behind you" on ([app.vela.ui.RouteTrail]), clear
  *  with it off. */
-internal fun drivenColor(trailOn: Boolean): Int = if (trailOn) ROUTE_DRIVEN else android.graphics.Color.TRANSPARENT
+internal fun drivenColor(trailOn: Boolean): Int = if (trailOn) routeDriven() else android.graphics.Color.TRANSPARENT
+private fun routeDriven(): Int = if (PowerSavingMap.style) PowerSavingMap.DRIVEN else ROUTE_DRIVEN
 
 /**
  * The fraction of the route the line is cut at, the part behind it drawn as driven: [live], the
@@ -11916,7 +11927,7 @@ private fun routeGradient(
     p: Float,
     routeInt: Int,
     spans: List<Triple<Float, Float, Int>>,
-    driven: Int = ROUTE_DRIVEN, // TRANSPARENT when the "road behind you" trail is off
+    driven: Int = routeDriven(), // TRANSPARENT when the "road behind you" trail is off
     // Whether the ROUTE carries traffic spans, which a piece of it may not: a piece with no span
     // of its own is free-flowing road, not a route without traffic data. Judged by the piece
     // alone, the 400 m under the car drew in the trip's overall traffic color (amber on a trip
@@ -12647,6 +12658,9 @@ private fun applyData(
     }
 }
 
+/** The arrow of the style that is loaded: the power saving map has its own. */
+private fun drivePuckBitmap(): Bitmap = if (PowerSavingMap.style) PowerSavingMap.puck() else navPuckBitmap()
+
 /** Navigation puck: a WHITE chevron inside a filled BRIGHT-NAVY circle with a soft drop shadow
  *  and NO white ring (user 2026-07-11: bigger, drop the ring, brighter navy blue). Points up
  *  (north) so `iconRotate(bearing)` aims it down the heading. */
@@ -13282,7 +13296,7 @@ private fun routeOutlineWidth(f: Double = routeLineScale()): Expression = if (Dr
 private fun routeOutlineGradient(p: Float, dark: Boolean, soft: Float = 0f): Expression =
     if (p >= 1f) Expression.step(Expression.lineProgress(), Expression.color(android.graphics.Color.TRANSPARENT),
         Expression.stop(0.9999f, Expression.color(android.graphics.Color.TRANSPARENT)))
-    else routeGradient(p, android.graphics.Color.parseColor(if (DriveLook3d.route) DriveLook3d.routeEdge(dark) else if (dark) ROUTE_OUTLINE_DARK else ROUTE_OUTLINE_LIGHT), emptyList(),
+    else routeGradient(p, android.graphics.Color.parseColor(if (PowerSavingMap.style) PowerSavingMap.ROUTE_EDGE else if (DriveLook3d.route) DriveLook3d.routeEdge(dark) else if (dark) ROUTE_OUTLINE_DARK else ROUTE_OUTLINE_LIGHT), emptyList(),
         android.graphics.Color.TRANSPARENT, soft = soft)
 
 /** Sets [props] on a route piece and keeps its outline in step: visibility and opacity are copied,

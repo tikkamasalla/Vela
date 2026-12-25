@@ -323,6 +323,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.map.InterchangeCloseupPref.init(this)
         app.vela.ui.FreeFused.init(this) // guidance by FreeFused, the fused position, on by default
         app.vela.ui.nav.StepCounter.init(this) // steps on a walk, off by default
+        app.vela.ui.PowerSaving.init(this) // the drive's power saving screen, off by default
         app.vela.ui.LockScreenNav.init(this) // a drive shows over the lock screen, on by default
         app.vela.ui.PuckStyle.init(this)
         app.vela.ui.HouseNumbers.init(this) // house-number zoom gate (issue #329)

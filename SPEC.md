@@ -255,6 +255,7 @@ The main classes by package. Parentheses name a class inside the preceding file.
   `MapColors`, `MapPoiPrefs`, `MapTilt`, `NavEndConfirm`, `NavNorthUp`, `NorthLock`, `OfflinePlaces`, `Onboarding`,
   `OpenNowDefault`, `OtherLocationsAuto`, `PageTransitions`, `ParkingButton`, `PauseInBar`, `PhotosOnTap`,
   `PipTurnCard`, `PlaceOutline`, `PreferButtons`, `PuckStyle`, `QuickChipsPref`, `RegionUpdates`, `ResultTapZoom`, `ReviewsOnTap`, `RoadLabel`,
+  `PipTurnCard`, `PowerSaving`, `PreferButtons`, `PuckStyle`, `QuickChipsPref`, `RegionUpdates`, `ResultTapZoom`, `ReviewsOnTap`, `RoadLabel`,
   `RoadNumbers`, `RouteBarPref`, `RouteLineWidth`, `RoutePicker`, `RouteTrafficOnTap`, `RouteTrail`, `SatelliteLayer`, `ShowReviews`,
   `SimLocation`, `SmoothZoom`, `SpeechPreload`, `SpeedCamWarn`, `SpeedCams`, `SpeedDisplay`,
   `SpeedingAlert`, `SpokenDetail`, `SpokenRoadNames`, `StartView`, `StepCounter`, `TollWarning`, `Topography`, `Traffic`,
@@ -1503,6 +1504,8 @@ the page fills it after load, and a small stub sits beside it.
 | Navigation > Show the drive on the lock screen | `LockScreenNav.on`, `nav_on_lock_screen`, true | `MainActivity` shows over the lock screen while a drive runs and is not paused (10.2, Over the lock screen) |
 | Navigation > Wake the screen before each turn | `LockScreenNav.wake`, `nav_wake_for_turns`, true | lights the screen as a turn comes near during a drive with the screen off (10.2, Wake for turns) |
 | Navigation > Count steps on a walk | `StepCounter.on`, `step_count_walking`, false | shown on phones with a step sensor. On, it asks for `ACTIVITY_RECOGNITION` (Android 10 and later); refused, it stays off (10.2, Steps of a walk) |
+| Navigation > Power saving mode | `PowerSaving.on`, `low_power_nav`, false | the drive's black screen with only the turn, the road and the time (10.2, Power saving screen). Under it: Battery button (`showButton`, `low_power_show_button`, true), Power button opens it (`powerKey`, `low_power_power_key`, true) and Switch by itself (`idleMs`, `low_power_idle_ms`, 0) |
+| Navigation > Lower map frame rate | `PowerSaving.frameRate`, `low_power_frame_rate`, 0 | 0 off, 1 while navigating, 2 always: the map draws at most 15 frames a second (`HeatCap.wanted`) |
 | Navigation > Turn arrows on the route | `TurnArrows.on`, `turn_arrows_on`, true | arrows on the route through the turns ahead during a drive (issue #804) |
 | Navigation > 3D drive view | `DriveView3d.on`, `drive_view_3d`, off | the 3D drive view (4.7c); switches itself off when the drive ends |
 | Navigation > 3D intro animation | `ScanIntroPref.on`, `nav_scan_intro`, on | the scan that opens it (4.7c); Android 9 and later |
@@ -13652,6 +13655,43 @@ reuses it.
   sensor counts since the phone was switched on: the first reading is where the walk starts from, a
   smaller one (a restart) keeps the count, and steps made during a pause count. Listened to only while
   a walk is guided and not paused; kept in memory until the next walk.
+- Power saving screen (`PowerSaving`, Settings > Navigation "Power saving mode", off by default): a
+  drive by car on black. `PowerSavingScreen` (`ui/nav`) takes the place of the whole chrome
+  (`noChrome` in `MapScreen`) and has no buttons: a tap, OK or Back leaves it
+  (`PowerSaving.requestExit`), after `requestDismissKeyguard` on a locked phone. An unlock
+  (`ACTION_USER_PRESENT`) and the drive's end leave it too.
+  - Ways in: the battery button in the drive's button column (`PowerSavingButton`); by itself
+    `idleMs` after the last touch or key (off, 15 s, 30 s, 1 min, 2 min; not while paused, with the
+    step list, the stop editor or results open); and the power button (`powerKey`, on). The power
+    button is seen as the window losing focus with the screen no longer interactive
+    (`onFocusChanged`), and by `ACTION_SCREEN_OFF` where that does not come. The screen is lit again
+    by `setTurnScreenOn` with a restart of the activity, and by a wake lock of `LIGHT_MS` (3 s) when
+    the phone is already asleep. Within 2 s of that the power button is left alone, and with the
+    screen showing it turns the phone off as always.
+    With "Keep screen on" off, the phone's own screen timeout looks the same as the power button and
+    brings the screen up too.
+  - The map: `powerSaving` is in the style key, so the mode loads a style of its own.
+    `PowerSavingMap.apply` runs last over it: a black background, each road's fill in #303030 at its
+    width on the ground (a street 11.5 m, one half of a divided road narrower), and every layer that
+    `keeps` does not name hidden. `PowerSavingMapEffect` hides them again every 2 s, since other
+    effects can show one. The route is #DBDBDB with a #525252 edge, no traffic colors, #707070 behind
+    the car; the turn's bubble is gray with a white edge and the name alone; the car is a light arrow
+    on a dark disc whatever icon is chosen. `vela-ms-*` stays, or the posted limit cannot be read.
+    Satellite, terrain, traffic and transit are off in it.
+  - The drive's loop runs every `TICK_MS` (60 ms) plus the frame, and once a second
+    (`STOPPED_TICK_MS`) while the car stands. The map draws at most `PowerSaving.FPS` (15) times a
+    second (`HeatCap.wanted`).
+  - The card: the glyph, the distance and the road, with exit tab and shields as on the turn card
+    (`TurnCard.signs`); the lanes under it (`TurnCard.lanesShown`); "Then" with the next glyph when
+    `isCompoundNext`. From `STAY_ON_M` (4,650 m) before the next real step it reads "Stay on" with the
+    road, over the distance to the exit or road it ends at; `StayOn.target` counts through forks that
+    keep the road. Off the route it says what the turn card says (`CardSteps.offLine`).
+  - The bottom: "Power saving mode is on" for 5 s, the time left, the distance and the arrival, and
+    the speed over its unit with the posted limit as the region's sign beside it (the number red over
+    the limit). "--" until the car has moved.
+  - Leaving the app from it opens no picture-in-picture window.
+  - "Lower map frame rate" (`PowerSaving.frameRate`: off, while navigating, always) caps the normal
+    map at the same 15 a second.
 - `MapScreen` takes no new call or parameter. It is at the JVM method-size limit ("Method too
   large" in the debug compile) and at ART's verifier limit, which fails on the phone. New
   floating pieces go in `MapFloaters` (the replay controls, the Street View preview, driving
