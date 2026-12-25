@@ -221,6 +221,8 @@ object MapLayerOrder {
         Group("road incidents", 152, prefixes = listOf("vela-incidents-")),
         Group("transit line labels", 155, setOf("vela-transit-labels")),
         Group("ambient places", 160, setOf(AMBIENT)),
+        // Towns, waters, stations and car parks off Google's tiles, on and beside its pins.
+        Group("Google's names", 160, prefixes = listOf("vela-gname-")),
         Group("open places", 165, prefixes = listOf("vela-places-")),
         // Over the places: someone who turned the cameras on wants to see them.
         Group("traffic cameras", 166, prefixes = listOf("vela-trafficcams")),

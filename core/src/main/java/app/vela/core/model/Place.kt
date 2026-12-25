@@ -32,6 +32,10 @@ data class Place(
     /** Google's language-independent place type from the search reply ("SearchResult.TYPE_GAS_STATION"),
      *  null for places from other sources. */
     val placeType: String? = null,
+    /** Its name in the place's own script when that differs ("澳門國際機場"), from Google's reply. */
+    val nativeName: String? = null,
+    /** Set on a place read off Google's map tiles: how the map draws it, and the mark that its page opens by [featureId], not by name. */
+    @kotlinx.serialization.Transient val mapLabel: MapLabel? = null,
     /** The place's country as Google gives it in the search reply ("GB", "FR"), null elsewhere. */
     val countryCode: String? = null,
     /** The place's name in its own script when [name] is in another ("金牛火锅"), from the search reply; null when they are the same. */
@@ -222,6 +226,10 @@ data class PlaceDetails(
     val actions: List<PlaceAction> = emptyList(),
     val menu: List<MenuSection> = emptyList(),
     val menuHighlights: List<MenuHighlight> = emptyList(),
+    /** The name in the app's language, the one in the place's own script and Google's type, for a place opened with the map's words. */
+    val name: String? = null,
+    val nativeName: String? = null,
+    val placeType: String? = null,
 ) {
     val isEmpty: Boolean get() = popularTimes == null && editorialSummary == null && ownerDescription == null &&
         rating == null && reviewCount == null && ratingHistogram == null && hours.isEmpty() && address == null && phone == null &&
@@ -254,6 +262,10 @@ data class MenuSection(val title: String, val items: List<MenuItem>)
 /** A dish Google marks popular, with one photo of it. */
 @Serializable
 data class MenuHighlight(val name: String, val photoUrl: String? = null)
+
+/** How Google's map draws a place (`core.gtiles.GPlaces`): its icon ([look]), its text as broken into lines ([text]; [local] the same in the place's script), its
+ *  [rank] (higher is placed first), and for a town its importance ([size]). [kind] is a `GNameKind` name, or DOT for a small dot. */
+data class MapLabel(val kind: String, val look: String, val text: String, val local: String, val rank: Int, val size: Int)
 
 /** One business post: its text, when it was posted, an optional link and photo. */
 @Serializable
