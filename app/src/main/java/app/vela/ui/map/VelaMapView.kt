@@ -2196,7 +2196,7 @@ fun VelaMapView(
             styleRef?.let { applyOpenPlacesHidden(it) }
         }
     }
-    LaunchedEffect(driveLive, navDriveMode, styleRef, topographyOn) {
+    LaunchedEffect(driveLive, navDriveMode, styleRef, topographyOn, app.vela.ui.BikeRoutes.on.value) {
         val style = styleRef ?: return@LaunchedEffect
         val vis = if (driveLive) Property.NONE else Property.VISIBLE
         runCatching {
@@ -2278,6 +2278,8 @@ fun VelaMapView(
                     MapLayerOrder.ONE_WAY_ARROWS.mapNotNull { style.getLayer(it) } +
                     style.layers.filter { it.id.startsWith("vela-addr-") }
                 ).forEach { it.setProperties(PropertyFactory.visibility(dvis)) }
+            // The layers panel's "Bicycling", off.
+            if (!app.vela.ui.BikeRoutes.on.value) style.getLayer("vela-bikeroutes")?.setProperties(PropertyFactory.visibility(Property.NONE))
         }
         // A drive writes city names as the style does, without the browse map's dots.
         MapNameLayers.browseLook(style, !driveLive, context.resources.displayMetrics.density)

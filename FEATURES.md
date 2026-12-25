@@ -66,6 +66,11 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   and Black looks, satellite or topographic), the map details (traffic, transit lines, terrain, 3D buildings)
   and where the place icons come from, the chosen ones ringed, with the Google-free switch under
   them. "Show layers button" hides it. It and the compass sit under the category chips, and move
+- A layers button opens a panel of picture tiles over a dimmed map: the map type (the Vela, Bright, Positron,
+  Fiord and Black looks, or satellite), the map details (transit lines, traffic, bike paths, 3D buildings, bike
+  share, terrain, plate and speed cameras) and where the place icons come from, with the Google-free switch under
+  them. A camera layer that cannot show here says why: zoom in, none in this area, no connection, or it could
+  not load. "Show layers button" hides it. It and the compass sit under the category chips, and move
   up under the search bar when the chips go. The live traffic overlay shows while browsing; during
   a drive the route line carries the traffic and the overlay is hidden.
 - Live traffic is drawn as sharp lines on the roads, as wide as the zoom asks for: main roads when

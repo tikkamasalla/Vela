@@ -189,6 +189,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.place.TranslateDescriptions.init(this)
         app.vela.ui.place.PageTranslation.appContext = this // for the languages downloaded for photos
         app.vela.ui.HomeCurrency.init(this)
+        app.vela.ui.BikeRoutes.init(this)
         TransitLayer.init(this)
         app.vela.ui.BikeShareLayer.init(this) // bike-share stations, off by default (SPEC 8)
         app.vela.ui.SeaPref.init(this) // water, wind and UV at a beach (SPEC 5.11)
