@@ -125,6 +125,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - A plus code in the search box drops a pin on its spot: a full code, a short code counted from the map or
   from you, or a short code with a town after it ("G7V5+XR Davis"). A plus.codes link opens the same way.
 - Suggestions as you type, your own recent and saved places first. A row's arrow fills the box.
+- Suggestions as you type, your own recent and saved places first, each with its distance. A row's arrow fills the box.
   A typed house address suggests the house near the map first, even where Google's autocomplete
   lists only houses of that number in other towns. A chain's branches near the map come before
   the far ones Google adds from around your internet address (a VPN, a far carrier gateway).
