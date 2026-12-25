@@ -54,6 +54,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Topographic view is OpenTopoMap's hiking map: contour lines, hill shading, trails and huts, in
   place of the usual map and under your route and pins. It needs a signal.
 - "Highlight transit lines" draws subway, tram and train lines in their own colors. Lines for
+- "Highlight transit lines" draws subway and tram lines, and trains with close stops, in their own
+  colors, one stroke a line, side by side on a shared track. Other trains get color where no metro runs. Lines for
   places you have looked at are kept on the phone, so they show at once and with no signal.
 - A drive shows the next closure, crash or roadworks ahead on your route on a card under the turn card,
   with how far away it is.

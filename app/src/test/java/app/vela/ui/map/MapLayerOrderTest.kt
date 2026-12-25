@@ -480,7 +480,7 @@ class MapLayerOrderTest {
         // ensureNavRoadLabels' layer(): the street callouts.
         "VelaMapView.kt: SymbolLayer(id" to listOf(MapLayerOrder.NAV_LABELS, MapLayerOrder.NAV_LABELS_MINOR, "vela-turn-arrows-head", "vela-shapes-label", "vela-shapes-area-label"),
         // The route's second copies, the turn arrow shafts, the drawn lines.
-        "VelaMapView.kt: LineLayer(id" to listOf("vela-route-tail-b", "vela-turn-arrows", "vela-shapes-line", "vela-shapes-draft-line"),
+        "VelaMapView.kt: LineLayer(id" to listOf("vela-route-tail-b", "vela-turn-arrows", "vela-shapes-line", "vela-shapes-draft-line", "vela-transit-lines-casing", "vela-transit-lines"),
         "AirportWaitChip.kt: SymbolLayer(id" to listOf("vela-airport-wait-1", "vela-airport-wait-2", "vela-airport-wait-3"),
         "TimelineMap.kt: lineLayerOf(mode" to listOf("tl-line-DRIVING", "tl-line-WALKING"),
         "VelaMapView.kt: FillLayer(id" to listOf("vela-shapes-fill", "vela-shapes-draft-fill"),
