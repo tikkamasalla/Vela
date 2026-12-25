@@ -187,6 +187,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Up to four routes with time, distance and traffic. Tap one on the map to switch.
 - A place no road reaches says there is no route, instead of a drive that starts on another continent.
 - Up to four routes with time, distance and traffic. Tap one on the map to switch. A drive that has only one route also asks the open Valhalla router for alternates.
+- On a long drive the routes, with their times, show as soon as they are known, while Vela still works
+  out each turn. Start tapped before that waits for the finished route.
 - "Google-style route picker" (the default) shows one route at a time. Off, a classic panel lists
   them all.
 - Add stops by search, from your lists, on the map or by long-press, and drag to reorder. A stop added from the
