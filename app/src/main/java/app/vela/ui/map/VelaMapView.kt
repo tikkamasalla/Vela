@@ -2433,6 +2433,7 @@ fun VelaMapView(
     )
     DriveAlternatesEffect(mapRef, styleRef, navMode, myLocation, darkTheme, ::navBubbleBoxes)
     PlaceOutlineEffect(styleRef, darkTheme)
+    BusinessBuildingsEffect(styleRef, mapRef, darkTheme, plain = navMode || satelliteOn || amoled)
     // The open places source is on but its lookup (the manifest, on a cold start) has not answered:
     // keep OSM's business icons down meanwhile, or they flash up and vanish again when the source
     // lands (user 2026-09-17). A lookup that answers with nothing hands them back.

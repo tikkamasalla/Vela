@@ -31,6 +31,7 @@ object MapLayerOrder {
     const val AMBIENT_DOTS = "vela-ambient-dots"
     const val MARKERS = "vela-markers"
     const val CONTROLS = "vela-controls"
+    const val BUSINESS_BUILDINGS = "vela-business-buildings"
     const val CONTROLS_CLAIM = "vela-controls-claim"
     const val ROUTE_LIGHTS = "vela-route-lights"
     const val WALK_ALTERNATES = "vela-walk-alternates"
@@ -146,7 +147,7 @@ object MapLayerOrder {
         Group("aeroways", 10, prefixes = listOf("aeroway"), highest = 30),
         // Liberty draws its footprints above the bridges, the others under the tunnels. Overlay
         // footprints (vela-ovl-<i>) go directly under `building`.
-        Group("flat buildings", 10, setOf("building", "building-top"), listOf("vela-ovl-"), highest = 58),
+        Group("flat buildings", 10, setOf("building", "building-top", BUSINESS_BUILDINGS), listOf("vela-ovl-"), highest = 58),
         // Directly over the buildings, the 3D ones where the look has them, and under every label.
         Group("indoor plans", 10, prefixes = listOf("vela-indoor-"), highest = 66),
         // The areas of Google's tiles, over the basemap's own ground and under its tunnels, on the Vela look only.

@@ -54,6 +54,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   A spot looked up in the last 30 days is named from the phone, offline too.
 - The place you open is marked on the map: its building, the border of a park, a town, a region or a
   country, or the line of a street. "Outline the open place" turns it off.
+- Up close, buildings with a shop, a restaurant or another business in them have their own color.
 - Tilt the map for 3D buildings. "Tilt with two fingers" and "3D buildings" turn those off.
 - Two fingers zoom or turn the map, whichever they do more of, so a pinch does not turn it by accident. A turn can go on into a zoom.
 - While the map follows you, a pinch and a turn go about your location, and the map goes on following at the new zoom and direction.
