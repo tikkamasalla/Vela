@@ -1660,6 +1660,8 @@ fun VelaMapView(
     var mapInitRequested by remember { mutableStateOf(false) }
     // Settings > Map "Tilt with two fingers" applies at once, not at the next map start.
     val tiltGestures = app.vela.ui.MapTilt.on.value
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun GestureSettings() {
     LaunchedEffect(tiltGestures, mapRef) { mapRef?.uiSettings?.isTiltGesturesEnabled = tiltGestures }
     LaunchedEffect(northLock) { if (northLock) HeadingFollow.leave() }
     // "Keep north up" applies at once too. A following drive camera eases itself to north (the
@@ -1674,6 +1676,8 @@ fun VelaMapView(
     // A pinch may also turn the map (see the gesture settings at map start), except while a drive
     // follows the car: the bearing is the camera's there, and a turn would only swing back.
     LaunchedEffect(navMode, navFollowing, mapRef) { mapRef?.uiSettings?.isDisableRotateWhenScaling = navMode && navFollowing }
+    }
+    GestureSettings()
     // The frame cap of a hot drive (HeatCap). A map nothing of which can be seen (MapHidden) is not
     // capped: nothing is written to it.
     val capApplied = remember(mapView) { intArrayOf(HeatCap.UNCAPPED) }
@@ -1902,6 +1906,8 @@ fun VelaMapView(
     // redundant re-animations that make the follow shimmer/lag (see the nav branch).
     var lastNavTarget by remember { mutableStateOf<LatLng?>(null) }
     var lastNavBearing by remember { mutableStateOf<Float?>(null) }
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun FollowSettings() {
     // Re-arm the pre-engage nav camera whenever follow is REGAINED (the re-center tap): its
     // moved-4m/turned-2deg gate compares against the last fix it used, so a stationary driver
     // who panned away and tapped re-center matched "nothing changed" and the camera never came
@@ -1909,6 +1915,8 @@ fun VelaMapView(
     LaunchedEffect(navFollowing) {
         if (navFollowing) { lastNavTarget = null; lastNavBearing = null }
     }
+    }
+    FollowSettings()
     val routeCum = remember(routePolyline) { cumLengths(routePolyline) }
     // The ARROW SITS ON THE DRAWN LINE and takes its HEADING from a smoothed copy of it
     // (2026-10-07). The copy has short jogs around a median or an island straightened
@@ -2270,6 +2278,8 @@ fun VelaMapView(
     EdgePinOverlay(mapRef, mapView, if (navMode) null else OpenPlaceEdge.place.value, darkTheme, cameraLeftInsetPx, { flightDepth[0] > 0 }) { p ->
         mapRef?.let { it.easeCamera(CameraUpdateFactory.newLatLngZoom(MLLatLng(p.lat, p.lng), maxOf(it.cameraPosition.zoom, EDGE_PIN_BACK_ZOOM)), 500) }
     }
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun DriveStyleEffects() {
     DriveStreetNamesEffect(styleRef, driveLive && navDriveMode, routePolyline, navLabelExclude + navUpcomingRoads) { navPuck.progressM }
     LaunchedEffect(driveLive && navDriveMode) {
         if (!(driveLive && navDriveMode)) return@LaunchedEffect
@@ -2374,6 +2384,8 @@ fun VelaMapView(
     }
 
     TopoMap.KeepHidden(topoMapOn, styleRef, driveLive && navDriveMode, ::basemapSrc)
+    }
+    DriveStyleEffects()
 
     // Open building-footprint overlays (Microsoft, ODbL — PMTiles): render each region's footprints in a fill
     // layer BENEATH the OSM `building` layer, so it only fills GAPS where OSM is thin (a suburb the Microsoft→OSM
@@ -3363,6 +3375,8 @@ fun VelaMapView(
     // Heading follow (the locate button's second tap): it lives inside the follow, and its sensor runs only while the app is on screen.
     val headingOn = HeadingFollow.on.value && driveFollowing && !navMode
     val headingSensor = headingOn && app.vela.ui.AppVisibility.foreground.collectAsState().value
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun HeadingEffects() {
     DisposableEffect(headingSensor) {
         if (headingSensor) CompassSensor.start(context)
         onDispose { if (headingSensor) CompassSensor.stop() }
@@ -3395,6 +3409,8 @@ fun VelaMapView(
         }) { browseFlying[0] = false }
         browseFlying[0] = cameraFlight[0] != null // after the call: the end of a flight in the air clears it
     }
+    }
+    HeadingEffects()
     @Composable @DoNotInline fun BrowseFollow() = LaunchedEffect(navMode, driveFollowing) {
         browseUserTurn[0] = Double.NaN
         if (navMode || !driveFollowing) {
@@ -3825,6 +3841,8 @@ fun VelaMapView(
     }
     RouteOverview()
 
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun CameraAndPaintEffects() {
     // Center on the user ONCE per session, the moment the map AND the first fix are both ready. A cold
     // launch gets this for free, but a crash relaunch restores MapLibre's last (wide) camera and the
     // seeded center doesn't reliably override it (user 2026-07-12: "came back zoomed to the whole US;
@@ -3894,6 +3912,8 @@ fun VelaMapView(
             }
         }
     }
+    }
+    CameraAndPaintEffects()
 
     @Composable @DoNotInline fun DriveFrames() = LaunchedEffect(navMode, routePolyline, navFreeDrawn) {
         if (!navMode) {
@@ -4207,10 +4227,7 @@ fun VelaMapView(
                 // accelerometer predict ripples. The width now eases with a long time constant: it
                 // still tracks town-vs-motorway, which is all it was ever for, but per-fix speed
                 // wobble cannot reach it. Rule: a fast-moving smoother is not a smoother.
-                val winTarget = (navPuck.speed * 0.7).coerceIn(5.0, 14.0)
-                navPuck.smoothWin = if (navPuck.smoothWin.isNaN()) winTarget
-                    else navPuck.smoothWin + (winTarget - navPuck.smoothWin) * (1f - kotlin.math.exp(-dtEase / PUCK_WIN_TAU_S))
-                val win = navPuck.smoothWin
+                val win = navPuck.easeWindow(dtEase)
                 val pt = pointAveraged(routePolyline, routeCum, navPuck.progressM, win)
                 // Heading from the window ENDS, not the local segment: the segment bearing steps
                 // at every vertex and the temporal smoothing only softened the step - the chord
@@ -4232,7 +4249,7 @@ fun VelaMapView(
                 // phone measures the car turning, held to the road's bearing AT the arrow (no
                 // look-ahead), and the camera leads it only by that measured rate. The chord above
                 // turns where the line's corner is drawn, which can be a second off the car's turn.
-                val gyroRate = gyroYaw[0].takeIf { !it.isNaN() && tuneNow - gyroYaw[1] < GYRO_FRESH_MS && app.vela.ui.GyroTurn.on.value }
+                val gyroRate = freshGyroRate(gyroYaw, tuneNow)
                 if (gyroRate != null) {
                     // Switched on mid-drive, or a reading back after a gap: start from what is drawn.
                     if (navPuck.gyro.heading.isNaN() && !navPuck.displayBearing.isNaN()) navPuck.gyro.seed(navPuck.displayBearing.toDouble())
@@ -4906,6 +4923,8 @@ fun VelaMapView(
     DriveFrames()
 
     val lifecycleOwner = LocalLifecycleOwner.current
+    // In a function of its own for the method size (SPEC 15, Method size); the lines keep their indentation.
+    @Composable @DoNotInline fun MapLifecycle() {
     DisposableEffect(lifecycleOwner) {
         mapView.onStart()
         mapView.onResume()
@@ -4938,6 +4957,8 @@ fun VelaMapView(
     }
 
     androidx.compose.foundation.layout.Box(modifier) {
+    }
+    MapLifecycle()
     @Composable @DoNotInline fun MapItself() =
     AndroidView(factory = { mapView }, modifier = Modifier.matchParentSize().onSizeChanged { if (mapHeightPx.intValue != it.height) mapHeightPx.intValue = it.height }) { mv ->
         // Re-assert non-focusability each pass — MapLibre re-enables it on surface
@@ -11857,6 +11878,18 @@ private fun streetNamesNear(map: MapLibreMap, center: LatLng, radiusM: Double): 
 }
 
 // Out of the drive's frame loop for its method size: ART compiles no method over 10,000 code units (SPEC 15, Method size).
+
+/** The smoothing window's width in meters, eased toward what the speed asks for. */
+private fun NavPuck.easeWindow(dtEase: Float): Double {
+    val winTarget = (speed * 0.7).coerceIn(5.0, 14.0)
+    smoothWin = if (smoothWin.isNaN()) winTarget
+        else smoothWin + (winTarget - smoothWin) * (1f - kotlin.math.exp(-dtEase / PUCK_WIN_TAU_S))
+    return smoothWin
+}
+
+/** The gyroscope's turn rate while it is fresh and switched on, else null. */
+private fun freshGyroRate(reading: DoubleArray, now: Long): Double? =
+    reading[0].takeIf { !it.isNaN() && now - reading[1] < GYRO_FRESH_MS && app.vela.ui.GyroTurn.on.value }
 
 /** The line's points [win] meters either side of [atM], averaged: the drawn arrow's place. */
 private fun pointAveraged(poly: List<LatLng>, cum: DoubleArray, atM: Double, win: Double): LatLng {
