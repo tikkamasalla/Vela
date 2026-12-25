@@ -74,6 +74,7 @@ import app.vela.ui.SatelliteLayer
 import app.vela.ui.TopoLayer
 import app.vela.ui.Topography
 import app.vela.ui.Traffic
+import app.vela.ui.TrafficCamerasLayer
 import app.vela.ui.TransitLayer
 import app.vela.ui.VelaMenu
 import app.vela.ui.dpadClickable
@@ -100,7 +101,7 @@ internal fun BoxScope.LayersCorner(vm: MapViewModel, darkTheme: Boolean) {
     var open by remember { mutableStateOf(false) }
     // The button takes the accent while something beyond the default map is on. 3D buildings are
     // on by default, so they do not count.
-    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || Topography.on.value || SafetyLayer.on.value
+    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value
     // Teal with a pale glyph while a layer is on. With wallpaper colors or on true black the glyph alone says it.
     val lit = anyLayerOn && !app.vela.ui.theme.wallpaperColorsInUse() && !isAppInAmoled()
     val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace")
@@ -316,6 +317,9 @@ private fun LayersPanel(vm: MapViewModel, onClose: () -> Unit) {
                 trafficTile(),
                 Tile(stringResource(R.string.map_layers_incidents), RoadIncidentsLayer.on.value, { RoadIncidentsLayer.set(ctx, !RoadIncidentsLayer.on.value) }) {
                     GlyphDisc(Sym.Warning, it)
+                },
+                Tile(stringResource(R.string.map_layers_cameras), TrafficCamerasLayer.on.value, { TrafficCamerasLayer.set(ctx, !TrafficCamerasLayer.on.value) }) {
+                    GlyphDisc(Sym.Videocam, it)
                 },
                 Tile(stringResource(R.string.map_layers_transit), TransitLayer.on.value, { TransitLayer.set(ctx, !TransitLayer.on.value) }) {
                     GlyphDisc(Sym.Train, it)

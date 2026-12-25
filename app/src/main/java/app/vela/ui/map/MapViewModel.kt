@@ -697,6 +697,8 @@ class MapViewModel @Inject constructor(
     )
     // The transit agencies' service alerts on the map, with the transit lines (SPEC 8).
     private val transitAlertSigns = TransitAlertSigns(viewModelScope, _state)
+    // Public traffic cameras while their layer is on (SPEC 4.9c).
+    private val trafficCameras = TrafficCameras(appContext, viewModelScope, _state)
     // Bike-share trips beside the bike routes while the Bike tab's chip is on (SPEC 8).
     private val bikeShareTrips = BikeShareTripSearch(http)
     private var bikeShareJob: Job? = null
@@ -1130,6 +1132,7 @@ class MapViewModel @Inject constructor(
         roadIncidents.bind()
         transitAlertSigns.bind()
         StopLinesLoader(viewModelScope, _state, http).bind() // the lines of an opened stop (SPEC 8)
+        trafficCameras.bind()
         // Turning the transit lines on (or off) acts at once, not at the next pan.
         // The open place for Street View to carry (its sheet, and its name in the picture); not the planner's, whose own card opens it.
         viewModelScope.launch {
@@ -11176,6 +11179,7 @@ class MapViewModel @Inject constructor(
         SafetyLayerFeed.onViewport(south, west, north, east, zoom, off, _state.value.navigating)
         roadIncidents.onViewport(south, west, north, east, zoom) // + road closures and roadworks, when that layer is on
         transitAlertSigns.onViewport(south, west, north, east, zoom) // + service alerts, with the transit lines
+        trafficCameras.onViewport(south, west, north, east, zoom) // + traffic cameras, when that layer is on
         refreshImageryYear(south, west, north, east) // + the capture year for the satellite attribution
         refreshSatDeep(south, west, north, east, zoom) // + deep-zoom imagery availability (issue #244)
         // Half-diagonal of the visible box — used to hand the map only the POIs near the view (the

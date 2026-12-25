@@ -2889,6 +2889,7 @@ fun VelaMapView(
         app.vela.ui.AppVisibility.foreground.collectLatest { seen -> if (seen) AirportWaitChip.run(context, map, style, darkTheme, satelliteOn) }
     }
     StopLinesEffect(styleRef) // the lines that call at the open stop (SPEC 8)
+    TrafficCameraEffect(styleRef, mapRef) // public traffic cameras (SPEC 4.9c)
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect
@@ -4981,6 +4982,13 @@ fun VelaMapView(
                     if (alertSign != null && listOfNotNull(business, gtfsStop).none { screenDist2(it) < screenDist2(alertSign) }) {
                         val id = alertSign.getStringProperty(TransitAlertLayer.ID_PROP)
                         TransitAlertsShown.signs.value.firstOrNull { it.id == id }?.let { TransitAlertsShown.opened.value = it; return@handleTap true }
+                    }
+                    // A traffic camera (SPEC 4.9c) competes the same way.
+                    val camera = feats.filter { it.hasProperty(TrafficCameraMapLayer.INDEX_PROP) }.minByOrNull(::screenDist2)
+                    if (camera != null && listOfNotNull(business, gtfsStop).none { screenDist2(it) < screenDist2(camera) }) {
+                        val index = camera.getNumberProperty(TrafficCameraMapLayer.INDEX_PROP).toInt()
+                        TrafficCamerasShown.list.value.firstOrNull { it.index == index }
+                            ?.let { TrafficCamerasShown.opened.value = it; return@handleTap true }
                     }
                     // A bike-share station competes the same way, with the businesses and the stop.
                     val bikeHit = feats.filter { it.hasProperty(BikeShareMapLayer.KEY_PROP) }.minByOrNull(::screenDist2)

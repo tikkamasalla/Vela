@@ -231,6 +231,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_live_traffic to SettingsSection.MAP,
     R.string.settings_incidents_layer to SettingsSection.MAP,
     R.string.settings_incidents_auto to SettingsSection.MAP,
+    R.string.settings_traffic_cameras_layer to SettingsSection.MAP,
     R.string.settings_transit_layer to SettingsSection.MAP,
     R.string.settings_stop_lines to SettingsSection.MAP,
     R.string.settings_topography to SettingsSection.MAP,

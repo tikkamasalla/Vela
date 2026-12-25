@@ -65,6 +65,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   page still has times with no signal.
 - Opening a transit stop draws the lines that call there, each in its own color ("Draw a stop's lines", Settings >
   Map).
+- "Traffic cameras" in Layers shows about 55,700 public cameras: road cameras in North America, Europe, Asia and
+  the Pacific, and live views of cities, beaches, airports and railways. Tap one for its picture or live video.
+- Pin a camera and Vela collects its pictures while it is open, and plays them as a time-lapse.
 - "Bike share" in Layers shows bike-share stations with their free bikes from street zoom. Tap
   one for its free docks. The counts come from Transitous and refresh every minute.
 - Traffic lights, stop signs, railway crossings and speed humps show at close zoom.
