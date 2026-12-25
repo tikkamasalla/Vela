@@ -2033,4 +2033,15 @@
     <string name="you_act_shared">Shared</string>
     <string name="you_act_saved">Saved</string>
     <string name="you_remove">Remove from activity</string>
+    <string name="place_viewer_more">More options</string>
+    <string name="place_viewer_copy_link">Copy link</string>
+    <string name="place_viewer_link_copied">Link copied</string>
+    <plurals name="timeline_age_years">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <plurals name="timeline_age_months">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
 </resources>
