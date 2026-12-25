@@ -224,6 +224,11 @@ tunnel). Vela sends your position to no one for this.
 answers with the Street View picture there. Settings that turn off photos, or "Use Vela without
 Google", or Low data mode stop it.
 
+**Steps on a walk (off by default).** With Settings > Navigation > "Count steps on a walk" on, Vela reads
+the phone's step sensor while a walk is guided and shows the count on the screen. Android 10 and
+later ask for the "Physical activity" permission when you switch it on. The count stays in the
+phone's memory until the next walk and is not saved or sent.
+
 **Google's install verifier.** Vela checks whether the phone has Google's developer verifier,
 to decide whether to show the "Keep Vela updating" notice. The answer stays on the phone.
 
