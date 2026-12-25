@@ -98,6 +98,7 @@ logged-out browser's. They are not tied to an account.
 | **Just Eat, Jalan, Caloo, OpenRice, Firmy.cz, GreatSchools, data.cms.gov, OnTheSnow, SafariBookings** | the same as Wanderlog's row, each only for its country and kind of place (SPEC 5.18) | your IP, a browser-style user agent, and the place's name; for Just Eat its postcode only, for data.cms.gov its ZIP code only, for OnTheSnow its state too |
 | **MassTimes, BeachSafe** | opening a Catholic church, or a beach in Australia | your IP, a browser-style user agent, the place's position |
 | **Wikimedia Commons** | opening a sight, a hospital, a school or a church nobody else has a photo of | your IP, Vela's name, the place's position |
+| **Wiener Linien, SL, iRail, transport.opendata.ch, busrouter.sg, KMB, MTR, Amtraker, Transport for London** (departures) | a departure board in Vienna, Stockholm, Switzerland, Singapore, Hong Kong or London, of a train in Belgium or of Amtrak, when the open timetable has few live times; again every 30 s while it is open | your IP, a browser-style user agent (iRail sees Vela's name), which stop; Amtraker, the list of all trains, not even that |
 | **OSM Nominatim** | the same moments as a point's address above, when "Use Vela without Google" is on or Google's answer fails or names nothing, and the phone has no house number for the spot: none looked up there in the last 30 days, and none in a downloaded region's addresses | your IP, that one coordinate |
 | **Transitous** (open transit data) | transit stops at street zoom, colored rail lines while "Highlight transit lines" is on, bike-share stations at street zoom while "Bike share" is on (refreshed every minute while Vela is on screen; the remote settings can set this between every 30 seconds and every 10 minutes), every departure board (refreshed every 30 s while open), the real path of a transit trip you expand, transit directions when Google is off or has only a walk for the trip, and each bike route leaving now while the "Bike share" chip is on in the Bike tab | your IP, the map area, a stop's id or coordinate, the trip's two stops, or a transit trip's start and destination. For bike-share trips, the trip's start and end and the area around them |
 | **Water, wind and UV** (Open-Meteo `marine-api.open-meteo.com` and `api.open-meteo.com`; for lakes and fjords `alplakes-api.eawag.ch`, `rajapinnat.ymparisto.fi`, `api.met.no`, `apps.glerl.noaa.gov`, `waterservices.usgs.gov`, `www.ndbc.noaa.gov`) | you open the page of a beach, a lake, a marina or a pier with "Water, wind and UV at beaches" on (Settings > Places, on by default) | your IP and the place's position rounded to about a kilometer |
@@ -213,7 +214,8 @@ Some of Google's data is only served to a real browser engine. For these Vela lo
 - **Popular times and missing details:** only when the search reply and a plain follow-up
   request both came back without them.
 - **Transit directions**, and a run's stop list when the open transit data has none.
-- **Departure boards** where Transitous has no coverage for the stop.
+- **Departure boards** where Transitous has no board for the stop, or one without line colors or with few
+  live times. A stop opened from its own map icon is first looked up by its name at its place.
 - **A shared place link that names only Google's place id** (`maps?cid=`), opened in Vela: the
   page says where the place is.
 
