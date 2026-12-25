@@ -13669,6 +13669,9 @@ reuses it.
   - Hours, address, website and phone are one group of cards (`InfoCard`): 48 dp rows, 20 dp corners at the
     ends of the group and 4 dp inside it. The hours row says "Open · Closes 9 PM" and unfolds the week; a
     place with schedules of its departments adds "See more hours". A long press copies a row.
+  - Text is 14 sp in rows, cards and gray lines, 12 sp in fine print, 16 and 18 sp in headings and 22 sp in the
+    name (`PlaceType`). The sheet's corners are 28 dp (`PlaceLook.SHEET_CORNER`). A description breaks into
+    lines of even length. The speaker beside the name comes with the full sheet.
   - Once the pills have scrolled away they stand again at the bottom edge, Directions and Start as circles.
 - More rows come from the place's record in the replies the page already loads (`PlaceRowsParser`,
   `PlaceRowsStore`, `ui/place/OverviewRows.kt`), with no request of their own. The slots are in `[1]`:
@@ -13690,6 +13693,9 @@ reuses it.
   A tap on another tab jumps the body so the row sticks under the title, at the scroll that tab was
   left at; a second tap on a scrolled Overview glides to the top. Back on another tab goes to
   Overview first. A short tab still fills the body, so the row can stick.
+- The place sheet's tab row (`PlaceTabRow`) scrolls, so each tab is as wide as its label, 72 dp at least, and
+  52 dp high. A fixed row clips long labels at large font sizes. The bar under the tab in use is 2 dp
+  short of its word at both ends.
 - Chrome hides on the sheet's measured top edge (`SheetEdge`), not on the expanded flag. A short
   place flips the flag while its wrap-capped card never grows.
 - Top-of-map cards (status, downloads, the update card, notices, the faster-route offer) stack in

@@ -676,8 +676,8 @@ fun PlaceSheet(
                 val p = measurable.measure(constraints.copy(minHeight = floorPx, maxHeight = cap))
                 layout(p.width, p.height) { p.place(0, 0) }
             },
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(topStart = PlaceLook.SHEET_CORNER, topEnd = PlaceLook.SHEET_CORNER),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = if (dark) SheetDark else SheetLight),
     ) {
         // Card background fills to the screen bottom; pad the content up off the nav bar.
@@ -722,7 +722,7 @@ fun PlaceSheet(
                 place = place, sheetKey = sheetKey, parked = isParking, ink = ink, dark = dark,
                 oneLine = expandedState.value && !landscapeSheet && tabKeys.size > 1 && tabRowY < bodyY,
                 marked = marked, onSave = if (app.vela.core.search.UnlocatedPlaces.has(place)) null else { { saveMenu = true } }, saveMenu = saveItems,
-                share = { SharePill(place, circle = true) }, onClose = onClose,
+                share = { SharePill(place, circle = true) }, onClose = onClose, full = landscapeSheet || expandedState.value,
                 modifier = Modifier.pointerInput(singleDetent) {
                     if (!singleDetent) sheetDragGestures(dragBy = { dragSheetBy(it) }, settle = { settleFromVelocity(it) })
                 },
@@ -4142,7 +4142,7 @@ private fun AboutTab(
         // then the attribute sections — the description before the rest, per request.
         editorialSummary?.let {
             val shown = rememberPlaceText(placeId, it)
-            Text(shown.text, style = PlaceType.body, color = ink, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
+            Text(shown.text, style = PlaceType.body.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = ink, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
             PlaceTextLine(shown, dim)
         }
         ownerDescription?.let {
