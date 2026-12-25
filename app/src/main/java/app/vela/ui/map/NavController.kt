@@ -195,6 +195,7 @@ internal class NavController(
                 // so the later Done → stopNav → finishTrip is a harmless no-op.
                 val justArrived = ns.arrived && !_state.value.arrived
                 val navStarted = ns.navigating && !_state.value.navigating
+                if (navStarted) NavStart.walk = navSession.travelMode == TravelMode.WALK // a resumed trip or one from the car, too
                 // A drive ended outside the phone's End: the notification's End or the car screen's,
                 // which stop the session itself. The phone's own teardown runs at the end of this
                 // pass, as stopNav does, so the trip closes and stops taking fixes, the resume offer
@@ -422,6 +423,8 @@ internal class NavController(
         // RE-ENTRANCY GUARD (user 2026-07-16: multiple "Starting navigation" from double-tapping
         // while start was slow): ignore Start while a start is already in flight or nav is running.
         if (navStartJob?.isActive == true || _state.value.navigating) return
+        NavStart.walk = _state.value.travelMode == TravelMode.WALK
+        NavStart.taps.intValue++ // the camera leaves now, not when the drive's bars are laid out
         host.cancelChooserPrefetch()
         // Started on the route the picker marked with the leaf: the bar shows it while the drive is on it.
         val marked = _state.value.let { s ->
