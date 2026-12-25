@@ -1084,6 +1084,9 @@
     </plurals>
     <string name="settings_step_count">Count steps on a walk</string>
     <string name="settings_step_count_hint">Shows the steps since Start beside the arrival time and on the arrival card, from the phone\'s step sensor. The count stays on the phone.</string>
+    <string name="nav_junction_hide">Hide this picture</string>
+    <string name="settings_junction_picture">Junction picture</string>
+    <string name="settings_junction_picture_hint">Close to a turn with several lanes, draws the junction under the turn card with an arrow through the lanes to take. Tap it to hide it.</string>
     <!-- Before a road in larger type, on the card that says which way to set off: "toward 4th St". -->
     <string name="nav_first_toward">toward</string>
     <string name="nav_voice_other_trip">End this drive first to plan another trip</string>

@@ -65,6 +65,12 @@ gets the street of the address you are going to, and its card stays until you ar
 start on a freeway the first card is its sign, "I 80 EAST". A street with a name shows no county
 number, and the road you are on shows a shield when people call it by its number.
 
+"Junction picture" (Settings > Navigation, off by default) draws the junction under the card in the last
+200 to 300 meters: your lanes with their arrows, and a yellow arrow from the lanes to take into the
+road to take. It is made from the step (its lanes, its turn, a roundabout's shape), so it answers
+"which lane, which way" and does not show the real place's other roads. A tap hides it for that turn.
+Turns with no lane data have none.
+
 The microphone on the card is voice search. It answers "what is my ETA", and anything else is looked
 for along the road ahead, to add as a stop.
 
