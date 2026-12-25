@@ -90,8 +90,8 @@ class AboutFromSourcesTest {
         features = mapOf("Apple Maps" to mapOf(TAKEOUT to true, DELIVERY to false, LUNCH to true, WHEELCHAIR to true), "OpenStreetMap" to mapOf(OUTDOOR_SEATING to true)),
     )
 
-    private val accessOnly = listOf(AboutSection("Accessibility", listOf("Assistive hearing loop"), listOf(AboutItem("Assistive hearing loop"))))
-    private val googleFull = listOf(AboutSection("Service options", listOf("Dine-in"), listOf(AboutItem("Dine-in"))))
+    private val accessOnly = listOf(AboutSection("Accessibility", listOf("Assistive hearing loop"), entries = listOf(AboutItem("Assistive hearing loop"))))
+    private val googleFull = listOf(AboutSection("Service options", listOf("Dine-in"), entries = listOf(AboutItem("Dine-in"))))
 
     @Test fun `a place whose Google about has only Accessibility gets filled groups and a source`() {
         val p = PlaceFallbackMerge.apply(mulvaneys.copy(about = accessOnly), details(accessOnly), now)

@@ -444,26 +444,6 @@ class WebPopularTimesFetcher @Inject constructor(
         return table
     }
 
-    override fun onReaped() {
-        warm = null
-    }
-
-    private fun script(id: String, url: String): String {
-        val u = jsStr(url)
-        val idj = jsStr(id)
-        return """
-            (function(){
-              try {
-                fetch($u, {credentials:"include", headers:{"accept-language":"en-US,en;q=0.9"}})
-                  .then(function(r){ return r.text(); })
-                  .then(function(t){ VelaBridge.onResult($idj, t.slice(0, 2000000)); })
-                  .catch(function(e){ VelaBridge.onResult($idj, ""); });
-              } catch(e){ VelaBridge.onResult($idj, ""); }
-            })();
-        """.trimIndent()
-    }
-
-
     private companion object {
         const val CLIMATE_NAV_TIMEOUT_MS = 20_000L
         const val TAG = "VelaWeb"
