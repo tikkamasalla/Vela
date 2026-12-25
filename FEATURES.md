@@ -51,6 +51,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   shows them too, and the ones on your route are marked and listed under the routes.
 - "Transit service alerts" (Settings > Places) shows what the transit agencies say about closures, detours and
   delays, on stops, lines and trips and as signs on the map with the transit lines. 386 agencies' feeds, no key.
+- "Save timetable for offline" on a ferry terminal's page keeps every sailing of the next 3 days, so the
+  page still has times with no signal.
 - "Bike share" in Layers shows bike-share stations with their free bikes from street zoom. Tap
   one for its free docks. The counts come from Transitous and refresh every minute.
 - Traffic lights, stop signs, railway crossings and speed humps show at close zoom.

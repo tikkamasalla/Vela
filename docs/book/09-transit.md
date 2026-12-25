@@ -185,6 +185,14 @@ stop, the agency's alerts stay off the page. The words are the agency's, in your
 it. The same feeds say which stops and lines get a sign on the map while the transit lines are shown, and warn about
 a trip before you start it. [SPEC 8, Service alerts](../../SPEC.md#service-alerts) has the limits.
 
+### Ferry timetables for offline
+
+Ferries often leave where there is no signal, and a missed one can mean hours. So a terminal's page has "Save
+timetable for offline" under its departures. It keeps every sailing of the next 3 days from Transitous. With
+no connection the page then shows what is left of them, and says when they were saved. Only the scheduled
+times are kept, since a live delay says nothing about tomorrow. [SPEC 8, Ferry
+timetables](../../SPEC.md#ferry-timetables) has the limits.
+
 ### Bike-share stations
 
 Transitous reads the GBFS feeds that bike-share operators publish, and its `rentals` call answers

@@ -1250,6 +1250,7 @@ fun PlaceSheet(
             }
             SeaRow(place, dark, ink, dim)
             AirportWaitSection(place, dark, ink, dim)
+            app.vela.ui.map.FerryTimetableRow(place, stopDepartures, dim)
             // A bike-share station: its free bikes and docks (SPEC 8, Bike-share stations).
             place.bikeShare?.let { BikeShareLine(it, ink, dim) }
             RideWaitsCard(place, ink, dim, dark)
