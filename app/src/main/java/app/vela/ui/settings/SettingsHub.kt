@@ -235,6 +235,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_transit_layer to SettingsSection.MAP,
     R.string.settings_stop_lines to SettingsSection.MAP,
     R.string.settings_topography to SettingsSection.MAP,
+    R.string.settings_google_map_detail to SettingsSection.MAP,
     R.string.settings_layers_button to SettingsSection.MAP,
     R.string.settings_transit_lines_metro to SettingsSection.MAP,
     R.string.settings_transit_lines_trains to SettingsSection.MAP,

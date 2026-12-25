@@ -492,6 +492,9 @@ class MapLayerOrderTest {
         "MapNameLayers.kt: CountyLabels.LAYER" to listOf("vela-county-labels"),
         // The 3D drive view's raised bridges.
         "Overpasses3d.kt: FillExtrusionLayer(id" to listOf("vela-overpass", "vela-overpass-near"),
+        // The groups of Google's ground.
+        "GoogleAreas.kt: LineLayer(id" to listOf("vela-garea-far-stream", "vela-garea-close-stream", "vela-garea-close-edge"),
+        "GoogleAreas.kt: FillLayer(id" to listOf("vela-garea-far-base", "vela-garea-close-base", "vela-garea-close-house"),
         // The live car map's line(), head() and glyph() helpers.
         "CarLiveMap.kt: LineLayer(id" to MapLayerOrder.CAR_ROUTE + listOf("vela-car-arrow-edge", "vela-car-arrow-body"),
         "CarLiveMap.kt: SymbolLayer(id" to listOf("vela-car-arrow-head-edge", "vela-car-arrow-head", "vela-car-stops", "vela-car-lights"),
