@@ -6871,6 +6871,7 @@ fun VelaMapView(
     val puckMesh = if (puckOverlayOn.value && !walkDot) remember(app.vela.ui.PuckStyle.key(), car3d) {
         if (car3d) PuckModels.driveCar() else PuckModels.forShape(app.vela.ui.PuckStyle.shape.value, app.vela.ui.PuckStyle.carColor.value)
     } else null
+    CyberFocusOverlay(Modifier.matchParentSize(), mapRef) // empty unless a bus or train is picked in the Cyber style (SPEC 8)
     val detailedCar = if (puckOverlayOn.value) app.vela.ui.PuckStyle.detailedCar(app.vela.ui.PuckStyle.shape.value) else null
     if (detailedCar != null && app.vela.ui.map.car.DetailedCarOverlay(
             detailedCar, app.vela.ui.map.car.CarPaint.of(app.vela.ui.PuckStyle.carColor.value), puckOverlayX, puckOverlayY, puckOverlayRot, puckOverlayTilt,

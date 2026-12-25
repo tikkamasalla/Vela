@@ -200,6 +200,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.TrafficCamerasLayer.init(this) // public traffic cameras, off by default (SPEC 4.9c)
         app.vela.ui.camera.PinnedCameras.init(this) // the pinned ones collect their pictures while the layer is on
         app.vela.ui.MovingTransitLayer.init(this) // buses and trains on the move, off by default (SPEC 8)
+        app.vela.ui.FocusStylePref.init(this)
         app.vela.ui.BikeShareTrips.init(this) // bike-share trips in transit directions, off by default (SPEC 8)
         app.vela.ui.SatelliteLayer.init(this) // persisted satellite-imagery toggle
         app.vela.ui.TopoLayer.init(this) // the Topographic map type

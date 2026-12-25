@@ -514,6 +514,7 @@ class MapLayerOrderTest {
         "GooglePlaceLayers.kt: SymbolLayer(id" to listOf("vela-gname-city", "vela-gname-town", "vela-gname-hood", "vela-gname-water", "vela-gname-area", "vela-gname-station", "vela-gname-terminal", "vela-gname-lot"),
         // The picked vehicle's route.
         "LiveVehicleFocus.kt: LineLayer(id" to listOf("vela-live-focus-casing", "vela-live-focus-behind", "vela-live-focus-ahead", "vela-live-focus-trail"),
+        "CyberFocusLayers.kt: LineLayer(id" to listOf("vela-live-cyber-ghost", "vela-live-cyber-glow", "vela-live-cyber-core", "vela-live-cyber-center"),
         // The live car map's line(), head() and glyph() helpers.
         "CarLiveMap.kt: LineLayer(id" to MapLayerOrder.CAR_ROUTE + listOf("vela-car-arrow-edge", "vela-car-arrow-body"),
         "CarLiveMap.kt: SymbolLayer(id" to listOf("vela-car-arrow-head-edge", "vela-car-arrow-head", "vela-car-stops", "vela-car-lights"),
