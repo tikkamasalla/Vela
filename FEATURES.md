@@ -373,7 +373,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - The drive view holds town streets close and widens on the open road, and moves in at freeway interchanges;
   both can be switched off.
 - "3D drive view" (the cube button during a drive) draws full-height buildings and raised overpasses, with a camera that
-  moves in before turns and exits, and larger bubbles for the next street and your exit.
+  moves in before turns and exits, and larger bubbles for the next street and your exit. It opens
+  with a scan that raises the city around the car; a tap skips it.
 - "Zoom to the next turn" zooms the map out until the next turn sits just under the turn card,
   and back in as you near it. The map stays heading-up, and a turn off to the side is kept on
   screen. North-up it keeps the turn on screen whichever way it lies, and the arrow slides away
