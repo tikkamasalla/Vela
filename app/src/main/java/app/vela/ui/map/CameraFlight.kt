@@ -35,6 +35,27 @@ internal object CameraFlight {
         return (0.5 - kotlin.math.ln(kotlin.math.tan(Math.PI / 4.0 + r / 2.0)) / (2.0 * Math.PI)).coerceIn(1e-9, 1.0 - 1e-9)
     }
 
+    /** Meters one dp spans at [zoom] and [latDeg] (MapLibre's 512 px world tile). */
+    fun metersPerDp(zoom: Double, latDeg: Double): Double =
+        78271.516964 * kotlin.math.cos(Math.toRadians(latDeg)).coerceAtLeast(0.01) / Math.pow(2.0, zoom)
+
+    /** CSS cubic-bezier(x1, y1, x2, y2) at time fraction [x], solved by bisection. */
+    fun bezier(x1: Double, y1: Double, x2: Double, y2: Double, x: Double): Double {
+        if (x <= 0.0) return 0.0
+        if (x >= 1.0) return 1.0
+        var lo = 0.0
+        var hi = 1.0
+        var t = x
+        repeat(40) {
+            val u = 1.0 - t
+            val bx = 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t
+            if (bx < x) lo = t else hi = t
+            t = (lo + hi) / 2.0
+        }
+        val u = 1.0 - t
+        return 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t
+    }
+
     /** [lng] in -180..180. */
     fun normLng(lng: Double): Double = if (lng >= -180.0 && lng <= 180.0) lng else ((lng + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
 

@@ -6714,44 +6714,9 @@ fun VelaMapView(
                     val covered = routeFrame.insetFor((routePolyline.hashCode() * 31 + alternates.size) * 31 + cameraLeftInsetPx * 13 + cameraTopInsetPx, cameraBottomInsetPx, map.height.toInt(), android.os.SystemClock.uptimeMillis())
                     val fp = fitPaddingBeside(map.width.toInt(), map.height.toInt(), cameraLeftInsetPx, TripFrame.topPx(cameraTopInsetPx, density.density), covered ?: cameraBottomInsetPx, TripFrame.marginPx(density.density), mapButtonsPx)
                     val bounds = builder.build()
-<<<<<<< BRANCH
                     // A trip across a continent is framed whole too: its end alone says nothing about the way.
                     if (covered != null) runCatching {
-                        flightDepth[0]++
-                        map.animateCamera(
-                            CameraUpdateFactory.newLatLngBounds(bounds, fp[0], fp[1], fp[2], fp[3]), 800, flightCb(),
-                        )
-||||||| BASE
-                    // A continental trip fit zooms out until nothing has context; past ~12 degrees
-                    // of span, frame the DESTINATION area instead - the end point is the part worth
-                    // seeing (user 2026-07-14), and the route line still leads off-screen toward it.
-                    val huge = bounds.latitudeSpan > 12.0 || bounds.longitudeSpan > 14.0
-                    runCatching {
-                        if (huge) {
-                            val end = routePolyline.last()
-                            flightDepth[0]++
-                            map.animateCamera(
-                                CameraUpdateFactory.newLatLngZoom(MLLatLng(end.lat, end.lng), 9.0), 800, flightCb(),
-                            )
-                            return@runCatching
-                        }
-                        flightDepth[0]++
-                        map.animateCamera(
-                            CameraUpdateFactory.newLatLngBounds(bounds, fp[0], fp[1], fp[2], fp[3]), 800, flightCb(),
-                        )
-=======
-                    // A continental trip fit zooms out until nothing has context; past ~12 degrees
-                    // of span, frame the DESTINATION area instead - the end point is the part worth
-                    // seeing (user 2026-07-14), and the route line still leads off-screen toward it.
-                    val huge = bounds.latitudeSpan > 12.0 || bounds.longitudeSpan > 14.0
-                    runCatching {
-                        if (huge) {
-                            val end = routePolyline.last()
-                            flyTo(map, end.lat, end.lng, 9.0)
-                            return@runCatching
-                        }
                         flyToFit(map, bounds, fp)
->>>>>>> PR
                     }
                 }
             }
