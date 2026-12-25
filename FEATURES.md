@@ -601,7 +601,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Font" offers Google Sans Flex, Vazirmatn, the system font or your own font file. "Smaller text"
   sets it a tenth smaller. "Interface size" scales the interface.
 - "Page transitions" turns sliding motion off. "Call it just Maps" renames the launcher entry.
-- Settings is a hub of pages with a search box that jumps to the row.
+- Settings opens on eight groups, with a search that jumps to the row.
 - "Load voice search at startup", and "Compatibility rendering" for phones whose map crashes at
   startup.
 - "Use less data" (Settings > Performance, off by default) leaves out most place photos, the Street View
