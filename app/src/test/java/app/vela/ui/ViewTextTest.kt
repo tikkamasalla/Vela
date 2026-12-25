@@ -42,8 +42,8 @@ class ViewTextTest {
         fun px(d: Density, t: Typography, style: (Typography) -> TextStyle) = with(d) { ceil(style(t).lineHeight.toPx()).toInt() }
         for (dpi in listOf(1.5f, 1.75f, 2f, 2.625f, 2.75f, 3f, 3.5f, 4f)) {
             val d = Density(dpi)
-            val plain = velaTypography(FontFamily.Default, FontFamily.Default, ownSpacing = true)
-            val centered = velaTypography(FontFamily.Default, FontFamily.Default, ownSpacing = true, density = d)
+            val plain = velaTypography(FontFamily.Default, displayFamily = FontFamily.Default, ownSpacing = true)
+            val centered = velaTypography(FontFamily.Default, displayFamily = FontFamily.Default, ownSpacing = true, density = d)
             listOf<(Typography) -> TextStyle>({ it.labelLarge }, { it.labelMedium }, { it.titleSmall }).forEach { s ->
                 val by = px(d, centered, s) - px(d, plain, s)
                 assertTrue("$dpi: $by", by == 0 || by == 1)

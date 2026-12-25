@@ -42,7 +42,7 @@ class AppFontChoiceTest {
     }
 
     @Test fun `titles take the title cut and text the text cut`() {
-        val t = velaTypography(body, display, ownSpacing = true)
+        val t = velaTypography(body, displayFamily = display, ownSpacing = true)
         listOf(t.displaySmall, t.headlineMedium, t.titleLarge).forEach { assertEquals(display, it.fontFamily) }
         listOf(t.titleMedium, t.bodyLarge, t.labelSmall).forEach { assertEquals(body, it.fontFamily) }
         assertEquals(0f, t.bodyLarge.letterSpacing.value, 0f)
@@ -51,6 +51,6 @@ class AppFontChoiceTest {
     @Test fun `other fonts keep Material's letter spacing and the sizes never change`() {
         val plain = velaTypography(body)
         assertTrue(plain.bodyLarge.letterSpacing.value > 0f)
-        assertEquals(plain.bodyLarge.fontSize, velaTypography(body, display, ownSpacing = true).bodyLarge.fontSize)
+        assertEquals(plain.bodyLarge.fontSize, velaTypography(body, displayFamily = display, ownSpacing = true).bodyLarge.fontSize)
     }
 }
