@@ -8500,6 +8500,81 @@ does not forbid the address asked.
   than 21 days are not shown. The car screen does not have them.
 - `OpenFeedsTest`, on recorded replies.
 
+### 5.15 Other sites for what a place page lacks
+
+When Google has had its turn and the open place still lacks a rating, hours, photos or a phone
+number, other sites are asked for it (`core/source`, `OtherSites`). When its reviews are on the
+screen, theirs are added below, each site under its name.
+
+| Site (`PlaceReader`) | Asked for | Has | Request |
+| --- | --- | --- | --- |
+| Wanderlog | any place, when Google gave no review count; not with "Use Vela without Google" | Google's own rating, hours, phone, photos and eight newest reviews | `wanderlog.com/api/placesAPI`, by Google's place id (worked out from the feature id) or by name |
+| Yandex Maps | any place | rating, reviews, photos, hours, phone | the JSON in `yandex.com/maps` search and place pages |
+| Tripadvisor | a place with a Tripadvisor link | rating, count, the openings of the newest reviews | the box it makes for other websites (`WidgetEmbed-...`) |
+| KAYAK | hotels | rating, reviews, photos, phone (not its price, which is for no night and no room it names) | its hotel search and page, schema.org and the page's JSON |
+| Trip.com | sights | rating, reviews, photos, phone | three JSON posts |
+| Komoot | peaks, lakes, trails and the like | tips and photos | `api.komoot.de` |
+| Fresha | a salon with a Fresha link | rating, reviews, hours, phone | the salon's page, schema.org |
+| Naver Map, KakaoMap | places in South Korea | rating, reviews, photos, hours, phone | their search and place replies |
+
+- **Only the same place counts** (`SourceMatch`). Google's id settles it both ways where a site has it;
+  else the name and the spot within 75 m, or the name and the street or phone. A sight, a mall or a hotel
+  may be 250 m apart. The place's own kind and town may stand in one name only ("India Gate Indian
+  Restaurant - Istanbul"). Any doubt is no match.
+- **At most two sites** for the details and two for the reviews, in the order of `order.<need>`, each at
+  most three requests of 4 s. Never for a pin, an address, a street, a stop or a closed place,
+  in a drive, or with "Use less data". Settings > Places > "Other sites" has a switch for each (`source_<site>`, on).
+- **A refusal is never read or gone around.** A sign-in, a human check, a 403 or a 429 is no data. The site
+  is then left alone for an hour, the next time a day (`SourceHealth`, kept across restarts). Three
+  failures in a row pause it for ten minutes first, then an hour, then a day. No keys, no accounts, no cookies.
+- **Nothing passes for Google's.** The answers live beside the place, not in it (`OtherSiteInfo`), so no
+  cache or saved place holds them, and a value of Google's that comes later wins. A line under the rating
+  names the site for each field. Two readings of one number that disagree are no number.
+- **Nothing jumps.** The rating's line and the photo strip keep their room from the first frame while a
+  site that can fill them is being asked (`PlaceSources.likely`), eight seconds at most, and nothing is
+  added while the page is scrolled.
+- The log has a line per question, tag `VelaSource`: the site, the kind of place, what came, the time and
+  the requests, and who was left out and why. Never a name, an address or a position.
+- Answers are kept six days in the app's files (`place_sources`, 400 at most) and are deleted with the
+  history. The addresses, field paths and markers are data (`SourceDefaults`), and the signed
+  calibration's `sources` can replace them one by one or switch a site off (`"off": "1"`), but cannot send
+  a reader to another host.
+- `PlaceSourcesTest`: recorded replies of all nine, then cut, renamed, refused and offline ones.
+
+### 5.16 More live numbers from other sites
+
+What 5.14 does with open feeds, for more places, on the readers and the rules of 5.15 (`LiveSources`,
+rules in `LiveDefaults`). No key, no account, no cookie; a refusal is no data and pauses the site.
+
+| Site (`source_<key>`) | What | Where it is asked | It learns |
+| --- | --- | --- | --- |
+| Affluences (`affluences`) | how full a library, museum or pool is, or the wait at its door | western Europe, not the British Isles | the place to three decimals |
+| Crunch Fitness (`crunch`) | people in the club and its room | the Americas | which club |
+| McFIT, John Reed, Heimat (`magicline`), FitX (`fitx`) | how full the gym is | Europe | which gym |
+| Yandex Maps (the switch of 5.15) | the usual busy hours of a week | Turkey, Russia to Central Asia, the Caucasus, Belarus, Serbia, the Emirates; elsewhere malls | the place's name and position |
+| Osservaprezzi (`fuelit`), prix-carburants.gouv.fr (`fuelfr`), goriva.si (`fuelsi`), PetrolSpy (`petrolspy`) | fuel prices | Italy, France, Slovenia, Australia and New Zealand | the station's area, two decimals |
+| E-Control (`fuelat`) | fuel prices, the ten nearest stations | Austria | the station, four decimals |
+| mzoe-gor.hr (`fuelhr`), Bencina en Línea (`fuelcl`), OK (`fueldk`), FuelWatch (`fuelwa`), CNE (`fuelmx`) | fuel prices, one list for all | Croatia, Chile, Denmark (OK stations), Western Australia, Mexico | nothing about the place |
+| ParkWhiz (`parkwhiz`), SpotHero (`spothero`) | what a stay of two hours costs, booked there | the US and Canada | the point to three decimals and the hours |
+| Paris (`parkparis`) | the price of an hour | Paris | the area, two decimals |
+| Ghent, Basel, Bologna, Nantes, Strasbourg (`parkgent`, `parkbasel`, `parkbologna`, `parknantes`, `parkstrasbourg`) | free spaces | those cities | nothing about the point |
+
+- **How full** (`crowd`, `CrowdCard`): the club or library must match as in 5.15, a chain's club also by
+  street, phone or spot. The number and the site's own word for it ("moderate") must agree. Counted within
+  30 minutes, else nothing; asked again every five minutes while the page is open and on the screen.
+- **Busy hours** (`week`) only when Google gave none. Seven days of 24 shares; a week that is busy while the
+  place is closed is dropped.
+- **Fuel** (`pumps`, `pumpAt`, `SiteFuelPrices`): stations within 5 km of the first one without a price,
+  matched by name or brand and street or spot; several that fit equally well are no match. A price must be
+  possible in its currency, not older than the site's limit (10 to 35 days), and within a quarter of the
+  middle one around it. The sheet shows the first grade and diesel, the site, and the time where the list
+  has one (Austria, Croatia, Slovenia, Western Australia and Mexico have none). The car screen does not
+  have them.
+- **Parking** (`parking`) joins the "Parking nearby" list as in 5.14: at most 800 m away, a count at most 30
+  minutes old. A car park two sites have is shown once, at the lower price.
+- Replies are kept five minutes to a day (lists of clubs and stations up to 30 days) and deleted with the
+  history. `LiveSourcesTest`: recorded replies of all of them, then cut, renamed, refused and offline ones.
+
 ## 6. Map rendering
 
 The engine is MapLibre Native Android 13.6.1, artifact `android-sdk-opengl`. The plain

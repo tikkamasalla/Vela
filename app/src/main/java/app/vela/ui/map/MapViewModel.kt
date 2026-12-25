@@ -555,6 +555,7 @@ class MapViewModel @Inject constructor(
     private val selfUpdater: app.vela.update.SelfUpdater,
     private val asrRecognizer: app.vela.voice.AsrRecognizer,
     private val savedState: androidx.lifecycle.SavedStateHandle,
+    private val otherSites: app.vela.data.OtherSites,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MapUiState())
@@ -577,6 +578,8 @@ class MapViewModel @Inject constructor(
         android.util.Log.i("VelaRestore", "${d.why} (exitReason=$exitReason)")
         d.view
     }
+
+    init { otherSites.follow(viewModelScope, state) } // what Google lacks of the open place (SPEC 5.15)
 
     private val _regionDates = MutableStateFlow<Map<String, Int>>(emptyMap())
 
@@ -683,6 +686,7 @@ class MapViewModel @Inject constructor(
     private val openFeeds = app.vela.core.feed.OpenFeeds(http, java.io.File(appContext.cacheDir, "feeds"), app.vela.ui.FeedSwitches::isOn)
         .also { app.vela.ui.FeedSwitches.feeds = it }
     private val ptFuel = PtFuelPrices(openFeeds, viewModelScope, _state)
+    private val siteFuel = SiteFuelPrices(viewModelScope, _state)
     // Bike-share stations while their layer is on (SPEC 8). Above init like ukFuel.
     private val bikeShare = BikeShareStations(appContext, viewModelScope, _state, http)
     // Bike-share trips beside the bike routes while the Bike tab's chip is on (SPEC 8).
@@ -1102,6 +1106,7 @@ class MapViewModel @Inject constructor(
         nav.bind()
         ukFuel.bind()
         ptFuel.bind()
+        siteFuel.bind()
         pruneOldTrips() // saved drives past their days, when that setting is on
         bikeShare.bind()
         // Turning the transit lines on (or off) acts at once, not at the next pan.
@@ -2138,6 +2143,7 @@ class MapViewModel @Inject constructor(
      *  parking history and every recorded trip in one go. Saved places and lists are untouched. */
     fun clearAllHistory() {
         clearViewedPlaces()
+        viewModelScope.launch(Dispatchers.IO) { otherSites.clear() }
         clearRecents()
         clearParkingHistory()
         SavedView.clearDisk(appContext)

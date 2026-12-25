@@ -58,7 +58,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
         )
         }
         Spacer(Modifier.height(8.dp))
-        SettingsGroup(title = stringResource(R.string.settings_live_numbers)) { FeedRows() }
+        SettingsGroup(title = stringResource(R.string.settings_live_numbers)) {
+            FeedRows()
+            GroupDivider()
+            OtherSiteRows(app.vela.data.OtherSiteSwitches.LIVE)
+        }
+        Spacer(Modifier.height(8.dp))
+        SettingsGroup(title = stringResource(R.string.settings_other_sites)) { OtherSiteRows(app.vela.data.OtherSiteSwitches.ALL) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -82,6 +88,21 @@ private fun FeedRows() {
             checked = app.vela.ui.FeedSwitches.isOn(feed),
             onCheckedChange = { app.vela.ui.FeedSwitches.set(context, feed, it) },
             hint = stringResource(hint),
+        )
+    }
+}
+
+/** One switch per site (SPEC 5.15, 5.16). */
+@Composable
+private fun OtherSiteRows(sites: List<app.vela.data.OtherSite>) {
+    val context = LocalContext.current
+    sites.forEachIndexed { i, s ->
+        if (i > 0) GroupDivider()
+        ToggleRow(
+            label = stringResource(s.label),
+            checked = app.vela.data.OtherSiteSwitches.on(s.key),
+            onCheckedChange = { app.vela.data.OtherSiteSwitches.set(context, s.key, it) },
+            hint = stringResource(s.hint),
         )
     }
 }

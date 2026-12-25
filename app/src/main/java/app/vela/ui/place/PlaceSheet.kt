@@ -326,6 +326,8 @@ fun PlaceSheet(
     // Bumped by MapScreen when the user grabs the map — the sheet glides down to its minimized
     // card so the map is unobstructed (Google's behavior). 0 = never.
     minimizeTick: Int = 0,
+    /** What of [place] another site gave, by field ([app.vela.data.OtherSiteInfo]). */
+    otherSites: Map<String, String> = emptyMap(),
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -487,6 +489,7 @@ fun PlaceSheet(
     // scroll handler watches the body — when it's at the top, a downward drag first
     // collapses an expanded sheet, then dismisses it. Upward / mid-list drags scroll.
     val bodyScroll = rememberScrollState()
+    OtherSitesWait(bodyScroll)
     // The open tab, and where its in-flow tab row sits, for the pinned copy.
     var placeTab by remember(place.id, initialTab) { mutableStateOf(initialTab) }
     var tabKeys by remember(place.id) { mutableStateOf(listOf("Overview")) }
@@ -745,7 +748,7 @@ fun PlaceSheet(
             // nothing. Deliberately NOT keyed on the feature id - a place tapped on Vela's own
             // places layer carries no Google id until the details land, which is exactly the case
             // the slot is for.
-            val photosExpected = !pointPlace && ((detailsLoading && !place.category.isNullOrBlank()) || resolving)
+            val photosExpected = !pointPlace && ((detailsLoading && !place.category.isNullOrBlank()) || resolving || app.vela.data.OtherSiteInfo.holds(place.id, app.vela.core.source.SourceNeed.PHOTOS))
             // An address or a dropped pin has no gallery: one large picture of its street instead. A stop has its under the board.
             val streetStill = rememberStreetStill(place, resolving)
             val stillHere = !landscapeSheet && !StreetStills.isStop(place) && StreetStills.wanted(place, resolving)
@@ -909,7 +912,7 @@ fun PlaceSheet(
                 Box(Modifier.height(RATING_ROW_DP.dp), contentAlignment = Alignment.CenterStart) {
                     SheetSkeleton(dim, listOf(128.dp), height = 16.dp, top = 0.dp)
                 }
-            } else if (place.rating == null && detailsLoading && !place.category.isNullOrBlank()) {
+            } else if (place.rating == null && (detailsLoading && !place.category.isNullOrBlank() || app.vela.data.OtherSiteInfo.holds(place.id, app.vela.core.source.SourceNeed.RATING))) {
                 Spacer(Modifier.height(RATING_ROW_DP.dp))
             }
             if (place.rating != null && !resolving) {
@@ -927,6 +930,7 @@ fun PlaceSheet(
                     }
                 }
             }
+            OtherSiteCredits(otherSites, dim)
             app.vela.ui.SheetFold(extrasComposed, extrasFraction) {
             if (detailsSkeleton) SheetSkeleton(dim, if (pointPlace) listOf(176.dp) else listOf(196.dp, 150.dp), top = 8.dp)
             else Column(detailsReveal) {
@@ -1233,6 +1237,7 @@ fun PlaceSheet(
             // A bike-share station: its free bikes and docks (SPEC 8, Bike-share stations).
             place.bikeShare?.let { BikeShareLine(it, ink, dim) }
             RideWaitsCard(place, ink, dim, dark)
+            CrowdCard(place, ink, dim)
             // Gas stations: the fuel price, bold, first in the body like Google's gas prices card
             // ("$5.34/Regular" from Google, "172.9p/E10 · 199.9p/B7" in the UK). Below the action
             // pills, so a price that lands after the sheet opened moves nothing above them. A UK
@@ -1241,7 +1246,7 @@ fun PlaceSheet(
                 val source = place.fuelSource
                 val context = LocalContext.current
                 // A price with a named source has the time of its report in full.
-                val age = if (source != null) place.fuelPriceAt?.let { stringResource(R.string.place_fuel_source_at, source, app.vela.ui.formatDateTime(context, it * 1000, withYear = false)) } else place.fuelPriceAt?.let { at ->
+                val age = if (source != null) place.fuelPriceAt?.let { stringResource(R.string.place_fuel_source_at, source, app.vela.ui.formatDateTime(context, it * 1000, withYear = false)) } ?: source else place.fuelPriceAt?.let { at ->
                     val days = app.vela.core.data.FuelGb.daysAgo(at, System.currentTimeMillis() / 1000, java.time.ZoneId.systemDefault())
                     when (days) {
                         0 -> stringResource(R.string.place_fuel_updated_today)
@@ -4138,7 +4143,10 @@ private fun PlaceTabs(
                     val minVisiblePx = with(density) { 24.dp.toPx() }
                     androidx.compose.foundation.layout.Box(
                         Modifier.onGloballyPositioned { c ->
-                            if (c.isAttached && c.boundsInWindow().height > minVisiblePx) onNeedReviews()
+                            if (c.isAttached && c.boundsInWindow().height > minVisiblePx) {
+                                onNeedReviews()
+                                app.vela.data.OtherSiteInfo.reviewsReached(place.id)
+                            }
                         },
                     ) {
                     if (onShowReviews != null) {
@@ -4301,6 +4309,7 @@ private fun ReviewsTab(
     onMoreReviews: (() -> Unit)? = null,
     moreLoading: Boolean = false,
 ) {
+    val otherRating = app.vela.data.OtherSiteInfo.rates(place)
     // Search within the loaded reviews (author or text, case-insensitive). Resets per place.
     var reviewQuery by remember(place.id) { mutableStateOf("") }
     // The local search hides behind a magnifier beside the All-reviews pill — a full text field
@@ -4445,7 +4454,8 @@ private fun ReviewsTab(
             // The count says this place HAS reviews but we have none — the RPC flaked (it's
             // intermittent), so this is a load FAILURE, not a review-less place. Say so and
             // let the user retry instead of lying with "No reviews available."
-            reviews.isEmpty() && (place.reviewCount ?: 0) > 0 -> Row(
+            // Not when the count is another site's: there is no list of Google's to load then.
+            reviews.isEmpty() && (place.reviewCount ?: 0) > 0 && !otherRating -> Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).dpadHighlight(RoundedCornerShape(8.dp)).clickable { onRetry() }.padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -4453,6 +4463,7 @@ private fun ReviewsTab(
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.place_reviews_load_failed), style = MaterialTheme.typography.bodyMedium, color = dim)
             }
+            reviews.isEmpty() && app.vela.data.OtherSiteInfo.of(place.id)?.reviews.orEmpty().isNotEmpty() -> {}
             reviews.isEmpty() -> Text(stringResource(R.string.place_no_reviews), style = MaterialTheme.typography.bodyMedium, color = dim)
             else -> {
                 // Reaches here DURING loading too — partials stream in and render under the
@@ -4511,6 +4522,7 @@ private fun ReviewsTab(
                 }
             }
         }
+        OtherSiteReviews(place.id, ink) { ReviewRow(it, ink, dim, onPhotoTap) }
     }
 }
 
@@ -4554,7 +4566,7 @@ private fun ReviewRow(review: Review, ink: Color, dim: Color, onPhotoTap: (List<
             Column(Modifier.weight(1f)) {
                 Text(emphasize(review.author, query), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = ink, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RatingStars(review.rating.toDouble(), starSize = 12.dp)
+                    if (review.rating > 0) RatingStars(review.rating.toDouble(), starSize = 12.dp)
                     review.relativeTime?.let {
                         Spacer(Modifier.width(6.dp))
                         Text(it, style = MaterialTheme.typography.bodySmall, color = dim)
