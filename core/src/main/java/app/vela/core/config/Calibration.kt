@@ -266,6 +266,9 @@ data class Calibration(
     // Restaurant Guru's search (SPEC 5.11), without its host as well (`RestaurantGuru.SEARCH_HOST`):
     // {QUERY} the restaurant's name, {LAT} {LNG} its point.
     val restaurantGuruPath: String = app.vela.core.data.RestaurantGuru.DEFAULT_PATH,
+    // Replacements for the weather warning services' servers (`HazardClient`, SPEC 4.9b), by host:
+    // another https server, or "" to ask that one nothing.
+    val weatherWarningServers: Map<String, String> = emptyMap(),
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:
