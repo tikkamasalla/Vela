@@ -81,7 +81,7 @@ object AboutFromSources {
         val agreed = values.filterValues { it.size == 1 }.mapValues { it.value.first() }
         val sections = AboutFeature.entries.filter { it in agreed }.groupBy { it.group }.map { (title, feats) ->
             val items = feats.map { AboutItem(it.label, agreed.getValue(it)) }
-            AboutSection(title, items.map { it.label }, items)
+            AboutSection(title, items.map { it.label }, entries = items)
         }
         val used = SOURCE_ORDER.filter { s -> bySource[s].orEmpty().any { (f, v) -> agreed[f] == v } } +
             bySource.keys.filter { it !in SOURCE_ORDER && bySource[it].orEmpty().any { (f, v) -> agreed[f] == v } }

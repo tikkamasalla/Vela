@@ -238,7 +238,3 @@ class MenuSources(private val http: MenuHttp, private val now: () -> Long = Syst
     }
 }
 
-private fun JsonElement?.obj(): JsonObject? = this as? JsonObject
-private fun JsonElement?.arr(): JsonArray? = this as? JsonArray
-private fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
-private fun JsonElement?.num(): Double? = (this as? JsonPrimitive)?.doubleOrNull

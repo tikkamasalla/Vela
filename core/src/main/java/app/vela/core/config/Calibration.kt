@@ -277,10 +277,6 @@ data class Calibration(
     // Replacements for the servers a city's or a country's page asks (SPEC 5.13), by host: another
     // https server, or "" to ask that one nothing.
     val areaPageServers: Map<String, String> = emptyMap(),
-    // The pages of the other place sources (SPEC 5.9), without their hosts, which are compiled in.
-    // Bing's page about one place: {QUERY} its name and address, {LAT} {LNG} its point, {N} {S} {E}
-    // {W} the box around it.
-    val bingPlacePath: String = app.vela.core.placedata.BingPlaceCard.DEFAULT_PATH,
     // DuckDuckGo's place search: {QUERY}. The point or the view is added to it.
     val duckPlacePath: String = app.vela.core.placedata.DuckDuckGoPlaces.DEFAULT_PATH,
     // Apple Maps: the answer to its home page's pass, its map search ({QUERY}, {LAT}, {LNG}) and a
