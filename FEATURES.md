@@ -71,6 +71,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Open or closed status, the week's hours, holiday hours, and department hours in a large store. A place with more hour sets, such as Kitchen or Drive-through, says "See more hours" on the closed card.
 - A plus code under the address, worked out on the phone: "G7V5+XR Davis" when the address names the town,
   the whole code otherwise. Its button copies it.
+- Open or closed status, the week's hours, department hours in a large store, and holidays under their
+  day, with whether the hours shown are the holiday's own. A place with more hour sets, such as Kitchen or Drive-through, says "See more hours" on the closed card.
 - Tabs for Overview, Reviews, Photos, Menu, Updates (the owner's posts) and About (description and
   attributes).
 - Reviews with reviewers' photos, a star breakdown, sorting and search. "Read all reviews" opens
