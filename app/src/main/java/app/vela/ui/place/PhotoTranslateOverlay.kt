@@ -32,7 +32,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.pointerInput
 import app.vela.R
 import app.vela.core.phototext.PhotoText
-import app.vela.core.phototext.isSameLanguageOnly
 import app.vela.core.phototext.PhotoTextAlignment
 import app.vela.ui.icons.SymOutlined
 import kotlin.math.abs
@@ -43,6 +42,13 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun TranslateToggleButton(on: Boolean, onClick: () -> Unit) {
     ViewerColumnButton(SymOutlined.Language, stringResource(R.string.place_photo_translate),
+        if (on) MaterialTheme.colorScheme.primary else null, onClick)
+}
+
+/** The Convert prices toggle beside Translate, in the same form. */
+@Composable
+internal fun CurrencyToggleButton(on: Boolean, onClick: () -> Unit) {
+    ViewerColumnButton(SymOutlined.LocalAtm, stringResource(R.string.place_photo_currency),
         if (on) MaterialTheme.colorScheme.primary else null, onClick)
 }
 
@@ -69,9 +75,15 @@ internal fun PhotoTranslateOverlay(
     /** The source language the user picked on the chip (null: the app chooses), and the place's country code. */
     explicitLang: String? = null,
     country: String? = null,
+    /** False: the photo is only read, for its prices, and no translation is drawn. */
+    translateIt: Boolean = true,
+    /** The converted prices by line, drawn inside the translation. */
+    prices: Map<Int, app.vela.core.currency.PricePatch>? = null,
 ) {
     val context = LocalContext.current
     var result by remember(url) { mutableStateOf<PhotoText?>(null) }
+    var readOnly by remember(url) { mutableStateOf(false) } // the result was only read, not translated
+    val shown = remember(result, translateIt, prices) { if (translateIt) composePricedText(result, true, prices) else null }
     var bandMode by remember(url) { mutableIntStateOf(0) } // 0 off, 1 first sweep, 2 slow repeat
     val sweep = remember(url) { Animatable(0f) }
     val reveal = remember(url) { Animatable(0f) }
@@ -93,11 +105,11 @@ internal fun PhotoTranslateOverlay(
         }
     }
     var shownLang by remember(url) { mutableStateOf(explicitLang) }
-    LaunchedEffect(active, isCurrent, url, explicitLang) {
+    LaunchedEffect(active, isCurrent, url, explicitLang, translateIt) {
         try {
             if (!active || !isCurrent) return@LaunchedEffect
-        if (shownLang != explicitLang) {
-            // The chip picked another language: this photo is translated again with it.
+        if (shownLang != explicitLang || translateIt && readOnly) {
+            // The chip picked another language, or the photo was only read so far: it is translated now.
             shownLang = explicitLang
             result = null
             reveal.snapTo(0f)
@@ -122,7 +134,7 @@ internal fun PhotoTranslateOverlay(
                 sweep.animateTo(1f, tween(PhotoTranslateAnim.REPEAT_MS, easing = LinearEasing))
             }
         }
-        when (val outcome = OfflinePhotoTranslate.translate(context, url, target, explicitLang, country)) {
+        when (val outcome = OfflinePhotoTranslate.translate(context, url, target, explicitLang, country, readOnly = !translateIt).also { readOnly = !translateIt }) {
             is PhotoTranslateResult.Success -> {
                 // The first sweep always plays fully, even when the reply was already cached.
                 firstSweep.await()
@@ -173,7 +185,7 @@ internal fun PhotoTranslateOverlay(
         },
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val text = result?.takeIf { !it.isSameLanguageOnly }
+            val text = shown
             val fitted = fittedPhotoSize(imageSize, size)
             val originX = (size.width - fitted.width) / 2f
             val originY = (size.height - fitted.height) / 2f

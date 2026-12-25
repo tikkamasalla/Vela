@@ -1322,6 +1322,14 @@ the page fills it after load, and a small stub sits beside it.
   in the cache folder (`TranslatedLines`, 2,000 lines, filed under a hash). Prices and links are not sent.
   Its language is read from the first 12,000 characters in one pass (`MenuTranslatePolicy.sampleOf`,
   `PageTranslatePolicy.letterRuns`): a regular expression over a menu of 903 items held the screen for seconds.
+- "Convert prices" in the photo viewer (`PhotoPriceState`) shows the prices of a photo in the user's currency, in
+  their place, alone or inside the translation. It needs the text reader and no language pack. The button is not
+  shown for a place that uses the home currency (Settings > Appearance > Home currency, `home_currency`; by default
+  the phone's region). `PriceDetector` finds the prices and their currency, from the sign, the language and the
+  place's country; `PriceConverter` writes them with a "≈". The rates are the European Central Bank's daily ones,
+  asked for when the button goes on, at most every 12 hours, and kept on the phone; a currency it does not list
+  is read from currency-api, at most once a day, and only when a photo has such a price. A caption names the
+  currency and the day of the rates. With "Use less data" only the saved rates are used.
 - Tabs sit under the action pills and open on Overview (info rows, popular times, a review
   summary card, About, related places). A long press on an info row (the address, the phone
   number, the website, a dropped pin's coordinates, the hours) copies it, with a tick and a

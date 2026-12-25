@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -59,6 +60,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.vela.R
+import androidx.compose.foundation.shape.CircleShape
+import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.SymOutlined
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Job
@@ -350,6 +353,7 @@ internal fun PhotoGalleryContent(urls: List<String>, dates: List<String?>, start
                             alpha = (1f - dismiss.value / 1000f).coerceIn(0.4f, 1f)
                         },
                 )
+                val plan = translate.prices.plan(page, page == pager.currentPage, translate.lines(page), translate.country)
                 PhotoTranslateOverlay(
                     urls[page], active = translate.wants(page), isCurrent = page == pager.currentPage && !translate.answered(page),
                     scale = { scale }, offset = { offset }, dismissY = { dismiss.value }, imageSize = imageSize,
@@ -357,18 +361,28 @@ internal fun PhotoGalleryContent(urls: List<String>, dates: List<String?>, start
                     onNoText = { translate.answer(context, page, pager.currentPage, R.string.place_photo_no_text) },
                     onFailure = { translate.answer(context, page, pager.currentPage, R.string.place_photo_translate_failed) },
                     onNeedsDownload = { translate.answer(context, page, pager.currentPage, null) }, // the message is OfflineAddonPrompt's
-                    onSameLanguage = { translate.answer(context, page, pager.currentPage, R.string.place_photo_already_yours) },
+                    onSameLanguage = { translate.untranslated(context, page, pager.currentPage, it) },
                     explicitLang = translate.pickedLanguage, country = translate.country,
+                    translateIt = translate.on, prices = plan?.patches,
                 )
+                if (translate.shown(page) == null) PhotoPriceOverlay(translate.lines(page), plan?.patches, imageSize, { scale }, { offset }, { dismiss.value })
             }
         }
-        ViewerChromeLayer(urls, dates, pager.currentPage, onDismiss, translate, { translate.toggle(pager.currentPage, pager.isScrollInProgress) }) { pager.currentPageOffsetFraction }
+        ViewerChromeLayer(
+            urls, dates, pager.currentPage, onDismiss, translate,
+            onTranslate = { translate.toggle(pager.currentPage, pager.isScrollInProgress) },
+            onPrices = { translate.togglePrices(context, pager.currentPage, pager.isScrollInProgress, keyScope) },
+            turning = { pager.currentPageOffsetFraction },
+        )
     }
 }
 
 /** The chrome over the pager: a top scrim, the menu and close (top right), share and save (right), the credit (bottom left). */
 @Composable
-private fun ViewerChromeLayer(urls: List<String>, dates: List<String?>, page: Int, onDismiss: () -> Unit, translate: PhotoTranslateState, onTranslate: () -> Unit, turning: () -> Float) {
+private fun ViewerChromeLayer(
+    urls: List<String>, dates: List<String?>, page: Int, onDismiss: () -> Unit,
+    translate: PhotoTranslateState, onTranslate: () -> Unit, onPrices: () -> Unit, turning: () -> Float,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
@@ -393,6 +407,7 @@ private fun ViewerChromeLayer(urls: List<String>, dates: List<String?>, page: In
         Box(Modifier.fillMaxSize().graphicsLayer { translationX = -turning() * size.width; alpha = pageAlpha(turning()) }) {
         Column(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 8.dp, bottom = 8.dp)) {
             TranslateToggleButton(translate.on, onTranslate)
+            if (PhotoPriceState.offered(translate.country)) CurrencyToggleButton(translate.prices.on, onPrices)
             ViewerColumnButton(SymOutlined.Share, stringResource(R.string.place_share)) { sharePhotoUrl(context, url) }
             ViewerColumnButton(SymOutlined.Download, stringResource(R.string.place_save)) { scope.launch { savePhotoToPictures(context, url) } }
         }
@@ -408,6 +423,14 @@ private fun ViewerChromeLayer(urls: List<String>, dates: List<String?>, page: In
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
+        }
+        // What the prices were converted with; a tap opens the home currency in Settings.
+        translate.prices.caption(context, page)?.let { caption ->
+            ViewerCreditPill(
+                caption,
+                Modifier.align(Alignment.BottomCenter).padding(bottom = if (translate.shown(page) != null) 100.dp else 64.dp, start = 24.dp, end = 72.dp)
+                    .dpadHighlight(CircleShape).clickable { PhotoCurrency.openSetting(context) },
+            )
         }
         OfflineAddonPrompt(onDismiss, Modifier.align(Alignment.BottomCenter).padding(bottom = 112.dp))
         // The credit: "Name · age" where a review has the photo, else its date, or the source of a photo not from Google.
