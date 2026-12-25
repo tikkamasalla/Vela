@@ -106,7 +106,9 @@ private fun BoxScope.StreetViewThumb(state: MapUiState, vm: MapViewModel, sheetT
     if (place.id.startsWith("shape:")) return // a drawn line or area has no one place to stand
     if (state.navigating || state.directionsOpen || state.transitNav != null || state.streetView != null || state.streetViewLoading) return
     val googleOff = app.vela.ui.GoogleFree.on.value
-    if ((googleOff && !app.vela.ui.BingStreetPref.on.value) || state.offline || state.lowData) return
+    // Offline only the picture a saved trip to this place holds.
+    val kept = remember(state.offline, place.id, state.savedTrips) { if (state.offline) vm.savedTrips.picture(place.location) else null }
+    if ((googleOff && !app.vela.ui.BingStreetPref.on.value) || (state.offline && kept == null) || (!state.offline && state.lowData)) return
     val pictures = app.vela.ui.LoadPhotos.on.value && !app.vela.ui.PhotosOnTap.on.value
     val pano = place.svPanoId?.takeIf { pictures && !googleOff }
     val cfg = LocalConfiguration.current
@@ -119,7 +121,7 @@ private fun BoxScope.StreetViewThumb(state: MapUiState, vm: MapViewModel, sheetT
     // Landscape: only while the strip beside the panel holds the window clear of the map buttons.
     if (landscape && cfg.screenWidthDp.dp - panel < SV_THUMB_LAND_ROOM) return
     // Asked only while the window shows, and not on a low data connection.
-    val askBing = pictures && app.vela.ui.BingStreetPref.on.value && !app.vela.core.data.LowDataMode.enabled &&
+    val askBing = pictures && !state.offline && app.vela.ui.BingStreetPref.on.value && !app.vela.core.data.LowDataMode.enabled &&
         !app.vela.core.data.BingPlaceShot.isArea(place.placeType, place.category)
     val answer by androidx.compose.runtime.produceState<BingAnswer?>(null, place.location, askBing) {
         value = null
@@ -161,7 +163,7 @@ private fun BoxScope.StreetViewThumb(state: MapUiState, vm: MapViewModel, sheetT
         val tile = if (material) MaterialTheme.colorScheme.secondaryContainer else Color(0xFF3C4043)
         val tileInk = if (material) MaterialTheme.colorScheme.onSecondaryContainer else Color.White
         Box(Modifier.clip(shape).background(tile)) {
-            val google = url?.takeIf { googleTurn && !failed }
+            val google: Any? = (kept ?: url?.takeIf { googleTurn })?.takeIf { !failed }
             if (bing != null || google != null) {
                 if (bing != null) androidx.compose.foundation.Image(
                     bing.asImageBitmap(),

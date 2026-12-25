@@ -1152,6 +1152,8 @@ fun PlaceSheet(
                         item(stringResource(R.string.place_set_as_work)) { saveMenu = false; onSetShortcut(ShortcutKind.WORK) }
                     }
                 }
+                // Save trip: the place, the ways there and the map along them, kept for offline.
+                if (located && !isParking && !place.id.startsWith("shape:")) ActionPill(Sym.CloudDownload, stringResource(R.string.trip_save)) { app.vela.ui.SavedActions.saveTrip?.invoke(place) }
                 SharePill(place)
                 if (!app.vela.ui.HideExternalLinks.on.value) {
                     place.website?.let { site ->
@@ -1642,6 +1644,9 @@ fun DirectionsPanel(
     /** The trip a guidance that just ended was started from: its page opens again. */
     resumeTrip: TransitItinerary? = null,
     onResumeConsumed: () -> Unit = {},
+    /** Keeps the chooser's trip for offline, and how that stands. */
+    onSaveTrip: (() -> Unit)? = null,
+    saveTrip: SaveTripPill = SaveTripPill.IDLE,
     /** The name of the trip's start, null for the user's own position. */
     originName: String? = null,
     onTimeSelected: (Int, Long?) -> Unit = { _, _ -> },
@@ -2073,7 +2078,7 @@ fun DirectionsPanel(
             }
             }
               }
-                if (detail != null) TransitTripBar(detail, destinationName, dark, ink, dim) { onStartTransit(detail) }
+                if (detail != null) TransitTripBar(detail, destinationName, dark, ink, dim, saveTrip, onSaveTrip) { onStartTransit(detail) }
                 if (routes.isNotEmpty()) {
                     SafetyRouteWarning(
                         (activeRoute ?: routes.firstOrNull())?.polyline?.lastOrNull(),
@@ -2113,7 +2118,7 @@ fun DirectionsPanel(
             // Grows in only over the SAME last-160dp window the body fades out in - starting
             // it at the first pixel of travel had two Start buttons on screen mid-drag.
             app.vela.ui.SheetFold(startComposed, { ((160f - dirH.value) / 160f).coerceIn(0f, 1f) }) {
-                if (detail != null) TransitTripBar(detail, destinationName, dark, ink, dim) { onStartTransit(detail) }
+                if (detail != null) TransitTripBar(detail, destinationName, dark, ink, dim, saveTrip, onSaveTrip) { onStartTransit(detail) }
                 else Button(
                     onClick = startClick,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 12.dp),
