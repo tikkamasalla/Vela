@@ -230,6 +230,14 @@ object SearchParser {
         return counts.takeIf { it.sum() > 0 }?.reversed()
     }
 
+    /** The topics at `reviewTopics`: the label at [1], how many reviews mention it at [3][4]. One with
+     *  no label is dropped, a repeated one kept once, and a missing count stays null. */
+    internal fun reviewTopicsOf(e: JsonElement?): List<app.vela.core.model.ReviewTopic> =
+        (e as? JsonArray)?.mapNotNull { t ->
+            val label = t.at(1).str()?.trim()?.takeIf { it.isNotEmpty() && it.length <= 40 } ?: return@mapNotNull null
+            app.vela.core.model.ReviewTopic(label, t.at(3, 4).int()?.takeIf { it >= 0 })
+        }?.distinctBy { it.label.lowercase() }?.take(10).orEmpty()
+
     private fun placeTypeOf(e: JsonElement?): String? = e.str()?.takeIf { it.startsWith("SearchResult.TYPE_") && it.length <= 64 }
 
     /** The fuel price at [88][0], for a gas station only. Other places put other text there: a
@@ -294,6 +302,7 @@ object SearchParser {
             rating = field("rating").dbl(),
             reviewCount = field("reviewCount").int(),
             ratingHistogram = histogramOf(field("ratingHistogram")),
+            reviewTopics = reviewTopicsOf(field("reviewTopics")),
             // A lodging result carries its nightly rate in the fuel slot ("US$170"); it is a plain
             // price, shown where the price range would be, never a fuel price.
             priceText = field("priceText").str() ?: lodgingRateOf(slot88, pType),

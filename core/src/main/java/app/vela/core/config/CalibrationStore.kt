@@ -345,6 +345,8 @@ class CalibrationStore @Inject constructor(
                     .takeIf { app.vela.core.tiles.BingTraffic.usablePath(it) } ?: d.bingTrafficPath,
                 bingPlacePath = str("bingPlacePath", d.bingPlacePath)
                     .takeIf(app.vela.core.data.BingPlaces::usablePath) ?: d.bingPlacePath,
+                bingReviewsPath = str("bingReviewsPath", d.bingReviewsPath)
+                    .takeIf(app.vela.core.data.BingSiteReviews::usablePath) ?: d.bingReviewsPath,
             )
         }.getOrNull()
 
