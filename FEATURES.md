@@ -29,6 +29,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Street paint" (on by default) draws crosswalks, lane lines, center lines, medians and turn arrows on
   the streets up close and along a drive, from OpenStreetMap, in each country's own way. Crosswalks OpenStreetMap lacks
   are filled in from Google's map while "Detailed map from Google" is on.
+- Up close the streets are pavement with rounded corners and sidewalks, made on the phone from OpenStreetMap
+  (with "Street paint").
 - "Place icons on the map" draws businesses and landmarks from Vela data (open data, the default),
   Google, or Both. Without Google it draws Vela data and keeps the pick for when Google is back.
 - Each kind of place has its own icon and color, by day and by night: cafes, bars, groceries, banks,

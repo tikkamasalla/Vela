@@ -272,11 +272,12 @@ class MapLayerOrderTest {
             fun paint(ids: List<String>, first: MapLayerOrder.Slot) {
                 var slot = first
                 for (id in ids) {
-                    place(L(id, if ("arrow" in id) "symbol" else if ("zebra" in id || "box" in id) "fill" else "line"), slot)
+                    place(L(id, if ("arrow" in id) "symbol" else if ("zebra" in id || "box" in id || "pavement" in id && "curb" !in id) "fill" else "line"), slot)
                     slot = MapLayerOrder.Slot.Above(id)
                 }
             }
             paint(MapLayerOrder.STREET_PAINT.toList(), MapLayerOrder.streetPaint(stack))
+            paint(MapLayerOrder.PAVEMENT, MapLayerOrder.pavement(stack))
             paint(listOf("casing", "surface", "median", "lane", "lane-fw", "edge", "center", "arrow").map { "vela-paint-$it-b" }, MapLayerOrder.bridgePaint(stack))
             for (p in listOf("walk", "edge", "ride", "stops", "end")) below("vela-transit-prev-$p", if (p == "stops" || p == "end") "circle" else "line", MapLayerOrder.ROUTE)
             if (has("vela-sat")) above("vela-sat-deep", "raster", "vela-sat")
@@ -487,6 +488,10 @@ class MapLayerOrderTest {
         "VelaMapView.kt: LineLayer(id" to listOf("vela-route-tail-b", "vela-turn-arrows", "vela-shapes-line", "vela-shapes-draft-line", "vela-transit-lines-casing", "vela-transit-lines"),
         "AirportWaitChip.kt: SymbolLayer(id" to listOf("vela-airport-wait-1", "vela-airport-wait-2", "vela-airport-wait-3"),
         "TimelineMap.kt: lineLayerOf(mode" to listOf("tl-line-DRIVING", "tl-line-WALKING"),
+        // The pavement's outlines and curbs.
+        "PavementLayer.kt: FillLayer(id" to MapLayerOrder.PAVEMENT.filter { "curb" !in it },
+        "PavementLayer.kt: ids[1]" to listOf(MapLayerOrder.PAVEMENT[1]),
+        "PavementLayer.kt: LineLayer(id" to MapLayerOrder.PAVEMENT.filter { "curb" in it },
         // The street paint of a drive, and its arrows on both maps.
         "PaintedRoadsLayer.kt: LineLayer(id" to listOf("vela-paint-drive-edge", "vela-paint-drive-center", "vela-paint-drive-lane"),
         "PaintedRoadsLayer.kt: ZEBRA_LAYER + sfx" to listOf("vela-paint-zebra", "vela-paint-zebra-b"),

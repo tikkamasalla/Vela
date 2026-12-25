@@ -59,7 +59,7 @@ internal class StreetVeil {
     /** Looks whether the streets are there, on every frame while the paint waits: it shows with the frame that brings them, not at the loop's next turn. */
     var ask: (() -> Unit)? = null
 
-    fun hang(style: Style, on: Boolean = true) { runCatching { PaintedRoadsLayer.veil(style, on) } }
+    fun hang(style: Style, on: Boolean = true) { runCatching { PaintedRoadsLayer.veil(style, on); PavementLayer.veil(style, on) } }
 
     /** Asks the drawn map at up to eight streets and eight crosswalks of the paint on the screen, and shows the paint when [opens] says so. */
     fun look(map: MapLibreMap, style: Style, ways: List<PaintedRoads.Way>, marks: List<PaintedRoads.Mark>) {
@@ -77,7 +77,9 @@ internal class StreetVeil {
         val walks = onScreen(marks.filter { it.kind == PaintedRoads.Kind.CROSSWALK }.map { m -> m.points[0].let { LatLng(it.lat, it.lng) } }.filter { view.contains(it) })
         val base = style.layers.filter { l -> l is LineLayer && BASEMAP.any { l.id.startsWith(it) } }.map { it.id }
         val streets = drawn(roads, base, 0.7)
-        if (opens(streets, streets && drawn(walks, PaintedRoadsLayer.CROSSWALKS, 0.5), SystemClock.uptimeMillis())) hang(style, on = false)
+        val own = streets && drawn(walks, PaintedRoadsLayer.CROSSWALKS, 0.5) &&
+            (!PavementLayer.drawn || map.cameraPosition.zoom < PavementLayer.MIN_ZOOM || drawn(roads, listOf(MapLayerOrder.PAVEMENT[2]), 0.5))
+        if (opens(streets, own, SystemClock.uptimeMillis())) hang(style, on = false)
     }
 
     companion object {
