@@ -74,7 +74,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -144,10 +143,10 @@ internal fun BoxScope.LayersCorner(vm: MapViewModel, darkTheme: Boolean) {
     var open by remember { mutableStateOf(false) }
     // The button takes the accent while something beyond the default map is on. 3D buildings are
     // on by default, so they do not count.
-    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || MovingTransitLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value
+    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || MovingTransitLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value || WeatherHazards.on.value
     // Teal with a pale glyph while a layer is on. With wallpaper colors or on true black the glyph alone says it.
     val lit = anyLayerOn && !app.vela.ui.theme.wallpaperColorsInUse() && !isAppInAmoled()
-    val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace") || WeatherHazards.on.value
+    val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace")
     val statusBars = WindowInsets.statusBars
     Box(
         modifier = Modifier

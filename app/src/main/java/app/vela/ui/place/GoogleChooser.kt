@@ -1,5 +1,6 @@
 package app.vela.ui.place
 
+import androidx.compose.material3.CircularProgressIndicator
 import app.vela.ui.icons.Sym
 import app.vela.ui.motion.VelaMotion
 import app.vela.ui.icons.SymOutlined
@@ -262,7 +263,7 @@ fun GoogleStyleDirectionsPanel(
             ) {
                 // A weather warning the route crosses; a tap folds the sheet and opens its page.
                 app.vela.ui.map.rememberRouteAlertTitle(route)?.let {
-                    app.vela.ui.map.RouteAlertCard(it, dark, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) { collapsed.value = true }
+                    app.vela.ui.map.RouteAlertCard(it, dark, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) { sheet.goTo(RouteStop.BAR) }
                 }
                 LongDriveSlot(currentMode, routes, route, dark)
                 Column(Modifier.padding(start = 20.dp, end = 16.dp, top = if (compact) 6.dp else 12.dp)) {

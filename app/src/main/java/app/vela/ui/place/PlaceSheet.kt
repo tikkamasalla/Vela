@@ -1,5 +1,6 @@
 package app.vela.ui.place
 
+import androidx.compose.ui.graphics.toArgb
 import app.vela.ui.icons.OwnIcons
 import app.vela.ui.icons.Sym
 import app.vela.ui.motion.VelaMotion
@@ -1386,7 +1387,7 @@ fun PlaceSheet(
                 HoursSection(
                     place.hours, ink, dim, departments = if (showDepartments) place.departments else emptyList(),
                     status = place.statusText?.takeIf { !place.permanentlyClosed && !place.temporarilyClosed }, openNow = place.openNow,
-                , special = place.specialHours)
+                    special = place.specialHours)
                 SourceNote(place, PlaceDataRows.HOURS_KEYS, dim)
             } else if (showDepartments) {
                 DepartmentsSection(place.departments, ink, dim)
@@ -1492,6 +1493,7 @@ fun PlaceSheet(
             }
             }
             }
+            }
             // A hotel's lowest price and "View prices" at the bottom once its buttons have scrolled away.
             HotelPicks.now(place.id, place.hotelRates)?.takeIf { place.hotelRates?.rates?.isNotEmpty() == true }?.let { hotel ->
                 androidx.compose.animation.AnimatedVisibility(
@@ -1504,7 +1506,6 @@ fun PlaceSheet(
                         HotelStickyBar(hotel, ink, dim) { placeTab = "Prices" }
                     }
                 }
-            }
             }
             // Pinned copy of the tab row once the in-flow one scrolls under the top edge.
             Column {

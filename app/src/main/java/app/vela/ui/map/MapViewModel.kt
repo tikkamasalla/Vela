@@ -2480,7 +2480,6 @@ class MapViewModel @Inject constructor(
         val list = activityStore.remove(entry)
         app.vela.ui.map.AmbientSubMemory.setActivity(list)
         _state.update { it.copy(placeActivity = list) }
-        recordActivity(sp, app.vela.core.data.PlaceActivityStore.KIND_VIEWED)
     }
 
     /** One more thing done with a place, for its own history (SPEC 5.12). Up to 300 entries are read
@@ -5461,7 +5460,7 @@ class MapViewModel @Inject constructor(
             override fun flashStatus(text: String) = this@MapViewModel.flashStatus(text)
             override fun stickyAvoid() = this@MapViewModel.stickyAvoid()
             override fun stickyTravelMode() = this@MapViewModel.stickyTravelMode()
-            override fun publishModeEta(key: String, mode: TravelMode, text: String) = this@MapViewModel.publishModeEta(key, mode, transitChipText(text))
+            override fun publishModeEta(key: String, mode: TravelMode, text: String) = this@MapViewModel.publishModeEta(key, mode, transitChipText(text), null)
             override fun dropRouteFetch() { routeJob?.cancel() }
             override fun openTrip(dest: Place, mode: TravelMode) { linkMode = mode; selectPlace(dest); routeToSelected() }
             override fun route(mode: TravelMode) = this@MapViewModel.route(mode)
@@ -7183,7 +7182,6 @@ class MapViewModel @Inject constructor(
         val placeholder = seed ?: Place(
             id = app.vela.core.model.LabelPlace.basemapId(name), name = name, location = location,
             category = if (airport != null) "Airport" else null,
-        ,
             areaType = labelKind?.let { app.vela.core.area.LabelTap.typeToken(it) },
         )
         // A transit STOP is usually named by its intersection ("Main St & 1st Ave"), and Google resolves

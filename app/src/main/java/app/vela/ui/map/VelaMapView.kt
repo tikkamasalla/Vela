@@ -256,7 +256,6 @@ private const val TRANSIT_PREV_EDGE_LAYER = "vela-transit-prev-edge"
 private const val TRANSIT_PREV_END_LAYER = "vela-transit-prev-end"
 private const val TRANSIT_PREV_BADGE_LAYER = "vela-transit-prev-badge"
 private const val TRANSIT_PREV_LABEL_LAYER = "vela-transit-prev-label"
-private const val TRANSIT_PREV_LABEL_LAYER = "vela-transit-prev-transfer"
 private const val TRANSIT_PREV_FALLBACK_COLOR = "#4285F4" // rides whose agency sends no line color
 private const val TRANSIT_PREV_BIKE_SHARE_COLOR = "#007B8B" // a bike-share leg: the stations' badge teal (BikeShareMapLayer)
 private const val TRANSIT_PREV_WALK_COLOR = "#7C8A99" // dotted walk links, legible on both themes
@@ -2421,7 +2420,7 @@ fun VelaMapView(
         val style = styleRef ?: return@LaunchedEffect
         val density = context.resources.displayMetrics.density
         runCatching {
-            ensureTransitPreview(style, transitPreview, darkTheme, if (darkTheme) "#11161C" else "#FFFFFF", darkTheme) { TransitOverview.features(style, it, density) }
+            ensureTransitPreview(style, transitPreview, darkTheme, if (darkTheme) "#11161C" else "#FFFFFF") { TransitOverview.features(style, it, density) }
         }
         // A started trip draws its leg over the preview; this runs until the keys change.
         runTransitGoMap(style)
@@ -2867,7 +2866,7 @@ fun VelaMapView(
                                 // z17): a Manhattan 400 m cell holds 3,000+ places and any shop with a
                                 // website scores about 4, so the old escape drew hundreds per block.
                                 Expression.stop(z(16f), topOr("rank", rankZ16, promZ16, icon, quiet15)),
-                                Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, icon, minors = true, quiet17, Expression.literal(true))),
+                                Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, icon, quiet17, Expression.literal(true), minors = true)),
                                 // FULL-FAT ICON BUDGET at street zoom (user 2026-09-16: "have a
                                 // limit to the full fat POIs period if too many are on screen...
                                 // minimizing to little circle dots is an alternative if we are too
@@ -9834,10 +9833,9 @@ private fun ensureTransitPreview(
     dark: Boolean,
     haloHex: String,
     marks: (app.vela.core.model.TransitItinerary) -> List<Feature>,
-, dark: Boolean) {
+) {
     if (itin == null) {
         for (id in listOf(TRANSIT_PREV_LABEL_LAYER, TRANSIT_PREV_BADGE_LAYER, TRANSIT_PREV_END_LAYER, TRANSIT_PREV_EDGE_LAYER)) runCatching { style.removeLayer(id) }
-        runCatching { style.removeLayer(TRANSIT_PREV_LABEL_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_STOPS_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_RIDE_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_WALK_LAYER) }
@@ -9958,7 +9956,7 @@ private fun ensureTransitPreview(
             PropertyFactory.circleRadius(8.9f),
             PropertyFactory.circleColor("#FFFFFF"),
             PropertyFactory.circleStrokeColor("#757575"),
-            PropertyFactory.circleStrokeWidth(1f),
+            PropertyFactory.circleStrokeWidth(2f),
             PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP),
         )
     }, ROUTE_LAYER)
@@ -9984,22 +9982,6 @@ private fun ensureTransitPreview(
     }
     label.minZoom = 11f
     style.addLayer(label) // on top of the basemap labels, so it takes part in their placement
-    val label = SymbolLayer(TRANSIT_PREV_LABEL_LAYER, TRANSIT_PREV_SRC).apply {
-        setFilter(Expression.eq(Expression.get("kind"), Expression.literal("transfer")))
-        setProperties(
-            PropertyFactory.textField(Expression.get("t")),
-            PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
-            PropertyFactory.textSize(13f),
-            PropertyFactory.textVariableAnchor(arrayOf(Property.TEXT_ANCHOR_LEFT, Property.TEXT_ANCHOR_RIGHT, Property.TEXT_ANCHOR_BOTTOM)),
-            PropertyFactory.textRadialOffset(0.8f),
-            PropertyFactory.textMaxWidth(10f),
-            PropertyFactory.textColor(ink),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.6f),
-        )
-        minZoom = 11f
-    }
-    style.addLayer(label) // above the map's own labels, so it takes part in their placement
 }
 
 private fun ensureSatellite(style: Style, on: Boolean) {
@@ -10567,7 +10549,7 @@ private fun syncOnewayTwins(style: StyleLayers) {
  *
  * The 3D drive view draws them [wider] times that, past the usual limits by [capScale].
  */
-internal fun widenStreets(style: StyleLayers, wider: Double = 1.0, capScale: Double = 1.0, paved: Boolean = false, paved: Boolean = false, drive: Boolean = false) {
+internal fun widenStreets(style: StyleLayers, wider: Double = 1.0, capScale: Double = 1.0, paved: Boolean = false, drive: Boolean = false) {
     val scale = roadWidthScale() * wider
     val edges = roadEdgesOn() && !app.vela.ui.MapColors.classic()
     val oneway = Expression.neq(Expression.coalesce(Expression.get("oneway"), Expression.literal(0)), Expression.literal(0))
@@ -10578,7 +10560,7 @@ internal fun widenStreets(style: StyleLayers, wider: Double = 1.0, capScale: Dou
             val oneWayM = RoadWidths.meters(cls, oneway = true, drive) * scale
             val zs = (10..40).map { it / 2.0 } // z5 .. z20 every half level
             fun at(z: Double, realM: Double) = if (under == true) RoadWidths.underPavement(cls, realM != twoWayM, realM, z) else realM
-            fun fillAt(z: Double, realM: Double) = RoadWidths.fill(cls, z, at(z, realM, capScale), capScale)
+            fun fillAt(z: Double, realM: Double) = RoadWidths.fill(cls, z, at(z, realM), capScale)
             fun casingAt(z: Double, realM: Double) = RoadWidths.casing(cls, z, at(z, realM), edges, capScale)
             // A one-way piece of a major class is usually one carriageway of a divided road, which
             // OSM draws as two ways: each at the whole road's width made a blob twice the road with
