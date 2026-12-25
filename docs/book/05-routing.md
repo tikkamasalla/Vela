@@ -441,6 +441,14 @@ stops or an avoid, other modes and reroutes wait for the finished answer as befo
 
 ### Naming a picked route
 
+### The times on the map
+
+Every route in the list also wears its time on the map; tap one to pick it. The bubbles keep out of
+each other's way: each is whole on the screen, beside its own line, clear of the start and the
+destination, and none covers another. When you pan or zoom they settle again once the map rests.
+On foot a walking person stands before the time, a drive names its toll note under it, and a leaf
+marks the route that likely uses the least fuel (`fitRouteBubbles`, SPEC 4.8b).
+
 ### Lights, stop signs, surface and fuel
 
 Beside each drive's time stands how many traffic lights it goes through, from the same road file the

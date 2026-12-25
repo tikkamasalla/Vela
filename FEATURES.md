@@ -191,6 +191,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   out each turn. Start tapped before that waits for the finished route.
 - A walk or a bike ride across a continent plans without running out of memory, and so does changing
   between the tabs on such a trip.
+- Up to four routes with time, distance and traffic. Tap one on the map to switch. The times on the
+  map stay on the screen and never cover each other, the start or the destination.
 - Each drive shows how many traffic lights and stop signs it goes through, which one is shortest or
   has fewer lights, and whether it leaves the pavement. A leaf marks the route that likely uses the
   least fuel, estimated on the phone for your "Engine type". During the drive the bar counts the
