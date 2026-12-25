@@ -197,6 +197,8 @@ object MapLayerOrder {
         Group("safety shading", 64, SAFETY_SHADING.toSet()),
         // Under every label, so a label's halo covers its dot, and under the route.
         Group("place dots", 68, setOf(AMBIENT_DOTS), listOf("vela-places-dots-")),
+        // Under the whole route; on top with none.
+        Group("weather warning outline", 68, setOf("vela-hazard-sel-line"), highest = 190),
         // The lanes to take, filled on the painted road, in the 3D drive view.
         Group("lanes to take", 68, setOf("vela-drive3d-lanes")),
         // The bridges a drive passes under, in the 3D drive view: over the roads, under the route.
@@ -214,6 +216,8 @@ object MapLayerOrder {
         Group("turn arrows", 78, CAR_ARROWS.toSet(), listOf("vela-turn-arrows")),
         Group("route shields", 80, setOf(NAV_SHIELDS, CAR_SHIELDS)),
         Group("traffic controls", 82, setOf(CONTROLS, ROUTE_LIGHTS)),
+        // Directly under the lowest of the controls, cameras, places and results that are up; on top with none.
+        Group("weather warnings", 82, setOf("vela-hazard-badge", "vela-hazard-sel-halo"), highest = 190),
         Group("basemap places", 100, setOf("vela-osm-parking"), listOf("poi")),
         Group(
             "road names", 110,

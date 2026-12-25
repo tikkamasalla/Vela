@@ -51,7 +51,8 @@ import app.vela.ui.nav.DrivingChrome
 /** Small things that float over the map and decide for themselves when to show. One call from
  *  MapScreen, which has no room for more (see the size notes there). */
 @Composable
-internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: SheetEdge, searchOpen: Boolean) {
+internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: SheetEdge, searchOpen: Boolean, onRecenter: () -> Unit) {
+    WeatherHazardHost(state, searchOpen, onRecenter)
     val screen = LocalConfiguration.current
     if (app.vela.ui.IndoorPlans.on.value) IndoorFloorSelector(
         vm.indoor,

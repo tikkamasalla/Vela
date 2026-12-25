@@ -1375,6 +1375,7 @@ fun VelaMapView(
     val navTiltEase = remember { doubleArrayOf(55.0) } // eased so the compass toggle glides, not snaps
     val navTiltCeiling = remember { doubleArrayOf(Double.NaN) } // the pitch MapLibre holds the drive camera under, once seen (SPEC 4.7, Tilt)
     val navStartMs = remember { longArrayOf(0L) } // when this drive's opening flight began, 0 = not yet
+    val navSheetEase = remember { doubleArrayOf(0.0) } // bottom padding under the drive-start weather sheet, a height fraction
     val navPadEase = remember { doubleArrayOf(0.0) } // puck-low top padding as a height fraction, eased on (re)attach
     val wasNavRef = remember { booleanArrayOf(false) } // a drive actually ran - gates the one-shot camera teardown
     val onCompassTapHolder = rememberUpdatedState(onCompassTap)
@@ -2328,6 +2329,8 @@ fun VelaMapView(
     IndoorMapEffect(indoor, mapRef, styleRef, darkTheme, navMode, context)
 
     FerryLegEffect(styleRef)
+
+    WeatherHazardEffects(mapRef, styleRef, darkTheme, navMode)
 
     // Transit itinerary preview (issue #233): draw/clear the expanded chooser row's legs.
     val transitShapesVersion = TransitShapes.version.intValue
@@ -4351,6 +4354,10 @@ fun VelaMapView(
                     navTiltEase[0] += (tiltTgt - navTiltEase[0]) * (1f - kotlin.math.exp(-dtEase / 0.55f)).toDouble()
                     navPadEase[0] += (navPad - navPadEase[0]) * kPos
                     if (kotlin.math.abs(navPad - navPadEase[0]) < 0.002) navPadEase[0] = navPad // terminate exactly
+                    // The drive-start weather sheet covers the bottom: the arrow stands above it.
+                    val sheetPad = navSheetPadBottom(navPadEase[0], navAlertSheetCoverPx.intValue, cam.height.toDouble(), density.density)
+                    navSheetEase[0] += (sheetPad - navSheetEase[0]) * kPos
+                    if (kotlin.math.abs(sheetPad - navSheetEase[0]) < 0.002) navSheetEase[0] = sheetPad
                     navPuck.framer.easeSlide(dtEase.toDouble())
                     if (landing) {
                         // The ease trails a moving car by its own time constant: the goal stands there, or the landing would step.
@@ -4367,7 +4374,7 @@ fun VelaMapView(
                     // Under power the camera trails the car a little, under braking it leads it (DriveLean).
                     val leadM = DriveCamera3d.leadM(navPadEase[0], padNow, cam.height.toDouble(), navTiltEase[0], mPerPx) - Drive3dState.lean * cam.height * mPerPx
                     val aim = if (leadM != 0.0) DriveCamera3d.ahead(camState[0], camState[1], camState[2], leadM) else LatLng(camState[0], camState[1])
-                    val camNow = doubleArrayOf(aim.lat, aim.lng, camState[2], camState[3], navTiltEase[0], navPadEase[0], leftInsetHolder.value.toDouble(), navPuck.framer.slideX, navPuck.framer.slideY)
+                    val camNow = doubleArrayOf(aim.lat, aim.lng, camState[2], camState[3], navTiltEase[0], navPadEase[0] - navSheetEase[0], leftInsetHolder.value.toDouble(), navPuck.framer.slideX, navPuck.framer.slideY)
                     val camTol = doubleArrayOf(1e-7, 1e-7, 0.01, 0.0005, 0.01, 0.0005, 0.5, 0.5, 0.5)
                     val camSettled = camNow.indices.all { k -> kotlin.math.abs(camNow[k] - lastCamWrite[k]).let { d -> !d.isNaN() && d < camTol[k] } }
                     val flying = navFlight.active
@@ -4407,7 +4414,7 @@ fun VelaMapView(
                                 // (NavFramer.padLeft and the rest); with none they are these two and zero.
                                 .padding(
                                     navPuck.framer.padLeft(leftInsetHolder.value.toDouble()), navPuck.framer.padTop(cam.height * padNow),
-                                    navPuck.framer.padRight(leftInsetHolder.value.toDouble()), navPuck.framer.padBottom(cam.height * padNow),
+                                    navPuck.framer.padRight(leftInsetHolder.value.toDouble()), navPuck.framer.padBottom(cam.height * padNow) + cam.height * navSheetEase[0],
                                 )
                                 .build(),
                         ),
@@ -4936,6 +4943,8 @@ fun VelaMapView(
                     val r = density.density * 24f
                     // A shop on the floor plan opens as a place, before the basemap's labels under it.
                     IndoorLayer.tappedPlace(map, p, r)?.let { openPlaceTap.value(it); return@handleTap true }
+                    // A weather warning's marker, before a place or the location dot beside it.
+                    if (!navModeHolder.value && tapWeatherHazard(map, p, r)) return@handleTap true
                     val feats = map.queryRenderedFeatures(RectF(p.x - r, p.y - r, p.x + r, p.y + r))
                     // NEAREST-TO-FINGER, in screen pixels. queryRenderedFeatures returns render-stack
                     // order, and every pick here used to take firstOrNull - so with the generous 48dp

@@ -320,6 +320,7 @@ private fun androidx.compose.foundation.layout.BoxScope.OsmCredit(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .navigationBarsPadding()
+            .liftAbovePeekCard()
             .padding(start = start, bottom = bottom + speedBoxLift(movingFree))
             .alpha(shown)
             .dpadHighlight(RoundedCornerShape(6.dp))
@@ -683,7 +684,7 @@ fun MapScreen(
     }
     val navBarClearance = with(LocalDensity.current) {
         // bar height + its 16dp bottom padding + a 16dp gap — reproduces the old 132dp at default font scale
-        if (navBarHeightPx > 0) navBarHeightPx.toDp() + 32.dp else 132.dp
+        if (navBarHeightPx > 0) maxOf(navBarHeightPx, navAlertSheetPx.intValue).toDp() + 32.dp else 132.dp
     }
     val focusManager = LocalFocusManager.current
 
@@ -1349,7 +1350,7 @@ fun MapScreen(
         NavigationChromeTransition(state) { state ->
         if (state.navigating) {
             NavTurnBanner(state, vm, landscapeChrome, sidePanelWidthDp, onMic) { navBannerBottomPx = it }
-        } else if (state.pickOnMap == null && state.transitNav == null && !state.areaPicking) {
+        } else if (state.pickOnMap == null && state.transitNav == null && !state.areaPicking && !hazardSheetOpen(state)) {
             // (Hidden during transit step-by-step guidance too — its bottom pane owns the screen
             // with the map above it, and a floating search bar over the guided map read as
             // browse-mode clutter once the pane stopped being full-screen, issue #232.)
@@ -2278,7 +2279,7 @@ fun MapScreen(
         // user an explicit way out (its tap stops the replay and resumes live GPS). A DEMO drive
         // (Settings → Simulate driving) is meant to look like real nav — its own "End" button stops
         // it (stopNav cancels the demo), so don't show the replay pill over the nav chrome.
-        MapFloaters(state, vm, sheetEdge, searchOpen)
+        MapFloaters(state, vm, sheetEdge, searchOpen, onRecenter)
         // Search along the route: Google's page (the whole screen in portrait, the left column
         // over a dimmed map in landscape). Drawn last, so it covers the banner, bar and buttons.
         if (state.navigating && navSearchOpen && state.results.isEmpty()) {
@@ -2423,7 +2424,7 @@ fun MapScreen(
             // and a map-style button beside a route list is noise.
             // Not in driving mode either (issue #727): the mode's X is the way back to this button.
             MapButtonFade(
-                app.vela.ui.LayersButton.on.value && !searchOpen && !state.directionsOpen && !state.areaPicking &&
+                app.vela.ui.LayersButton.on.value && !searchOpen && !hazardSheetOpen(state) && !state.directionsOpen && !state.areaPicking &&
                     !state.navigating && !state.replaying && !app.vela.ui.DrivingMode.on.value &&
                     (!resultsShown || landscapeChrome) &&
                     clearOfPlaceSheet,
@@ -2788,7 +2789,7 @@ private fun onYou(state: MapUiState, driveFollowing: Boolean) = driveFollowing &
 /** The locate button's face: the glyph inside the ring (drawn here, since the button's own
  *  modifier chain ends in its position). */
 @Composable
-private fun LocateGlyph(dark: Boolean, following: Boolean = false) {
+internal fun LocateGlyph(dark: Boolean, following: Boolean = false) {
     val ring = mapButtonRing(dark)
     val face by androidx.compose.animation.animateColorAsState(locateFace(dark, following), androidx.compose.animation.core.tween(200), label = "locateFace")
     Box(

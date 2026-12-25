@@ -77,6 +77,7 @@ import app.vela.ui.Traffic
 import app.vela.ui.TrafficCamerasLayer
 import app.vela.ui.TransitLayer
 import app.vela.ui.VelaMenu
+import app.vela.ui.WeatherHazards
 import app.vela.ui.dpadClickable
 import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
@@ -104,7 +105,7 @@ internal fun BoxScope.LayersCorner(vm: MapViewModel, darkTheme: Boolean) {
     val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value
     // Teal with a pale glyph while a layer is on. With wallpaper colors or on true black the glyph alone says it.
     val lit = anyLayerOn && !app.vela.ui.theme.wallpaperColorsInUse() && !isAppInAmoled()
-    val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace")
+    val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace") || WeatherHazards.on.value
     val statusBars = WindowInsets.statusBars
     Box(
         modifier = Modifier
@@ -330,6 +331,9 @@ private fun LayersPanel(vm: MapViewModel, onClose: () -> Unit) {
                 // The topographic map has its own hill shading.
                 Tile(stringResource(R.string.map_layers_terrain), Topography.on.value, { Topography.set(ctx, !Topography.on.value) }, enabled = !TopoLayer.shown()) {
                     GlyphDisc(Sym.Terrain, it)
+                },
+                Tile(stringResource(R.string.map_layers_weather_warnings), WeatherHazards.on.value, { WeatherHazards.set(ctx, !WeatherHazards.on.value) }) {
+                    GlyphDisc(Sym.Warning, it)
                 },
                 Tile(stringResource(R.string.settings_buildings_3d), Buildings3d.on.value, { Buildings3d.set(ctx, !Buildings3d.on.value) }) {
                     GlyphDisc(Sym.Apartment, it)
