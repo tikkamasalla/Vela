@@ -6,6 +6,7 @@ import android.content.Context
 import app.vela.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.async
 import app.vela.core.config.CalibrationStore
 import app.vela.core.config.Notice
 import app.vela.core.data.CalibrationNeededException
@@ -9314,11 +9315,19 @@ class MapViewModel @Inject constructor(
                     if (first.isEmpty() || landed || !stillWanted()) return@launch
                     _state.update { it.copy(routes = first, activeRoute = first.first(), flockOnRoute = emptyList(), transit = emptyList(), transitLoading = false, status = null) }
                 }
-                val routes = if (plan == null) withContext(ahead?.let { app.vela.core.data.ReadyDrive(it.reply) } ?: kotlin.coroutines.EmptyCoroutineContext) {
+                // Under "Use Vela without Google", ask Bing once beside the open router for live
+                // driving traffic, laid over every alternative as a ratio (SPEC 4.2).
+                val trafficAsk = if (RouteListTraffic.wanted(mode, app.vela.ui.GoogleFree.on.value, stops.isNotEmpty(), offlineNow())) {
+                    async { RouteListTraffic.ask(origin, dest) }
+                } else null
+                val rawRoutes = if (plan == null) withContext(ahead?.let { app.vela.core.data.ReadyDrive(it.reply) } ?: kotlin.coroutines.EmptyCoroutineContext) {
                     withEarlyRoutes(::stillWanted) { dataSource.directions(ahead?.origin ?: driveFrom, dest, mode, stops, s.avoidTolls, s.avoidHighways, s.avoidFerries) }
                     .let { found -> walk?.takeIf { found.isNotEmpty() }?.await()?.let { sec -> found.map { it.copy(walkToCarSeconds = sec) } } ?: found }
                 } else dataSource.directions(origin, dest, mode, plan, s.avoidTolls, s.avoidHighways, s.avoidFerries).map { it.copy(detourPlan = plan) }
                 landed = true
+                val live = if (rawRoutes.isEmpty()) { trafficAsk?.cancel(); null }
+                    else trafficAsk?.let { ask -> kotlinx.coroutines.withTimeoutOrNull(RouteListTraffic.WAIT_MS) { ask.await() } }
+                val routes = RouteListTraffic.apply(rawRoutes, live)
                 ensureActive()
                 if (!stillWanted()) return@launch // backed out / switched mode mid-fetch — don't resurrect it
                 // Nothing came back: say why on the sheet (offline reads as offline, never as "no

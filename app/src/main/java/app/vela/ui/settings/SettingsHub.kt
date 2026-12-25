@@ -512,6 +512,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_place_source_apple to SettingsSection.PRIVACY,
     R.string.settings_place_source_bing to SettingsSection.PRIVACY,
     R.string.settings_place_source_duck to SettingsSection.PRIVACY,
+    R.string.settings_bing_driving_times to SettingsSection.PRIVACY,
     R.string.settings_maps_links to SettingsSection.PRIVACY,
     R.string.settings_storage to SettingsSection.OFFLINE,
     R.string.settings_live_rechecks to SettingsSection.NAVIGATION,

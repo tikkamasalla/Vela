@@ -2733,6 +2733,29 @@ counted differently, a turn the other way, a step missing, an exit without its n
 Latin names swapped in). `WorldRulesTest` holds the country rules that need no network: shields,
 units, roundabout direction and English route numbers abroad.
 
+#### Live driving times without Google (Bing)
+
+When "Use Vela without Google" is on, a direct online driving plan (no stops, not under
+`LowDataMode`, Settings > Privacy > "Driving times from Bing" on, `bingEtaOff` 0) asks Bing Maps
+once beside the open router (`RouteListTraffic`, `BingEtaFetch`, `core/data/BingEta`,
+`core/data/RouteTraffic`):
+
+- `BingEtaFetch` reads the anonymous `sessionKey` from `https://www.bing.com/maps` into memory
+  (refetched after HTTP 401 or 403, at most once per `BingEta.KEY_REFETCH_MIN_MS` = 1 hour, never
+  logged) and requests `https://dev.virtualearth.net/REST/v1/Routes/Driving` with
+  `optimize=timeWithTraffic&routeAttributes=routeSummariesOnly&o=json` and `Origin`/`Referer` of
+  `https://www.bing.com` (4 s call timeout).
+- `RouteTrafficSource` caches each answer for `TTL_MS` (5 minutes) per `BUCKET_M` (200 m) start
+  and end cell, and caches failures for `FAIL_TTL_MS` (60 s). `EtaSanity.plausible` rejects
+  impossible travel times (faster than 180 km/h over the straight line, or slower than 3 times
+  15 km/h over the straight line, never refusing a short hop under 30 minutes).
+- `MapViewModel.route` waits at most `RouteListTraffic.WAIT_MS` (2.5 s) after the open router
+  finishes. `RouteTraffic.apply` matches Bing's `travelDistance` to the closest open route within
+  `MATCH_TOLERANCE` (25%, else the first route), computes `liveSeconds / freeFlowSeconds` capped
+  at `MAX_RATIO` (3.0), and sets `durationInTrafficSeconds = durationSeconds * ratio` on every
+  online alternative (on-device offline routes keep their plain time). The existing
+  `Route.trafficRatio` and `Route.trafficGrade` then color and label every row as in Google mode.
+
 ### 4.3 Avoids, walking and cycling
 
 #### Avoids
@@ -15911,6 +15934,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `bingPlacesOff` | 0 | switch | remote+adb | `BingPlaces.kt` | no request to Bing for missing place details (5.9) |
 | `bingPlacesPauseMin` | 30 | 5 to 1440 | remote+adb | `BingPlaces.kt` | minutes without a request to Bing after it refused one |
 | `bingPlacesOff` | 0 | switch | remote+adb | `PlaceSources.kt` | no request to Bing for place details (5.9) |
+| `bingEtaOff` | 0 | switch | remote+adb | `RouteListTraffic.kt` | 1 stops live driving time requests to Bing when Google is off (4.2) |
 | `bridgeLongerM` | 300 (`RouteBridge.LONGER_M`) | 0 to 3000 | remote+adb | `RouteBridge.kt` | meters past `bridgeLongerPct` the bridged route to the next stop or the end may run longer than the open router's own; longer, the full reroute is asked (4.6, Rerouting) |
 | `bridgeLongerPct` | 5 (`RouteBridge.LONGER_PCT`) | 0 to 50 | remote+adb | `RouteBridge.kt` | percent the bridged route may run longer than the open router's own, plus `bridgeLongerM` |
 | `bridgeMaxSpeedMs` | 8 (`RouteBridge.MAX_SPEED_MPS`) | 0 to 30 | remote+adb | `RouteBridge.kt` | a reroute is bridged only from a car under this speed, m/s |

@@ -52,6 +52,8 @@ Settings opens over the map as a list of fourteen pages with a search field abov
   ratings and reviews", the request counter, Google Maps links, Clear history
   Google session, the switches for Apple Maps, Bing and DuckDuckGo, the request counter, Google
   Maps links, Clear history
+- Privacy: "Use Vela without Google" (with "Open shared Google Maps links" and "Driving times
+  from Bing" under it while on), every switch for what Google is used for in one list, the
   ([chapter 7](07-talking-to-google.md)).
 - Performance: what loads ahead of time, how the map is drawn, and "Use less data", which leaves out most photos
   and other extras on any network the way a satellite link does.

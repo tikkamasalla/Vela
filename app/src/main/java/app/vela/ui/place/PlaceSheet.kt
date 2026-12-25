@@ -1058,7 +1058,6 @@ fun PlaceSheet(
                 // described is looked up in the country outlines, a file read the first time.
                 while (true) {
                     value = app.vela.ui.DemoClock.now() ?: withContext(Dispatchers.IO) { app.vela.core.util.PlaceZones.localNow(place) }
-                    value = clock()
                     kotlinx.coroutines.delay(60_000)
                 }
             }

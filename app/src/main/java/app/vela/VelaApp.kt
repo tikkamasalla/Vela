@@ -310,6 +310,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.GoogleMapDetail.init(this, http) // "Detailed map from Google": its switch and its tiles
         app.vela.core.nav.LaneCorridor.http = http // lane rows of a drive (LaneSources)
         app.vela.core.nav.LaneCorridor.held = app.vela.ui.map.LaneTiles
+        app.vela.ui.BingDrivingTimes.init(this) // Settings > Privacy > "Driving times from Bing"
         app.vela.ui.Buildings3d.init(this)
         app.vela.ui.StreetPaint.init(this)
         app.vela.ui.RouteTrail.init(this)

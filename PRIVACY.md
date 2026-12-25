@@ -34,7 +34,8 @@ logged-out browser's. They are not tied to an account.
   smaller switch in one place: reviews, photos, tapped-place lookups, the traffic requests.
   With the main switch on, search
   uses OpenStreetMap (the Photon geocoder) and your downloaded regions, routes come from the
-  open routers with no live traffic, and no request goes to a Google host. One exception:
+  open routers with live driving times from Bing when "Driving times from Bing" is on, and no
+  request goes to a Google host. One exception:
   opening a shared short link (`maps.app.goo.gl/...`) asks Google's link shortener where it
   points, once, with no cookies. "Open shared Google Maps links" under the same switch refuses
   those links.
@@ -115,6 +116,7 @@ logged-out browser's. They are not tied to an account.
 | **OpenStreetMap Nominatim** (the town over the weather page) | opening the weather page | your IP and the same rounded point |
 | **US National Weather Service** (`api.weather.gov`, `mapservices.weather.noaa.gov`) | Settings > Map "Weather and hazard alerts" on (off by default) and the map, your position or a planned route is in the US: the list of warnings at most every 5 minutes and the outlines of the zones it names; tapping a warning | your IP; the list carries no location, the outlines asked for are those near the view or the route, and a tap sends that spot rounded to 3 decimals (about 100 m) |
 | **National weather services** (MeteoAlarm for 38 European countries, Environment and Climate Change Canada, Japan, Australia, New Zealand, Brazil, Mexico, India and about 25 more; `WorldAlertFeeds` has the list) and **GDACS** (`gdacs.org`, where no national feed is) | the same switch on, for a country the map, your position or a planned route is in, at most every 10 to 30 minutes | your IP and a request for that country's list; no location, except that MeteoAlarm's outlines are named by the map tiles of the warning areas and Indonesia's service gets the box you are looking at |
+| **Bing Maps** (`bing.com/maps`, `dev.virtualearth.net`) | planning a direct driving route while "Use Vela without Google" and "Driving times from Bing" are both on (not offline, not under Low data, not on a trip with stops). At most once every 5 minutes per 200 m start/end cell; the page's session key is read once into memory and refreshed at most once an hour after a 401 or 403 | your IP, and the start and destination coordinates. No cookies, account or saved key |
 | **Esri World Imagery** | satellite view (off by default) | your IP, tile coordinates, and the view's bounds (to label the imagery date). From zoom 15, how deep Esri's imagery goes at five points: the center and the corners of a box twice the size of the view |
 | **OpenTopoMap** | the Topographic map type (off by default) | your IP, tile coordinates |
 | **Photon** (komoot's OpenStreetMap geocoder) | typing text that starts with a house number, every search with "Use Vela without Google" on, searches in the minute after Google refuses one, and a car search whose Google reply fails | your IP, the typed text, a bias point (the map center or your position) |
