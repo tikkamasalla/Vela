@@ -537,6 +537,7 @@ class MapViewModel @Inject constructor(
     private val recentStore: RecentSearchStore,
     private val recentPlaceStore: RecentPlaceStore,
     private val activityStore: app.vela.core.data.PlaceActivityStore,
+    private val placeActivityStore: app.vela.core.data.PlaceActivityStore,
     private val savedStore: SavedPlaceStore,
     private val parkingStore: app.vela.core.data.ParkingStore,
     private val listStore: app.vela.core.data.PlaceListStore,
@@ -2206,6 +2207,7 @@ class MapViewModel @Inject constructor(
         app.vela.ui.map.AmbientSubMemory.clear()
         _state.update { it.copy(placeActivity = emptyList()) }
         viewModelScope.launch(Dispatchers.IO) { app.vela.core.data.footprint.AreaOutlineCache.clear() }
+        placeActivityStore.clear()
         _state.update { it.copy(recents = emptyList(), recentPlaces = emptyList()) }
     }
 
@@ -2449,6 +2451,27 @@ class MapViewModel @Inject constructor(
         val list = activityStore.remove(entry)
         app.vela.ui.map.AmbientSubMemory.setActivity(list)
         _state.update { it.copy(placeActivity = list) }
+        recordActivity(sp, app.vela.core.data.PlaceActivityStore.KIND_VIEWED)
+    }
+
+    /** One more thing done with a place, for its own history (SPEC 5.12). Up to 300 entries are read
+     *  and written again, so not on the main thread. */
+    private fun recordActivity(sp: SavedPlace, kind: String) {
+        if (sp.id.startsWith("pin:") || sp.id.startsWith("parking:")) return
+        viewModelScope.launch(Dispatchers.IO) { runCatching { placeActivityStore.record(sp, kind) } }
+    }
+
+    init { app.vela.ui.place.PlaceActivityLog.record = { p, kind -> recordActivity(SavedPlace.of(p), kind) } }
+
+    /** What was done with [p] and searched for by its name, from this phone alone. Not on the main thread. */
+    fun placeHistory(p: Place): Pair<List<app.vela.core.data.PlaceActivity>, List<RecentQuery>> =
+        app.vela.core.timeline.PlaceVisits.activityFor(placeActivityStore.activity(), listOf(p.placeId, p.id), p.name, p.location.lat, p.location.lng) to
+            app.vela.core.timeline.PlaceVisits.queriesFor(recentStore.recent(), p.name)
+
+    /** Deletes one place's history. Its visits stay in the Timeline. */
+    fun deletePlaceHistory(acts: List<app.vela.core.data.PlaceActivity>, queries: List<RecentQuery>) {
+        placeActivityStore.remove(acts)
+        queries.forEach { removeRecentQuery(it.query) }
     }
 
     // --- Home / Work shortcuts -------------------------------------------------
@@ -2634,6 +2657,7 @@ class MapViewModel @Inject constructor(
         savedStore.toggle(held ?: SavedPlace.of(p).copy(bare = !p.isListing()))
         _state.update { it.copy(saved = savedStore.saved()) }
         if (held == null) recordActivity(p, app.vela.core.data.PlaceActivityStore.KIND_SAVED)
+        if (held == null) recordActivity(SavedPlace.of(p), app.vela.core.data.PlaceActivityStore.KIND_SAVED)
     }
 
     fun selectSaved(sp: SavedPlace) {
@@ -7727,6 +7751,7 @@ class MapViewModel @Inject constructor(
         if (app.vela.core.search.UnlocatedPlaces.has(sel)) return
         // A custom map's planned route: Directions opens the trip through its stops.
         if (sel.id.startsWith("shape:")) openedShape?.takeIf { it.stops.size >= 2 }?.let { openShapeTrip(it); return }
+        recordActivity(SavedPlace.of(sel), app.vela.core.data.PlaceActivityStore.KIND_DIRECTIONS)
         // The chooser opens seconds before Start: load the neural voice now (it no longer loads at
         // launch), so the "Starting navigation" opener is not waiting on it.
         voice.neural?.warmUp()
@@ -7853,6 +7878,7 @@ class MapViewModel @Inject constructor(
     fun addPlaceToList(listId: String, place: Place) {
         _state.update { it.copy(lists = listStore.addPlace(listId, app.vela.core.model.ListPlace.of(place))) }
         recordActivity(place, app.vela.core.data.PlaceActivityStore.KIND_SAVED)
+        recordActivity(SavedPlace.of(place), app.vela.core.data.PlaceActivityStore.KIND_SAVED)
     }
 
     fun removePlaceFromList(listId: String, place: Place) {

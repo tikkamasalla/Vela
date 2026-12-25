@@ -286,6 +286,11 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
         // z-order, above the map + sheet + settings.
         PlaceOverlays()
         app.vela.ui.place.PhotoViewerCloseFade()
+        // A place's visits and history. Settings opens over it, and the page is there again after.
+        if (!showSettings) app.vela.ui.place.YourVisitsHost(vm) {
+            navController.navigate(app.vela.ui.settings.SettingsSection.HUB.route) { launchSingleTop = true }
+            navController.navigate(app.vela.ui.settings.SettingsSection.PRIVACY.route)
+        }
         // The glance screen of a turn wake (Settings > Navigation), over everything.
         app.vela.ui.nav.TurnGlance(vm)
     }

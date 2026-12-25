@@ -18,6 +18,7 @@ class FullPagesHideMapTest {
         Triple("ui/place/PhotoViewer.kt", "PhotoGalleryContent", null),
         Triple("ui/place/PlaceSheet.kt", "FullScreenReviewsContent", "atRest"),
         Triple("ui/place/ReviewPageUi.kt", "ReviewPage", null),
+        Triple("ui/place/YourVisitsPage.kt", "YourVisitsPage", null),
         Triple("ui/place/PlaceSheet.kt", "RouteDetailSheet", "app.vela.ui.LocalSheetActive.current"),
         Triple("ui/place/StreetViewScreen.kt", "StreetViewScreen", "full"),
     )

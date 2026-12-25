@@ -44,6 +44,11 @@ class PlaceActivityStore @Inject constructor(
         return updated
     }
 
+    fun remove(entries: Collection<PlaceActivity>) {
+        val gone = entries.toSet()
+        prefs.edit().putString(KEY, json.encodeToString(activity().filterNot { it in gone })).apply()
+    }
+
     fun clear() = prefs.edit().remove(KEY).apply()
 
     companion object {
