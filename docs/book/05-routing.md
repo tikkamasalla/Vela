@@ -458,6 +458,10 @@ the map alone; pulling it down to its bar brings the trip closer (`TripFrame`, `
 
 ### The drive's sheet
 
+The sheet has three heights (SPEC 4.9c). It opens with the mode tabs and the route's own lines. Pull
+it down and one line with the time and Start is left, so a small screen shows the route. Pull it up
+for the list below. It follows the finger all the way, and a throw goes as far as its speed carries it.
+
 Pull the sheet up and everything about the drive is one list: remarks on the route (a ferry, a
 border, another time zone, railroad crossings), when to leave and what to avoid, a picture of the
 destination, how long the drive takes at other times, places along the way and the steps.

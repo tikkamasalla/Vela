@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -49,12 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -145,62 +143,36 @@ fun GoogleStyleDirectionsPanel(
     androidx.compose.runtime.LaunchedEffect(regionPoint?.lat, regionPoint?.lng) {
         if (regionPoint != null) app.vela.ui.Units.applyLocation(unitsCtx, regionPoint.lat, regionPoint.lng)
     }
-    val collapsed = remember { mutableStateOf(true) } // Google opens at the summary, not the list
     var tripOptions by remember { mutableStateOf(false) }
     val firstFocus = app.vela.ui.rememberDpadAutoFocus() // D-pad: the panel opens on the Drive tab
     // Start asks first on a drive with tolls while "Warn before a route with tolls" is on (#909).
     val startClick = tollCheckedStart(currentMode, activeRoute, avoidTolls, onAvoidTollsThisTrip, onStartNav)
     val extras = rememberRouteListExtras(routes, currentMode)
-    // A third, smaller state below the summary (issue #616): the time and Start on one line, so a
-    // small screen can see the route. Handle tap: summary <-> minimized (list -> summary); swipe
-    // down from the summary minimizes, swipe up restores; a map pan minimizes.
-    val minimized = remember { mutableStateOf(false) }
-    // Back on the minimized picker brings the picker back; only the next Back leaves the route.
-    RoutePanelBack(minimized.value) { minimized.value = false }
-    var downPull by remember { mutableStateOf(0f) }
-    val bodyMax = (LocalConfiguration.current.screenHeightDp * 0.58f).let { cap -> bodyMaxDp?.let { minOf(cap, it) } ?: cap }
-    val bodyH = remember { Animatable(0f) }
-    val dragFrom = remember { floatArrayOf(Float.NaN) } // the height this drag began at, NaN between drags
+    // Three heights (SPEC 4.9c). The bar, the lowest (issue #616), has the time and Start only, so a small screen can see
+    // the route. A map pan goes to it.
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val sheet = remember { RouteSheet(scope, density.density) } // opens at the summary, not the list
+    val collapsed = sheet.stop != RouteStop.FULL
+    val minimized = sheet.stop == RouteStop.BAR
+    // Back on the minimized picker brings the picker back; only the next Back leaves the route.
+    RoutePanelBack(minimized) { sheet.goTo(RouteStop.SUMMARY) }
+    sheet.room = with(density) { (LocalConfiguration.current.screenHeightDp * 0.58f).let { cap -> bodyMaxDp?.let { minOf(cap, it) } ?: cap }.dp.roundToPx() }
     val bodyScroll = rememberScrollState()
-    LaunchedEffect(collapsed.value) {
-        onCollapsedChange(collapsed.value)
-        val target = if (collapsed.value) 0f else bodyMax
-        if (bodyH.targetValue != target) bodyH.ride(target, VelaMotion.STEP_MS)
-    }
-    fun dragBy(dyPx: Float) {
-        val dyDp = with(density) { dyPx.toDp().value }
-        if (minimized.value) { downPull += dyDp; return }
-        if (dragFrom[0].isNaN()) dragFrom[0] = bodyH.value
-        if (bodyH.value <= 0f && dyDp > 0f) downPull += dyDp else if (dyDp < 0f) downPull = 0f
-        scope.launch { bodyH.snapTo((bodyH.value - dyDp).coerceIn(0f, bodyMax)) }
-    }
-    fun settle(velocityPxPerSec: Float) {
-        val vDp = with(density) { velocityPxPerSec.toDp().value }
-        val pulled = downPull; downPull = 0f
-        val from = dragFrom[0]; dragFrom[0] = Float.NaN
-        if (minimized.value) {
-            if (vDp < -VelaMotion.THROW_DPS || pulled < -40f) minimized.value = false
-            return
-        }
-        if (bodyH.value <= 0f && (vDp > VelaMotion.THROW_DPS || pulled > 40f)) { minimized.value = true; return }
-        val target = sheetSettleTarget(listOf(0f, bodyMax), from, bodyH.value, vDp)
-        scope.launch {
-            bodyH.ride(target)
-            collapsed.value = target == 0f
-        }
-    }
+    LaunchedEffect(collapsed) { onCollapsedChange(collapsed) }
     val conn = remember {
         object : NestedScrollConnection {
             private var dragging = false
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y > 0f && bodyScroll.value == 0 && bodyH.value > 0f) { dragging = true; dragBy(available.y); return available }
-                if (available.y < 0f && bodyH.value < bodyMax) { dragging = true; dragBy(available.y); return available }
-                return Offset.Zero
+                val down = available.y > 0f && bodyScroll.value == 0 && sheet.at() > 0f
+                val up = available.y < 0f && sheet.at() < sheet.stopPx(RouteStop.FULL)
+                if (!down && !up) return Offset.Zero
+                dragging = true
+                sheet.dragBy(available.y)
+                return available
             }
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (dragging) { dragging = false; settle(available.y); return available }
+                if (dragging) { dragging = false; sheet.release(available.y); return available }
                 return Velocity.Zero
             }
         }
@@ -209,9 +181,7 @@ fun GoogleStyleDirectionsPanel(
     LaunchedEffect(minimizeTick) {
         if (minimizeTick == seenTick) return@LaunchedEffect
         seenTick = minimizeTick
-        if (collapsed.value) { minimized.value = true; return@LaunchedEffect }
-        bodyH.animateTo(0f, VelaMotion.MAP_DROP)
-        collapsed.value = true
+        sheet.goTo(if (sheet.stop == RouteStop.FULL) RouteStop.SUMMARY else RouteStop.BAR)
     }
 
     Card(
@@ -223,44 +193,17 @@ fun GoogleStyleDirectionsPanel(
         Column(
             Modifier
                 .navigationBarsPadding()
-                .pointerInput(Unit) { sheetDragGestures(dragBy = { dragBy(it) }, settle = { settle(it) }) }
+                .pointerInput(Unit) { sheetDragGestures(dragBy = sheet::dragBy, settle = sheet::release) }
                 .padding(top = if (compact) 2.dp else 6.dp, bottom = if (compact) 6.dp else 12.dp),
         ) {
             Box(
                 Modifier.fillMaxWidth().dpadHighlight(RoundedCornerShape(8.dp)).clickable {
-                    if (!collapsed.value) collapsed.value = true else minimized.value = !minimized.value
+                    sheet.goTo(routeSheetTap(sheet.stop))
                 }
                     .padding(vertical = if (compact) 2.dp else 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.width(36.dp).height(4.dp).clip(CircleShape).background(dim.copy(alpha = 0.4f)))
-            }
-            if (minimized.value) {
-                val r = activeRoute ?: routes.firstOrNull()
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (r == null) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.weight(1f))
-                    } else {
-                        val eta = r.doorToDoorSeconds
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(color = trafficEtaColor(r) ?: ink, fontWeight = FontWeight.Medium, fontSize = 20.sp)) { append(formatDuration(eta)) }
-                                withStyle(SpanStyle(color = dim, fontSize = 16.sp)) { append(" (${formatDistance(r.distanceMeters)})") }
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                        Button(onClick = startClick) {
-                            Icon(Sym.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.place_start))
-                        }
-                    }
-                }
-                return@Column
             }
             // Header: the mode is the title, the actions are round buttons (Google's grammar). In
             // landscape the title gives way to the tabs, which name the mode anyway.
@@ -268,7 +211,19 @@ fun GoogleStyleDirectionsPanel(
                 Modifier.padding(start = if (compact) 8.dp else 20.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (compact) {
+                val shown = activeRoute ?: routes.firstOrNull()
+                if (minimized && shown != null) {
+                    // The bar's one line: this trip's time and distance in the title's place.
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = trafficEtaColor(shown) ?: ink, fontWeight = FontWeight.Medium, fontSize = 20.sp)) { append(formatDuration(shown.durationInTrafficSeconds ?: shown.durationSeconds)) }
+                            withStyle(SpanStyle(color = dim, fontSize = 16.sp)) { append(" (${formatDistance(shown.distanceMeters)})") }
+                        },
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = if (compact) 12.dp else 0.dp),
+                    )
+                } else if (compact) {
                     ModeTabs(currentMode, modeEtas, ink, onModeSelected, Modifier.weight(1f), firstFocus = firstFocus)
                 } else {
                     Text(
@@ -282,7 +237,7 @@ fun GoogleStyleDirectionsPanel(
                 // Landscape: smaller circles, or they stand taller than the tab row and cross the divider.
                 RoundAction(Sym.Tune, stringResource(R.string.exp_chooser_options), dark, small = compact) {
                     if (currentMode == TravelMode.DRIVE) tripOptions = true
-                    else { collapsed.value = false; scope.launch { bodyScroll.animateScrollTo(0) } }
+                    else { sheet.goTo(RouteStop.FULL); scope.launch { bodyScroll.animateScrollTo(0) } }
                 }
                 if (tripOptions) TripOptionsPage(avoidTolls, avoidHighways, avoidFerries, onAvoidTolls, onAvoidHighways, onAvoidFerries) { tripOptions = false }
                 Spacer(Modifier.width(8.dp))
@@ -290,13 +245,15 @@ fun GoogleStyleDirectionsPanel(
                 Spacer(Modifier.width(8.dp))
                 RoundAction(Sym.Close, stringResource(R.string.place_close_directions), dark, small = compact, onClick = onClose)
             }
+            val route = activeRoute ?: routes.firstOrNull()
+            // Not composed at the bar, or keys would find buttons that are not on the screen.
+            if (!minimized || !sheet.resting) Column((if (compact) Modifier.weight(1f, fill = false) else Modifier).aboveBar(sheet)) {
             if (!compact) {
                 Spacer(Modifier.height(10.dp))
                 ModeTabs(currentMode, modeEtas, ink, onModeSelected, firstFocus = firstFocus)
             }
             HorizontalDivider(color = dim.copy(alpha = 0.25f))
-            // The selected route, summarized. Always visible (the collapsed sheet is this).
-            val route = activeRoute ?: routes.firstOrNull()
+            // The selected route, summarized: what the sheet opens at.
             // LANDSCAPE (compact): everything between the tabs and the action bar scrolls, so a
             // short column can never push the Start button off the card or grow over the endpoints
             // card above it (user 2026-09-17).
@@ -317,7 +274,7 @@ fun GoogleStyleDirectionsPanel(
                         Spacer(Modifier.height(10.dp))
                     }
                     if (route == null) {
-                        RouteWaitRow(dim)
+                        RouteWaiting(modeEtas[currentMode], stringResource(R.string.place_finding_route), ink, dim)
                     } else {
                         val eta = route.doorToDoorSeconds
                         val fastest = routes.minOfOrNull { it.doorToDoorSeconds } ?: eta
@@ -369,8 +326,8 @@ fun GoogleStyleDirectionsPanel(
                             Spacer(Modifier.height(4.dp))
                         }
                         val idx = routes.indexOf(route).coerceAtLeast(0)
-                        RouteDetailRows(extras, idx, expanded = !collapsed.value, dark = dark, ink = ink, dim = dim)
-                        if (collapsed.value) RouteNotices(route, extras.info(idx), expanded = false, ink = ink, dim = dim)
+                        RouteDetailRows(extras, idx, expanded = !collapsed, dark = dark, ink = ink, dim = dim)
+                        if (collapsed) RouteNotices(route, extras.info(idx), expanded = false, ink = ink, dim = dim)
                         val cams = flockOnRoute.getOrElse(idx) { 0 }
                         if (cams > 0) {
                             Text(androidx.compose.ui.res.pluralStringResource(R.plurals.dir_cameras_on_route, cams, cams), style = MaterialTheme.typography.bodyMedium, color = SheetPalette.TrafficAmber)
@@ -496,22 +453,10 @@ fun GoogleStyleDirectionsPanel(
                     }
                 }
                 // Expandable body: options, add-along-the-way, and the inline turn list.
-                val bodyComposed by remember { derivedStateOf { !collapsed.value || bodyH.value > 1f } }
+                val bodyComposed by remember { derivedStateOf { sheet.stop == RouteStop.FULL || sheet.at() > 0f } }
                 if (bodyComposed && route != null) {
-                    Column(
-                        Modifier
-                            .graphicsLayer {
-                                alpha = (bodyH.value / 120f).coerceIn(0f, 1f)
-                                clip = true
-                                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-                            }
-                            .layout { measurable, constraints ->
-                                val cap = bodyH.value.dp.roundToPx().coerceAtLeast(0)
-                                val pl = measurable.measure(constraints.copy(maxHeight = minOf(constraints.maxHeight, cap)))
-                                layout(pl.width, pl.height) { pl.place(0, 0) }
-                            },
-                    ) {
-                        Column(Modifier.nestedScroll(conn).verticalScroll(bodyScroll).padding(top = 12.dp)) {
+                    Column(Modifier.uncovered(sheet).nestedScroll(conn).verticalScroll(bodyScroll)) {
+                        Column(Modifier.onSizeChanged { sheet.content = it.height }.padding(top = 12.dp)) {
                             if (currentMode == TravelMode.WALK || currentMode == TravelMode.BICYCLE) {
                                 FootElevationChart(route.polyline, Modifier.padding(bottom = 4.dp))
                             }
@@ -590,7 +535,7 @@ fun GoogleStyleDirectionsPanel(
                                             // the step is shown on. Keys go back to the Drive tab.
                                             onClick = {
                                                 onStep(i)
-                                                collapsed.value = true
+                                                sheet.goTo(RouteStop.SUMMARY)
                                                 runCatching { firstFocus.requestFocus() }
                                             },
                                         )
@@ -601,7 +546,7 @@ fun GoogleStyleDirectionsPanel(
                     }
                 }
             }
-            // Sticky action bar.
+            }
             if (route != null) {
                 SafetyRouteWarning(
                     route.polyline.lastOrNull(),
@@ -609,23 +554,24 @@ fun GoogleStyleDirectionsPanel(
                     dark,
                     Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = if (compact) 6.dp else 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(onClick = startClick) {
-                        Icon(Sym.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.place_start))
-                    }
-                    FilledTonalButton(onClick = onEditStops) {
-                        Icon(Sym.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.exp_chooser_add_stops))
-                    }
-                    // Share is the header's round button alone (issue #814): a second one here did
-                    // the same thing.
+            }
+            // Sticky action bar. It is there while the route is looked up, so the sheet does not grow when the route lands.
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = if (compact) 6.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = startClick, enabled = route != null) {
+                    Icon(Sym.Navigation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.place_start))
                 }
+                FilledTonalButton(onClick = onEditStops) {
+                    Icon(Sym.AddLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.exp_chooser_add_stops))
+                }
+                // Share is the header's round button alone (issue #814): a second one here did
+                // the same thing.
             }
         }
     }
