@@ -95,6 +95,10 @@ data class Calibration(
     val bingTranslatePath: String = app.vela.core.placedata.BingTranslator.DEFAULT_PATH,
     // The same URL with this proto gives the place's menu as text.
     val placeMenuProto: String = DEFAULT_PLACE_MENU_PROTO,
+    // Google's public text translator, for the Order and Reserve pages (SPEC 7): {TO} the language.
+    val translateUrl: String = DEFAULT_TRANSLATE_URL,
+    // Bing's, without its host, which is compiled in: {IG} {IID} from the translator's own page.
+    val bingTranslatePath: String = app.vela.core.placedata.BingTranslator.DEFAULT_PATH,
     val homeWarmUrl: String = DEFAULT_HOME_WARM,
     val photoWarmUrl: String = DEFAULT_PHOTO_WARM,
     // A shared My Maps map ({MID}, URL-encoded): its KML and the viewer page that names its icons.
@@ -432,6 +436,7 @@ data class Calibration(
             "photoTabsProto" to listOf("{FID}"),
             "translateUrl" to listOf("{TO}"),
             "placeMenuProto" to listOf("{FID}"),
+            "translateUrl" to listOf("{TO}"),
         )
 
         // By-panoid metadata (photometa/v1). `!3m3!1m2!1e2!2s{PANOID}` selects the pano.

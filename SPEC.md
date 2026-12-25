@@ -445,6 +445,8 @@ Results are at `root[64][i]`, and each entry's place node is `[1]`. The keys are
 | `actionLabel`, `actionUrl` | `[1][75][0][0][5][0]`, `[1][75][0][0][5][1][2][0]` | the first of them, for a reply whose list does not read |
 | `menus` | `[1][125][0]` | the listing's text menus: sections `[1]`, title `[0][0]`, items `[1][0]` with name, description and price |
 | `menuHighlights` | `[1][120][4][0][1]` | the dishes marked popular: name `[4]`, photo `[6][0][6][0]` |
+| `actions` | `[1][75][0]` | every button Google lists (reserve, order, book), up to three: type `[0]`, partners `[2]`, label `[5][0]`, link `[5][1][2][0]`, short label `[5][10]` (`PlaceAction`, `SearchParser.parseActions`) |
+| `actionLabel`, `actionUrl` | `[1][75][0][0][5][0]`, `[1][75][0][0][5][1][2][0]` | the first of them, for a reply whose list does not read |
 | `featureId` | `[1][10]` | `0xHIGH:0xLOW` |
 | `placeId` | `[1][78]` | |
 | `photos` | `[1][72][0]` | FIFE URL at `[i][6][0]`, resized with `=w500-h350`. Landmark extras at `[1][204][0][i][1][2][0][0]` (compiled) |
@@ -1295,6 +1297,22 @@ the page fills it after load, and a small stub sits beside it.
   typed into a field. `PageEngine` sends batches of lines, three requests at once, to Bing's translator
   (`BingTranslator`: its page's token, 25 minutes) and, when that fails or takes over 2.5 s, to Google's
   (`translateUrl`; never with "Use Vela without Google"), at most 2,500 lines per page.
+- Translate in the photo viewer (`PhotoTranslateState`, `PhotoTranslateOverlay`) reads the text of a photo and
+  draws its translation over the original lines, in their place, size and colors. It happens on the phone
+  (`OfflinePhotoTranslate`): a text reader (PP-OCR through ONNX Runtime, `OfflineOcrEngine`) and Bergamot, the
+  translator Firefox uses, as its WebAssembly build in a hidden page that can load nothing but its own files
+  (`OfflineTranslatorWeb`). The photo is not sent anywhere. The reader and one pack per language are downloads
+  under Settings > Offline maps > Photo translation; the list is `offline-photo-packs.json`, and every file is checked
+  by size and SHA-256 before it is used. A press that lacks one says which, with a Get button.
+  - It stays on until pressed again or the viewer closes. A photo is read once it rests for 300 ms, and its
+    result is kept (`PhotoTextStore`, 200 photos, in the cache folder, filed under a hash).
+  - The script of the text picks the packs; among those of one script the user's pick on the language chip comes
+    first, then a clear score over the text, then the place's country (`OfflinePhotoPolicy.packFor`).
+  - Lines that wrap are translated as one (`OfflineParagraphs`). A line that already stands beside its English is
+    left alone (`PhotoBilingual`). A translation longer than its line goes over two, smaller, or ends in "..." with
+    the whole of it on a tap (`PhotoOverlayFit`, `PhotoTranslateLayout`).
+  - The reader and the translator load on the first use and are freed after 60 s, or at once when the phone is short
+    of memory. Log tag `VelaPhotoTranslate`.
 - Tabs sit under the action pills and open on Overview (info rows, popular times, a review
   summary card, About, related places). A long press on an info row (the address, the phone
   number, the website, a dropped pin's coordinates, the hours) copies it, with a tick and a
@@ -15034,6 +15052,8 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
   `searchPhotosProto` (`{FID} {TOKEN} {FILTER}`). `searchPhotosUrl` has none. A pushed template that lacks one of its placeholders
   `myMapsViewerUrl` (`{MID}`), `translateUrl` (`{TO}`). `bingTranslatePath` (`{IG}` `{IID}`) is a path,
   and its host is compiled in. A pushed template that lacks one of its placeholders
+  `searchPhotosProto` (`{FID} {TOKEN} {FILTER}`), `translateUrl` (`{TO}`). `searchPhotosUrl` has none, and
+  `bingTranslatePath` (`{IG}` `{IID}`) is a path, and its host is compiled in. A pushed template that lacks one of its placeholders
   (`Calibration.TEMPLATE_PLACEHOLDERS`) keeps the compiled value; the other fields still apply.
 - Positions: `paths`, `directionsPaths`, `suggestPaths`, `revealPaths` (`line1`, `line2`,
   `address`, `lat`, `lng`, `details`, `partsKey`: the parts object's key as a one-number path,

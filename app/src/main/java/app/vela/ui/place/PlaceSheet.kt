@@ -3772,6 +3772,7 @@ private fun PlaceTabs(
     val menuComing = photosLoading || menuEntry.chipsLoading || menuEntry.menu.loading || PhotoTabs.extraPending(place)
     val showtimes = showtimesUpcomingForSheet(ShowtimesHolder.current.value, place)
     var showtimesDay by remember(place.id) { mutableStateOf(0) } // kept across a change of tab
+    androidx.compose.runtime.SideEffect { PhotoPlace.country = place.countryCode }
     val tabs = buildList {
         add("Overview")
         if (!resolving && menuTabVisible(hasTextMenu, hasMenuPhotos, selectedKey == "Menu", menuComing)) add("Menu")

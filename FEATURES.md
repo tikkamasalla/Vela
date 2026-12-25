@@ -159,6 +159,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Photos by tab and by dish (Latest, Menu, Food and drink), to the end of the gallery, in a viewer to
   tap, swipe and zoom through, with who took a photo and when. Save one to the phone or share it.
 - Popular times by day and hour.
+- Translate in the photo viewer puts a menu or a sign into your language, in place. It runs on the phone, with no
+  signal too, once the language is downloaded in Settings > Offline maps.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
 - Photos in a grid by category with a full-screen viewer.

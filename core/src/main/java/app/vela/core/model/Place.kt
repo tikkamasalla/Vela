@@ -237,33 +237,20 @@ data class PlaceDetails(
     /** An address's reply: the businesses Google lists "At this place" on it
      *  (`AddressBusinesses.fromReply`). Empty for a business. */
     val atThisPlace: List<Place> = emptyList(),
-    val actions: List<PlaceAction> = emptyList(),
     val menu: List<MenuSection> = emptyList(),
     val menuHighlights: List<MenuHighlight> = emptyList(),
     /** The name in the app's language, the one in the place's own script and Google's type, for a place opened with the map's words. */
     val name: String? = null,
     val nativeName: String? = null,
     val placeType: String? = null,
+    val actions: List<PlaceAction> = emptyList(),
 ) {
     val isEmpty: Boolean get() = popularTimes == null && editorialSummary == null && ownerDescription == null &&
         rating == null && reviewCount == null && ratingHistogram == null && reviewTopics.isEmpty() && hours.isEmpty() && address == null && phone == null &&
         website == null && statusText == null && openNow == null && priceText == null && priceLevel == null &&
         about.isEmpty() && featuredReview == null && updates.isEmpty() && svPanoId == null &&
-        category == null && !temporarilyClosed && atThisPlace.isEmpty() && actions.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty()
+        category == null && !temporarilyClosed && atThisPlace.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty() && actions.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty()
 }
-
-/** One of Google's buttons for a place: [kind] is Google's type (1 reserve a table, 4 order online),
- *  [label] its text, [shortLabel] the short form ("Reserve"), [url] the link behind it. */
-@Serializable
-data class PlaceAction(
-    val kind: Int,
-    val label: String,
-    val shortLabel: String? = null,
-    val url: String,
-    /** The partner by name ("OpenTable") and its own page, when Google names one. */
-    val provider: String? = null,
-    val directUrl: String? = null,
-)
 
 /** One item of a menu: its name, the listing's description and the price as written. */
 @Serializable
@@ -277,9 +264,18 @@ data class MenuSection(val title: String, val items: List<MenuItem>)
 @Serializable
 data class MenuHighlight(val name: String, val photoUrl: String? = null)
 
-/** How Google's map draws a place (`core.gtiles.GPlaces`): its icon ([look]), its text as broken into lines ([text]; [local] the same in the place's script), its
- *  [rank] (higher is placed first), and for a town its importance ([size]). [kind] is a `GNameKind` name, or DOT for a small dot. */
-data class MapLabel(val kind: String, val look: String, val text: String, val local: String, val rank: Int, val size: Int)
+/** One of Google's buttons for a place: [kind] is Google's type (1 reserve a table, 4 order online),
+ *  [label] its text, [shortLabel] the short form ("Reserve"), [url] the link behind it. */
+@Serializable
+data class PlaceAction(
+    val kind: Int,
+    val label: String,
+    val shortLabel: String? = null,
+    val url: String,
+    /** The partner by name ("OpenTable") and its own page, when Google names one. */
+    val provider: String? = null,
+    val directUrl: String? = null,
+)
 
 /** One business post: its text, when it was posted, an optional link and photo. */
 @Serializable

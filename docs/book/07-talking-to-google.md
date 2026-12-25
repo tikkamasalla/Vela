@@ -205,6 +205,7 @@ can override only the thing that moved. The bundle carries:
   (`transitPageUrl`, `placePageUrl`, `cidPageUrl`, `homeWarmUrl`, `photoWarmUrl`) and My Maps
   (`myMapsKmlUrl`, `myMapsViewerUrl`), and Search's photo browser (`searchPhotosUrl`, `photoTabsUrl`). A template that drops a placeholder the code fills in,
   (`myMapsKmlUrl`, `myMapsViewerUrl`), and the text translator (`translateUrl`). A template that drops a placeholder the code fills in,
+  (`myMapsKmlUrl`, `myMapsViewerUrl`), Search's photo browser (`searchPhotosUrl`, `photoTabsUrl`), and the text translator (`translateUrl`). A template that drops a placeholder the code fills in,
   such as `{PANOID}` or `{z}`, keeps the compiled address.
 - The browser identity.
 - Word tables, for the places where the app reads localized text to decide something: open and
@@ -326,6 +327,7 @@ back over a JavaScript bridge.
 | Reviews | a place's first reviews, read off its place page | when the Reviews tab scrolls into view, outside a drive. With a review feed on, only when the feed came back empty or limited |
 | Photos | the gallery walked tab by tab, the only source of photo categories | on the Menu chip, and on "More photos" when the photo request will not page |
 | Details | the details search run from inside a Google page | only when every plain try came back stripped |
+| Popular times from Search | Google Search's result page for the place (`searchPopularTimesUrl`) | with `searchPopularTimes` on, when a listing's details came back without a week, and once in 15 minutes for an open place without a live value; not for bare addresses, areas or dropped pins |
 | Order and Reserve | Google's own page for the button (`google.com/searchviewer`, `google.com/maps/reserve`), in a full-screen page | a tap on the button |
 | Translate on that page | `translate.googleapis.com` (`translateUrl`), after Bing's translator failed | a tap on Translate |
 | Popular times from Search | Google Search's result page for the place (`searchPopularTimesUrl`) | with `searchPopularTimes` on, when a listing's details came back without a week; not for bare addresses, areas or dropped pins |

@@ -95,9 +95,9 @@ object PopularTimesParser {
             atThisPlace = if (!app.vela.core.search.AddressBusinesses.on()) emptyList() else runCatching {
                 SearchParser.atThisPlace(root, paths)?.let { app.vela.core.search.AddressBusinesses.fromReply(featureId, at, it.address, it.places) }
             }.getOrNull().orEmpty(),
-            actions = matched?.actions.orEmpty(),
             menu = matched?.menu.orEmpty(),
             menuHighlights = matched?.menuHighlights.orEmpty(),
+            actions = matched?.actions.orEmpty(),
         )
         return if (details.isEmpty && !(bare && details.name != null)) null else details
     }

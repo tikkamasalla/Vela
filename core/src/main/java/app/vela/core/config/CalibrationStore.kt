@@ -267,6 +267,9 @@ class CalibrationStore @Inject constructor(
                 bingTranslatePath = str("bingTranslatePath", d.bingTranslatePath)
                     .takeIf(app.vela.core.placedata.BingTranslator::usablePath) ?: d.bingTranslatePath,
                 placeMenuProto = template("placeMenuProto", d.placeMenuProto),
+                translateUrl = template("translateUrl", d.translateUrl),
+                bingTranslatePath = str("bingTranslatePath", d.bingTranslatePath)
+                    .takeIf(app.vela.core.placedata.BingTranslator::usablePath) ?: d.bingTranslatePath,
                 homeWarmUrl = str("homeWarmUrl", d.homeWarmUrl),
                 photoWarmUrl = str("photoWarmUrl", d.photoWarmUrl),
                 myMapsKmlUrl = template("myMapsKmlUrl", d.myMapsKmlUrl),

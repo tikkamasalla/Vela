@@ -92,9 +92,17 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
             app.vela.ui.nav.DriveActions.openNavigationSettings?.invoke()
             app.vela.ui.LockScreenNav.unlockThen(rootContext) { navController.currentBackStackEntry?.savedStateHandle?.set("highlight", label) }
         }
+        app.vela.ui.settings.SettingsOpener.open = { section, label ->
+            app.vela.ui.LockScreenNav.unlockThen(rootContext) {
+                navController.navigate(app.vela.ui.settings.SettingsSection.HUB.route) { launchSingleTop = true }
+                navController.navigate(section.route)
+                navController.currentBackStackEntry?.savedStateHandle?.set("highlight", label)
+            }
+        }
         onDispose {
             app.vela.ui.nav.DriveActions.openNavigationSettings = null
             app.vela.ui.nav.DriveActions.openNavigationRow = null
+            app.vela.ui.settings.SettingsOpener.open = null
         }
     }
     // Location permission launcher for onboarding. The map no longer fires the raw system dialog on
