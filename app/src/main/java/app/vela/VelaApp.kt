@@ -278,6 +278,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.map.HomeTimes.init(this)
         app.vela.ui.place.GuideAwards.init(this)
         app.vela.ui.place.FoodInspectionNotes.init(this)
+        app.vela.ui.place.SafetyNotes.init(this)
         app.vela.ui.GoogleFree.init(this) // "Use Vela without Google": mirrors into the :core NoGoogle flag
         app.vela.ui.Buildings3d.init(this)
         app.vela.ui.RouteTrail.init(this)
