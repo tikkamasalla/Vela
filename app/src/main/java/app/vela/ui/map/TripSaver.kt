@@ -577,8 +577,8 @@ internal class TripSaver(
         /** The street-zoom map area of a trip: a band along its routes and the destination's
          *  neighborhood (also what the offline map pick tests a view against). */
         fun corridorOf(lines: List<List<LatLng>>, dest: LatLng): List<DoubleArray> {
-            // The boxes may touch but not part: with the default 400 a 565 km drive (5 lines with its alternates and way back) got one
-            // 1.4 km box every 7 km, and half of the road had no street map offline.
+            // The boxes may touch but not part. With at most 400 for all lines together a 565 km drive (5 lines with its alternates and way back)
+            // had one 1.4 km box every 7 km, and half of the road had no street map offline.
             val touching = kotlin.math.ceil(lines.sumOf { TripBundles.pathLength(it) } / (2 * CORRIDOR_HALF_M)).toInt()
             return TripBundles.corridorBoxes(lines, CORRIDOR_HALF_M, CORRIDOR_STEP_M, maxBoxes = maxOf(400, touching)) + listOf(TripBundles.boxAround(dest, DEST_HALF_M))
         }

@@ -580,7 +580,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   streets, with line badges, end discs and stop names.
   Tap one to open it.
 - "Save trip" keeps a place, the ways there and back, the day's departures, Street View and the map along the way on the phone. With no
-  signal the usual screens show them, and a saved drive navigates.
+  signal the usual screens show them, and a saved drive navigates. The directions of a drive over 100 km offer it with
+  a "Download offline maps" card that says how large the map is.
 - Open a trip for its own page: every walk, stop and ride on one timeline with the waits between them, alerts, the fare and,
   where the agency reports it, how full the vehicle is. Add the trip to the phone's calendar from the same page. The map draws it along its real track and names the stops where you
   change.
