@@ -1129,6 +1129,7 @@ class MapViewModel @Inject constructor(
         bikeShare.bind()
         roadIncidents.bind()
         transitAlertSigns.bind()
+        StopLinesLoader(viewModelScope, _state, http).bind() // the lines of an opened stop (SPEC 8)
         // Turning the transit lines on (or off) acts at once, not at the next pan.
         // The open place for Street View to carry (its sheet, and its name in the picture); not the planner's, whose own card opens it.
         viewModelScope.launch {

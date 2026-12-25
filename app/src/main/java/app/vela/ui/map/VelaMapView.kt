@@ -2885,6 +2885,7 @@ fun VelaMapView(
         if (!app.vela.ui.place.AirportWaits.on.value || driveNavNow) return@LaunchedEffect
         app.vela.ui.AppVisibility.foreground.collectLatest { seen -> if (seen) AirportWaitChip.run(context, map, style, darkTheme, satelliteOn) }
     }
+    StopLinesEffect(styleRef) // the lines that call at the open stop (SPEC 8)
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect

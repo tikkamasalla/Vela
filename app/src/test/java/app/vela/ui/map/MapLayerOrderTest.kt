@@ -130,6 +130,8 @@ class MapLayerOrderTest {
             place(L("vela-speedcam", "symbol"), MapLayerOrder.speedCameras(stack))
             for (t in RoadIncidentMapLayer.Tier.entries) place(L(t.layer, "symbol"), MapLayerOrder.roadIncidents(stack))
             place(L("vela-airport-wait-1", "symbol"), MapLayerOrder.airportWaits(stack))
+            place(L("vela-stop-lines", "line"), MapLayerOrder.stopLines(stack))
+            below("vela-stop-lines-casing", "line", "vela-stop-lines")
             top(MapLayerOrder.TRANSIT_STOPS, "symbol")
             place(L("vela-transit-alerts", "symbol"), MapLayerOrder.transitAlerts(stack))
             place(L("vela-osm-stations", "symbol", "poi"), MapLayerOrder.osmStations(stack))

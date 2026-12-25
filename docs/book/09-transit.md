@@ -193,6 +193,14 @@ no connection the page then shows what is left of them, and says when they were 
 times are kept, since a live delay says nothing about tomorrow. [SPEC 8, Ferry
 timetables](../../SPEC.md#ferry-timetables) has the limits.
 
+### The lines of an opened stop
+
+"Highlight transit lines" draws rail everywhere. "Draw a stop's lines" is the other way round: it draws
+nothing until you open a stop, and then only what calls there, buses too. The board knows the next run of
+each line, and Transitous has the path of a run, so one request a line is enough, up to eight. A path
+is kept for the session, because those requests go to a volunteer service. [SPEC 8, Lines of a
+stop](../../SPEC.md#lines-of-a-stop) has the limits.
+
 ### Bike-share stations
 
 Transitous reads the GBFS feeds that bike-share operators publish, and its `rentals` call answers
