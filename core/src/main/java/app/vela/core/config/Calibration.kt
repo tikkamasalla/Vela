@@ -240,6 +240,9 @@ data class Calibration(
     // Replacements for the transit alert feeds' addresses (`AlertFeeds`, SPEC 8), by feed id: another
     // https address, or "" to leave that feed alone.
     val transitAlertFeeds: Map<String, String> = emptyMap(),
+    // The keys nine airports' own pages send for their security waits (`AirportKeys`, SPEC 5.10), by airport code.
+    // None is in the code; an airport without one is not asked.
+    val airportWaitKeys: Map<String, String> = emptyMap(),
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

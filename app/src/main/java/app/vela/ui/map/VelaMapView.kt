@@ -2878,6 +2878,13 @@ fun VelaMapView(
     }
     RoadIncidentEffect(styleRef) // road closures, crashes and roadworks (SPEC 4.9a)
     TransitAlertEffect(styleRef) // the agencies' service alerts on the transit map (SPEC 8)
+    // The "Security ~5 min" line under an airport's name (SPEC 5.10), while the map is on screen and no drive runs.
+    LaunchedEffect(app.vela.ui.place.AirportWaits.on.value, styleRef, mapRef, driveNavNow, darkTheme, satelliteOn) {
+        val style = styleRef ?: return@LaunchedEffect
+        val map = mapRef ?: return@LaunchedEffect
+        if (!app.vela.ui.place.AirportWaits.on.value || driveNavNow) return@LaunchedEffect
+        app.vela.ui.AppVisibility.foreground.collectLatest { seen -> if (seen) AirportWaitChip.run(context, map, style, darkTheme, satelliteOn) }
+    }
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect

@@ -51,6 +51,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
         )
         GroupDivider()
         ToggleRow(
+            label = stringResource(R.string.settings_airport_wait),
+            checked = app.vela.ui.place.AirportWaits.on.value,
+            onCheckedChange = { app.vela.ui.place.AirportWaits.set(context, it) },
+            hint = stringResource(R.string.settings_airport_wait_hint),
+        )
+        GroupDivider()
+        ToggleRow(
             label = stringResource(R.string.settings_hide_adult),
             checked = app.vela.ui.HideAdult.on.value,
             onCheckedChange = { app.vela.ui.HideAdult.set(context, it) },

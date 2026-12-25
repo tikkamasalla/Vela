@@ -335,6 +335,7 @@ class CalibrationStore @Inject constructor(
                     val url = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
                     if (url.isEmpty() || (url.startsWith("https://") && url.length <= 500 && url.all { it.code in 0x21..0x7E })) id to url else null
                 }?.toMap() ?: d.transitAlertFeeds,
+                airportWaitKeys = (o["airportWaitKeys"] as? JsonObject)?.mapNotNull { (iata, v) -> (v as? JsonPrimitive)?.content?.trim()?.ifEmpty { null }?.let { iata to it } }?.toMap() ?: d.airportWaitKeys,
             )
         }.getOrNull()
 

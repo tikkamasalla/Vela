@@ -103,6 +103,11 @@ Some kinds of places have a site of their own: ski areas, schools, parks in Afri
 Those are asked only in their country and only for their kind (SPEC 5.18). A church's service times and a
 beach's patrol hours stand on the About tab, under a title that names the site.
 
+The page of an airport shows the wait at each security checkpoint. Google has no such figure in its reply, so Vela asks
+the airport's own site where it publishes one, and FlightQueue or Lufthaven for the rest. The badge keeps the two
+apart: LIVE for a reading, ESTIMATE for a guess from past days. The same figure stands under the airport's name on
+the map and beside your arrival time. [SPEC 5.10](../../SPEC.md#510-airport-security-waits) has the rules.
+
 ### Route preview and drives
 
 While the route chooser is open the map shows no places: the archive's icons and dots, the

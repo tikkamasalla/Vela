@@ -1118,6 +1118,7 @@ class MapViewModel @Inject constructor(
         app.vela.data.StreamedSpeedLimit.useClient(http)
         app.vela.ui.place.DriveTime.bind(http) { _state.value.myLocation }
         app.vela.ui.place.StopAlertSource.useClient(http)
+        viewModelScope.launch { _state.map { it.offline }.distinctUntilChanged().collect { app.vela.ui.place.AirportWaits.offline.value = it } }
         nav.bind()
         ukFuel.bind()
         ptFuel.bind()

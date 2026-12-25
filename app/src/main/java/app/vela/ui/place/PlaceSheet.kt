@@ -1249,6 +1249,7 @@ fun PlaceSheet(
                 StreetStillImage(it, onStreetView, Modifier.padding(top = 16.dp).fillMaxWidth().height(StreetStills.HEIGHT))
             }
             SeaRow(place, dark, ink, dim)
+            AirportWaitSection(place, dark, ink, dim)
             // A bike-share station: its free bikes and docks (SPEC 8, Bike-share stations).
             place.bikeShare?.let { BikeShareLine(it, ink, dim) }
             RideWaitsCard(place, ink, dim, dark)
@@ -1987,6 +1988,7 @@ fun DirectionsPanel(
                     }
                     app.vela.ui.CarWalkRow(activeRoute ?: routes.first(), dim)
                     app.vela.ui.map.RouteIncidentRows(activeRoute ?: routes.first(), ink, dim)
+                    (activeRoute ?: routes.first()).let { r -> AirportArrivalLine(destinationName, r.polyline.lastOrNull(), r.durationInTrafficSeconds ?: r.durationSeconds, dim) }
                     Spacer(Modifier.height(14.dp))
                     Text(stringResource(R.string.place_search_along_route), style = MaterialTheme.typography.labelMedium, color = dim)
                     Spacer(Modifier.height(6.dp))
