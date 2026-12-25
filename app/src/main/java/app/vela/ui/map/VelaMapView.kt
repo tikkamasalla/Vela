@@ -2626,18 +2626,20 @@ fun VelaMapView(
                 val quiet14 = quiet("crank" to 16)
                 val quiet15 = quiet("rank" to 6, "frank" to 1)
                 val quiet17 = quiet("frank" to 2)
+                // A listing with only a street, of a business that also has one with a number (`dupaddr`): from z17.
+                val notTwice = Expression.neq(Expression.coalesce(Expression.get("dupaddr"), Expression.literal(0)), Expression.literal(1))
                 // [minors]: false where a bank, a clinic or a chain's coffee counter waits for the landmarks (PlacePins.heldBack).
                 val heldBack = PlacePins.heldBack()
-                fun topOr(rankProp: String, n: Int, prom: Double, value: Expression, quiet: Expression = Expression.literal(false), minors: Boolean = false) = Expression.switchCase(
+                fun topOr(rankProp: String, n: Int, prom: Double, value: Expression, quiet: Expression = Expression.literal(false), always: Expression = notTwice, minors: Boolean = false) = Expression.switchCase(
                     if (minors) Expression.literal(false) else heldBack, Expression.literal(""),
-                    Expression.any(
+                    Expression.all(always, Expression.any(
                         Expression.lte(Expression.coalesce(Expression.get(rankProp), Expression.literal(0)), Expression.literal(n)),
                         Expression.gte(Expression.get("prominence"), Expression.literal(prom)),
                         // A LANDMARK the bake admitted (its own per-cell budget: Bryant Park, Grand
                         // Central, a hospital) always gets its icon and name at the zoom it arrives.
                         Expression.eq(Expression.coalesce(Expression.get("landmark"), Expression.literal(0)), Expression.literal(1)),
                         quiet,
-                    ),
+                    )),
                     value, Expression.literal(""),
                 )
                 val icon = PlacePins.image() // the look of the place's class (a bank, a cinema), else the baked "vela-poi-<group>"
@@ -2744,7 +2746,7 @@ fun VelaMapView(
                         Expression.stop(z(14f), topOr("crank", 2, 6.0, name, quiet14)),
                         Expression.stop(z(15f), topOr("rank", 1, 5.0, name, quiet15)),
                         Expression.stop(z(16f), topOr("rank", rankZ16, promZ16, name, quiet15)),
-                        Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, name, quiet17, minors = true)),
+                        Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, name, quiet17, Expression.literal(true), minors = true)),
                         // Labels stay THINNED at max zoom (2026-09-16). Icons come in for
                         // everything from 17.5 (the stop below), but labeling every one of
                         // them is what costs: each label is glyph layout plus a collision
@@ -2781,7 +2783,7 @@ fun VelaMapView(
                                 // z17): a Manhattan 400 m cell holds 3,000+ places and any shop with a
                                 // website scores about 4, so the old escape drew hundreds per block.
                                 Expression.stop(z(16f), topOr("rank", rankZ16, promZ16, icon, quiet15)),
-                                Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, icon, minors = true, quiet17)),
+                                Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, icon, minors = true, quiet17, Expression.literal(true))),
                                 // FULL-FAT ICON BUDGET at street zoom (user 2026-09-16: "have a
                                 // limit to the full fat POIs period if too many are on screen...
                                 // minimizing to little circle dots is an alternative if we are too
