@@ -787,6 +787,7 @@ class MapViewModel @Inject constructor(
         )
         // A reviewer's photos carry their name into the photo viewer.
         viewModelScope.launch { _state.map { it.reviews }.distinctUntilChanged { x, y -> x === y }.collect { PhotoCredits.addReviews(it) } }
+        app.vela.ui.place.HotelRatesHolder.source = dataSource
         loadOpenPlaceLinks() // Overture -> Google links remembered from earlier sessions
         viewModelScope.launch {
             kotlinx.coroutines.yield() // the fields below this block are set by then
@@ -5865,6 +5866,7 @@ class MapViewModel @Inject constructor(
                     parentLine = sel.parentLine ?: d.parentLine,
                     descriptionSourceLabel = if (sel.editorialSummary == null) d.descriptionSourceLabel else sel.descriptionSourceLabel,
                     descriptionSourceUrl = if (sel.editorialSummary == null) d.descriptionSourceUrl else sel.descriptionSourceUrl,
+                    hotelRates = d.hotelRates ?: sel.hotelRates,
                 ),
                 // An address's own reply lists the businesses at it ("At this place"), ahead of
                 // the search rows already shown there.

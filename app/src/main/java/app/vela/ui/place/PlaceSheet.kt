@@ -787,6 +787,9 @@ fun PlaceSheet(
                                     .dpadHighlight(RoundedCornerShape(12.dp))
                                     .clickable { galleryStart = i },
                             )
+                            if (i == 1) HotelPicks.now(place.id, place.hotelRates)?.takeIf { place.hotelRates?.rates?.isNotEmpty() == true }?.let {
+                                HotelPhotoBadge(it, Modifier.align(Alignment.TopStart).padding(8.dp))
+                            }
                             photoAgeLabel(place.photoDates.getOrNull(i), recentOnly = true)?.let { age ->
                                 Text(
                                     age,
@@ -970,8 +973,9 @@ fun PlaceSheet(
                         it, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
                     ).toString()
                 } else null,
-                place.priceText,
-                place.category,
+                // A hotel says its class ("5-star hotel"); its price is in the prices block.
+                place.priceText.takeIf { place.hotelRates?.starLine == null },
+                place.hotelRates?.starLine ?: place.category,
             )
             // Not for a stop, whose page is its departures, nor for a town or a dropped pin.
             val driveMin = DriveTime.minutes(place, wanted = !isParking && !resolving && stopDepartures == null && !stopDeparturesLoading && place.category != null && !app.vela.core.search.OpenFarName.isArea(place.osmKind))
@@ -992,6 +996,7 @@ fun PlaceSheet(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
+            place.hotelRates?.tagline?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = dim, modifier = Modifier.padding(top = 2.dp)) }
             // Dropped-pin coordinates — when a tapped/held point did NOT snap to a street address (an
             // arbitrary spot, a bare road, or a failed reverse-geocode), surface the lat/lng PROMINENTLY
             // right under the name, Google-style, alongside the road name we already carry in the address
@@ -1469,6 +1474,19 @@ fun PlaceSheet(
             }
             }
             }
+            }
+            // A hotel's lowest price and "View prices" at the bottom once its buttons have scrolled away.
+            HotelPicks.now(place.id, place.hotelRates)?.takeIf { place.hotelRates?.rates?.isNotEmpty() == true }?.let { hotel ->
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = extrasComposed && !minimizedState.value && !reviewsEngaged.value && placeTab != "Prices" && tabRowY < bodyY,
+                    enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)),
+                    exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    Column(Modifier.fillMaxWidth().background(if (dark) SheetDark else SheetLight)) {
+                        HotelStickyBar(hotel, ink, dim) { placeTab = "Prices" }
+                    }
+                }
             }
             }
             // Pinned copy of the tab row once the in-flow one scrolls under the top edge.
@@ -2336,7 +2354,7 @@ private fun DayPicker(day: java.time.LocalDate, onPick: (java.time.LocalDate) ->
  *  AlertDialog can't be pre-focused), sheet colors, and the VelaDialog button grammar
  *  (filled confirm pill that auto-focuses, plain dismiss). */
 @Composable
-private fun PickerDialog(onConfirm: () -> Unit, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun PickerDialog(onConfirm: () -> Unit, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val dark = isAppInDarkTheme()
     // Own the width (issue #432): the platform dialog keeps side margins that on a 360 dp phone
     // leave less than the Material date picker's fixed 360 dp, and the last weekday column was
@@ -3756,11 +3774,13 @@ private fun PlaceTabs(
     val showtimes = showtimesUpcomingForSheet(ShowtimesHolder.current.value, place)
     var showtimesDay by remember(place.id) { mutableStateOf(0) } // kept across a change of tab
     androidx.compose.runtime.SideEffect { PhotoPlace.country = place.countryCode }
+    val hotel = HotelPicks.now(place.id, place.hotelRates)
     val tabs = buildList {
         add("Overview")
         if (!resolving && menuTabVisible(hasTextMenu, hasMenuPhotos, selectedKey == "Menu", menuComing)) add("Menu")
         if (!resolving && showtimes != null) add("Showtimes")
         if (!resolving && place.directory != null) add("Directory")
+        if (!resolving && place.hotelRates != null) add("Prices")
         if (!resolving && hasReviews) add("Reviews")
         // Decided from the first reply (a rated or reviewed place will have a gallery), so the tab
         // row never re-spaces itself when the photos land.
@@ -3783,7 +3803,11 @@ private fun PlaceTabs(
         }
         TabPager(tabs[selected], tabs, bodyH, Modifier.padding(top = 10.dp)) { tab ->
             when (tab) {
+                "Prices" -> hotel?.let { HotelPricesSection(place.id, place.featureId, it, ink, dim, app.vela.ui.LoadPhotos.on.value) }
                 "Overview" -> {
+                    if (place.hotelRates?.rates?.isNotEmpty() == true) hotel?.let {
+                        HotelPricesSection(place.id, place.featureId, it, ink, dim, app.vela.ui.LoadPhotos.on.value, overview = true, onOpenTab = { onSelect("Prices") })
+                    }
                     overview()
                     OverviewMenu(place, ink, dim) { onSelect("Menu") }
                     showtimes?.let { OverviewShowtimes(it, ink, dim, zoneId = app.vela.core.util.PlaceZones.zoneFor(place)?.id, onOpenTab = { onSelect("Showtimes") }) }
@@ -4580,6 +4604,7 @@ private fun PlaceTabRow(
                 "Updates" -> stringResource(R.string.place_updates)
                 "Menu" -> menuTabName ?: stringResource(R.string.place_tab_menu)
                 "Showtimes" -> stringResource(R.string.showtimes_tab)
+                "Prices" -> stringResource(R.string.place_tab_prices)
                 else -> key
             }
             Tab(selected = i == selected, onClick = { onSelect(key) }, text = { Text(label, maxLines = 1, softWrap = false) })

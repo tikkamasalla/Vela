@@ -1373,6 +1373,16 @@ the page fills it after load, and a small stub sits beside it.
   and the line reads "Live 4 p.m." and Google's words. Below are a dot per day and the time people
   usually spend. A day without bars reads "Closed Mondays" and "Pick another day", with no axis. A
   phone set to US English reads "9 AM" and "9a", other English "9 a.m." and "9am".
+- A hotel has a Prices tab right after Overview (`HotelPricesUi.kt`): check in, check out and guests, then one
+  row per booking site with the rate, the total with taxes, whether it cancels free, and a link to the site.
+  The first three that cancel free are "Featured options". Overview shows those and the two cheapest others.
+  The second photo and a bar at the bottom of a scrolled page carry the lowest price and the stay, and the
+  header says the class ("5-star hotel") and Google's one-line description. The first stay is the one the
+  details reply carries (`[0][1][0][14][35]`, `HotelRatesParser`); other dates or guests are one request
+  (`hotelRatesUrl`, `hotelRatesPb`, `MapDataSource.hotelRates`), sent as the desktop browser, because Google
+  ignores the dates otherwise. Rates in another currency than most rows are left out (`PriceCurrency`).
+  The date and guest boxes are 48 dp high, each date with its label in a gap of the upper line, and the bar at the
+  bottom of the page gives the price and the "View prices" pill half the width each.
 - Reviews tab: a full-width button to the all-reviews page, then the loaded list, sorted
   (relevance, highest, lowest) and filtered locally.
 - Photos tab (`PhotosTab.kt`): a row of picture tiles for the photo browser's tabs and dishes, then the
@@ -15436,6 +15446,7 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
   and its host is compiled in. A pushed template that lacks one of its placeholders
   `searchPhotosProto` (`{FID} {TOKEN} {FILTER}`), `translateUrl` (`{TO}`). `searchPhotosUrl` has none, and
   `bingTranslatePath` (`{IG}` `{IID}`) is a path, and its host is compiled in. A pushed template that lacks one of its placeholders
+  `myMapsViewerUrl` (`{MID}`), `hotelRatesPb` (`{GUESTS} {Y1} {M1} {D1} {Y2} {M2} {D2} {FID}`). A pushed template that lacks one of its placeholders
   (`Calibration.TEMPLATE_PLACEHOLDERS`) keeps the compiled value; the other fields still apply.
 - Positions: `paths`, `directionsPaths`, `suggestPaths`, `revealPaths` (`line1`, `line2`,
   `address`, `lat`, `lng`, `details`, `partsKey`: the parts object's key as a one-number path,

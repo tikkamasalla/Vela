@@ -99,6 +99,9 @@ data class Calibration(
     val translateUrl: String = DEFAULT_TRANSLATE_URL,
     // Bing's, without its host, which is compiled in: {IG} {IID} from the translator's own page.
     val bingTranslatePath: String = app.vela.core.placedata.BingTranslator.DEFAULT_PATH,
+    // A hotel's rates for other dates (SPEC 3.7), and its proto (`HotelRatesRequest`).
+    val hotelRatesUrl: String = DEFAULT_HOTEL_RATES_URL,
+    val hotelRatesPb: String = app.vela.core.hotel.HotelRatesRequest.DEFAULT_PB,
     val homeWarmUrl: String = DEFAULT_HOME_WARM,
     val photoWarmUrl: String = DEFAULT_PHOTO_WARM,
     // A shared My Maps map ({MID}, URL-encoded): its KML and the viewer page that names its icons.
@@ -308,7 +311,7 @@ data class Calibration(
             searchEndpoint, directionsEndpoint, reviewsEndpoint, photosEndpoint, sessionWarmUrl, suggestEndpoint,
             reviewFeedEndpoint, searchReviewsUrl, searchPopularTimesUrl, streetViewSearchUrl, streetViewPanoUrl,
             streetViewTileUrl, streetViewThumbUrl, trafficTileUrl, satelliteTileUrl, mapTilesUrl, placeByIdUrl, transitPageUrl, placePageUrl,
-            cidPageUrl, homeWarmUrl, photoWarmUrl, myMapsKmlUrl, myMapsViewerUrl, revealEndpoint, searchPhotosUrl, photoTabsUrl, translateUrl,
+            cidPageUrl, homeWarmUrl, photoWarmUrl, myMapsKmlUrl, myMapsViewerUrl, revealEndpoint, searchPhotosUrl, photoTabsUrl, translateUrl, hotelRatesUrl,
         )
 
     // The fills below put the numbers in before the ids, so an id is never scanned for a placeholder.
@@ -413,6 +416,7 @@ data class Calibration(
         const val DEFAULT_PHOTO_TABS_PROTO =
             "[null,[[[\"{FID}\"]],[[21],[35],[4]],[\"local-photo-browser\"],[null,null,[[\"en\"],[\"US\"]]]]]"
         const val DEFAULT_TRANSLATE_URL = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={TO}&dt=t"
+        const val DEFAULT_HOTEL_RATES_URL = "https://www.google.com/maps/preview/placeupdate?authuser=0&hl=en&gl=us"
         const val DEFAULT_MY_MAPS_VIEWER = "https://www.google.com/maps/d/viewer?mid={MID}"
 
         /** The placeholders the code fills in each URL or pb template. A pushed template missing one
@@ -440,6 +444,7 @@ data class Calibration(
             "translateUrl" to listOf("{TO}"),
             "placeMenuProto" to listOf("{FID}"),
             "translateUrl" to listOf("{TO}"),
+            "hotelRatesPb" to listOf("{GUESTS}", "{Y1}", "{M1}", "{D1}", "{Y2}", "{M2}", "{D2}", "{FID}"),
         )
 
         // By-panoid metadata (photometa/v1). `!3m3!1m2!1e2!2s{PANOID}` selects the pano.

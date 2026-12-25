@@ -53,6 +53,8 @@ data class Place(
     val countryCode: String? = null,
     /** The place's name in its own script when [name] is in another ("金牛火锅"), from the search reply; null when they are the same. */
     val nativeName: String? = null,
+    /** A hotel's rates by booking site for the stay Google chose; not kept with a saved place. */
+    @kotlinx.serialization.Transient val hotelRates: app.vela.core.hotel.HotelRates? = null,
     val phone: String? = null,
     val website: String? = null,
     /** Who filled the fields the place's own source left empty ("Bing", or "Bing, Yelp" with a
@@ -271,12 +273,13 @@ data class PlaceDetails(
     val parentLine: String? = null,
     val descriptionSourceLabel: String? = null,
     val descriptionSourceUrl: String? = null,
+    @kotlinx.serialization.Transient val hotelRates: app.vela.core.hotel.HotelRates? = null,
 ) {
     val isEmpty: Boolean get() = popularTimes == null && editorialSummary == null && ownerDescription == null &&
         rating == null && reviewCount == null && ratingHistogram == null && reviewTopics.isEmpty() && hours.isEmpty() && address == null && phone == null &&
         website == null && statusText == null && openNow == null && priceText == null && priceLevel == null &&
         about.isEmpty() && featuredReview == null && updates.isEmpty() && svPanoId == null &&
-        category == null && !temporarilyClosed && atThisPlace.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty() && actions.isEmpty() && areaType == null && nativeName == null && parentLine == null
+        category == null && !temporarilyClosed && atThisPlace.isEmpty() && menu.isEmpty() && menuHighlights.isEmpty() && actions.isEmpty() && areaType == null && nativeName == null && parentLine == null && hotelRates == null
 }
 
 /** One item of a menu: its name, the listing's description and the price as written. */

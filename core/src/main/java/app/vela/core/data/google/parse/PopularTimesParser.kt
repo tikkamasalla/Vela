@@ -104,6 +104,7 @@ object PopularTimesParser {
             parentLine = matched?.parentLine,
             descriptionSourceLabel = place?.descriptionSourceLabel,
             descriptionSourceUrl = place?.descriptionSourceUrl,
+            hotelRates = if (featureId != null) runCatching { app.vela.core.hotel.HotelRatesParser.parse(root, featureId) }.getOrNull() else null,
         )
         return if (details.isEmpty && !(bare && details.name != null)) null else details
     }

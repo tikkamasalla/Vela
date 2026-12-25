@@ -330,6 +330,7 @@ back over a JavaScript bridge.
 | Popular times from Search | Google Search's result page for the place (`searchPopularTimesUrl`) | with `searchPopularTimes` on, when a listing's details came back without a week, and once in 15 minutes for an open place without a live value; not for bare addresses, areas or dropped pins |
 | Order and Reserve | Google's own page for the button (`google.com/searchviewer`, `google.com/maps/reserve`), in a full-screen page | a tap on the button |
 | Translate on that page | `translate.googleapis.com` (`translateUrl`), after Bing's translator failed | a tap on Translate |
+| Hotel prices for other dates | `/maps/preview/placeupdate` (`hotelRatesUrl`) with the stay and the guests | a date or a number of guests is picked on a hotel's page |
 | Popular times from Search | Google Search's result page for the place (`searchPopularTimesUrl`) | with `searchPopularTimes` on, when a listing's details came back without a week; not for bare addresses, areas or dropped pins |
 | Showtimes | Google Search's result page for "<theater> showtimes" (`searchPopularTimesUrl`), read in the same hidden page | a movie theater is opened |
 | Popular times from Search | Google Search's result page for the place (`searchPopularTimesUrl`) | with `searchPopularTimes` on, when a listing's details came back without a week, and once in 15 minutes for an open place without a live value; not for bare addresses, areas or dropped pins |

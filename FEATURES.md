@@ -177,6 +177,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Convert prices in the photo viewer shows the prices of a menu in your own currency, with the day of the rates.
 - A menu in another language shows in yours, and so do a place's description, the owner's text and posts, with a
   line that brings the original back. Settings > Places turns either off.
+- A hotel's price per night from each booking site, for the dates and guests you pick.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.

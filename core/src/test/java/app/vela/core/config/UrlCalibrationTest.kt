@@ -98,6 +98,7 @@ class UrlCalibrationTest {
             "searchPhotosUrl" to "https://www.google.com/wizrpcui/data/batchexecute?rpcids=x",
             "photoTabsUrl" to "https://www.google.com/httpservice/x?reqpld={REQPLD}",
             "translateUrl" to "https://translate.googleapis.com/translate_a/t?tl={TO}",
+            "hotelRatesUrl" to "https://www.google.com/maps/preview/placeupdate?x=1",
         )
         val c = bundle(*pushed.toList().toTypedArray())
         val read = mapOf(
@@ -120,6 +121,7 @@ class UrlCalibrationTest {
             "searchPhotosUrl" to c.searchPhotosUrl,
             "photoTabsUrl" to c.photoTabsUrl,
             "translateUrl" to c.translateUrl,
+            "hotelRatesUrl" to c.hotelRatesUrl,
         )
         assertEquals(pushed, read)
         assertTrue(CalibrationStore.isAllowed(c))
@@ -185,7 +187,7 @@ class UrlCalibrationTest {
             "revealPb" to d.revealPb, "searchPhotosProto" to d.searchPhotosProto,
             "photoTabsUrl" to d.photoTabsUrl, "photoTabsProto" to d.photoTabsProto, "translateUrl" to d.translateUrl,
             "placeMenuProto" to d.placeMenuProto,
-            "translateUrl" to d.translateUrl,
+            "translateUrl" to d.translateUrl, "hotelRatesPb" to d.hotelRatesPb,
         )
         assertEquals(Calibration.TEMPLATE_PLACEHOLDERS.keys, byKey.keys)
         for ((k, needs) in Calibration.TEMPLATE_PLACEHOLDERS) for (p in needs) assertTrue("$k lacks $p", p in byKey.getValue(k))
@@ -208,7 +210,7 @@ class UrlCalibrationTest {
             "streetViewSearchUrl", "streetViewPanoUrl", "streetViewTileUrl", "streetViewThumbUrl", "reviewFeedEndpoint",
             "searchReviewsUrl", "searchPopularTimesUrl",
             "trafficTileUrl", "satelliteTileUrl", "mapTilesUrl", "placeByIdUrl", "transitPageUrl", "placePageUrl", "cidPageUrl", "homeWarmUrl",
-            "photoWarmUrl", "myMapsKmlUrl", "myMapsViewerUrl", "revealEndpoint", "searchPhotosUrl", "photoTabsUrl", "translateUrl",
+            "photoWarmUrl", "myMapsKmlUrl", "myMapsViewerUrl", "revealEndpoint", "searchPhotosUrl", "photoTabsUrl", "translateUrl", "hotelRatesUrl",
         )
         assertEquals(d.requestUrls.size, keys.size)
         // Every placeholder a template may need, so the template check keeps the pushed value.
