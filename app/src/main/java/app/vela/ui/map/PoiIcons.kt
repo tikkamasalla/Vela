@@ -46,6 +46,8 @@ object PoiIcons {
 
     /** The map's own marker for [group] (the same glyph and color the ambient icon uses), for the
      *  car's list rows; null when the icon font is not available. */
+    fun colorFor(group: String): String = GROUPS.firstOrNull { it.first == group }?.third ?: "#5F6368"
+
     fun groupMarker(context: Context, group: String): Bitmap? {
         val tf = typeface(context) ?: return null
         val (_, codepoint, color) = GROUPS.firstOrNull { it.first == group } ?: GROUPS.first { it.first == "default" }

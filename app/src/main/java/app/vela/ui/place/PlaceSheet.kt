@@ -256,6 +256,7 @@ import java.util.Locale
 /** Height the rating row occupies (its 6dp top pad plus a titleMedium line) - the slot held while
  *  a rated place's details are still loading, so the action pills below do not move when it lands. */
 private const val RATING_ROW_DP = 30f
+internal const val FLING_COMMIT_DPS = 180f
 
 private val SheetDark = SheetPalette.Dark
 private val SheetLight = SheetPalette.Light
