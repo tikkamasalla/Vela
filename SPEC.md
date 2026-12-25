@@ -8258,7 +8258,7 @@ when the feature ids match. Two requests at most.
 - The search reply has one photo per result. A card that comes on the screen asks for its place's first
   photo page, the request the place's own page makes, through the same cache (`ResultPhotos`): two at a
   time, not for cards out of sight, not with photos off or on tap, in low data mode or without Google.
-  The dial `resultPhotoStrip` at 0 keeps the one photo.
+
 - A search that found nothing opens the search page on its text and says so there (`NoResultPage`,
   `noResultFor`), with voice search and a web search. "Search this area" keeps the short notice.
 - A result card and the place sheet show the distance from the user while the fix is live
@@ -15993,7 +15993,6 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `bingStreetOff` | 0 | switch | remote+adb | `BingStreetside.kt` | no request to Bing for street pictures (10.7) |
 | `bingPlacesOff` | 0 | switch | remote+adb | `BingPlaces.kt` | no request to Bing for missing place details (5.9) |
 | `bingPlacesPauseMin` | 30 | 5 to 1440 | remote+adb | `BingPlaces.kt` | minutes without a request to Bing after it refused one |
-| `bingPlacesOff` | 0 | switch | remote+adb | `PlaceSources.kt` | no request to Bing for place details (5.9) |
 | `bingEtaOff` | 0 | switch | remote+adb | `RouteListTraffic.kt` | 1 stops live driving time requests to Bing when Google is off (4.2) |
 | `bridgeLongerM` | 300 (`RouteBridge.LONGER_M`) | 0 to 3000 | remote+adb | `RouteBridge.kt` | meters past `bridgeLongerPct` the bridged route to the next stop or the end may run longer than the open router's own; longer, the full reroute is asked (4.6, Rerouting) |
 | `bridgeLongerPct` | 5 (`RouteBridge.LONGER_PCT`) | 0 to 50 | remote+adb | `RouteBridge.kt` | percent the bridged route may run longer than the open router's own, plus `bridgeLongerM` |
@@ -16212,7 +16211,6 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `rerouteStartRoad` | 1 | switch | remote+adb | `DirectionsDials.kt` | a reroute sets a Google route aside that starts on a road the car cannot be on at its speed and course (4.6, Rerouting); 0 takes it |
 | `restaurantGuruOff` | 0 | switch | remote+adb | `RestaurantGuru.kt` | no request to Restaurant Guru (5.11) |
 | `restaurantGuruPauseMin` | 60 | 10 to 1440 | remote+adb | `RestaurantGuru.kt` | minutes without a request to Restaurant Guru after it refused one |
-| `resultPhotoStrip` | 1 | switch | remote+adb | `ResultPhotos.kt` | a result card on the screen loads its place's first photo page for its strip (5.6); 0 shows the search reply's one photo |
 | `reviewsCacheSec` | 21600 | 60 to 86400 | remote+adb | `MapAskDials.kt` | how long a place's first reviews are reused |
 | `roadEdge` | 1 | switch, above 0 | remote+adb | `VelaMapView.kt` | road edges |
 | `roadHeading` | 0 | switch | remote+adb | `RoadHeadingDials.kt` | with no route, the direction of the road the fix snaps onto turns the view and the arrow on the phone and the car screen in place of the GPS course (4.7, Free-drive follow, Road heading; 10.6) |

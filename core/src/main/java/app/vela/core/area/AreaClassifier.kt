@@ -30,7 +30,7 @@ object AreaClassifier {
     )
 
     fun classify(place: Place): AreaKind =
-        if (hasBusinessEvidence(place) || isPolarFacility(place)) AreaKind.OTHER else classify(place.areaType, place.category)
+        if (hasBusinessEvidence(place) || isPolarFacility(place)) AreaKind.OTHER else classify(place.areaType ?: place.placeType, place.category)
 
     /** Google types the Antarctic research stations ("Davis Station") `locality`, but nobody lives in a city
      *  south of the Antarctic Circle: a "city" there is a single facility and shows a plain place sheet. */
