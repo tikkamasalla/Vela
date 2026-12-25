@@ -39,6 +39,7 @@ logged-out browser's. They are not tied to an account.
   too, before you walk to them. **Opening a place** asks Bing for the small picture above its card,
   and for the large one of an address, a dropped pin or a stop,
   before Google is asked, unless photos are off or load only on a tap.
+  too, before you walk to them.
 - **A few open services** get small, specific requests (map tiles, routing, address lookups,
   transit boards, terrain). The table lists them.
 - **Your places, history and settings stay on the phone.** There is no cloud sync.
@@ -83,6 +84,7 @@ logged-out browser's. They are not tied to an account.
 | **mzoe-gor.hr** (Croatia), **Bencina en Línea** (Chile), **OK** (Denmark), **FuelWatch** (Western Australia), **CNE** (Mexico) | the same | your IP, a browser-style user agent; the same address for everybody |
 | **ParkWhiz, SpotHero** | opening "Parking nearby" in the US or Canada | your IP, a browser-style user agent, the point to about 100 m, and the next two hours |
 | **The open data portals of Paris, Ghent, Basel, Bologna, Nantes and Strasbourg** | opening "Parking nearby" there | your IP, a browser-style user agent, for Paris the area |
+| **Naver Map, KakaoMap, Yandex Maps, Panoramax** (street pictures; `panorama.pstatic.net`, `map0.daumcdn.net`, `pano.maps.yandex.net`) | opening Street View in South Korea, Turkey, Russia to Central Asia, Belarus or France where Google and Bing have no picture, or where Google's is over two years old | your IP, a browser-style user agent, the spot to about 1 m, then which pictures you look at |
 | **OSM Nominatim** | the same moments as a point's address above, when "Use Vela without Google" is on or Google's answer fails or names nothing, and the phone has no house number for the spot: none looked up there in the last 30 days, and none in a downloaded region's addresses | your IP, that one coordinate |
 | **Transitous** (open transit data) | transit stops at street zoom, colored rail lines while "Highlight transit lines" is on, bike-share stations at street zoom while "Bike share" is on (refreshed every minute while Vela is on screen; the remote settings can set this between every 30 seconds and every 10 minutes), every departure board (refreshed every 30 s while open), the real path of a transit trip you expand, transit directions when Google is off or has only a walk for the trip, and each bike route leaving now while the "Bike share" chip is on in the Bike tab | your IP, the map area, a stop's id or coordinate, the trip's two stops, or a transit trip's start and destination. For bike-share trips, the trip's start and end and the area around them |
 | **AWS** (terrain tiles) | hillshade relief | your IP, tile coordinates |
@@ -105,6 +107,7 @@ logged-out browser's. They are not tied to an account.
 | **GitHub release files** (toll prices, plate cameras) | at launch, a small manifest for each, and the file when it has a newer version | your IP. The files are the same for everyone |
 | **GitHub release files** (sherpa-onnx project) | downloading a voice from the voice library | your IP, and which voice |
 | **Bing Maps** (Microsoft, `tiles.virtualearth.net`, `t0.ssl.ak.tiles.virtualearth.net`) | opening a place, a saved one or a dropped pin included (for the small picture above its card and the large one of an address, a pin or a stop, when photos load by themselves), opening Street View where Google has no picture, with Google off, or in Google's limited view, and walking on from there, with Settings > Privacy > "Street pictures from Bing" on (on by default) | your IP, a box of up to 200 m to each side of the spot, which pictures you view or could step to next (up to 6 ahead are loaded before you walk there), and a browser's User-Agent. No cookie is sent or kept |
+| **Bing Maps** (Microsoft, `tiles.virtualearth.net`, `t0.ssl.ak.tiles.virtualearth.net`) | opening Street View where Google has no picture, with Google off, or in Google's limited view, and walking on from there, with Settings > Privacy > "Street pictures from Bing" on (on by default) | your IP, a box of up to 200 m to each side of the spot, which pictures you view or could step to next (up to 6 ahead are loaded before you walk there), and a browser's User-Agent. No cookie is sent or kept |
 | **GitHub release files** (UK fuel prices) | a gas station in the UK shows up in your results or on a place page without a price; at most every 3 hours after that | your IP. The file is the same one nationwide for everyone, so it says only that you looked at a UK gas station |
 
 None of these receives a Google account, a name, a device id or your contacts.
