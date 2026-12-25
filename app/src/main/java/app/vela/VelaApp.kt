@@ -192,6 +192,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.StopAlertsPref.init(this) // the transit agencies' service alerts (SPEC 8)
         app.vela.ui.place.AirportWaits.init(this) // airport security waits (SPEC 5.10)
         app.vela.ui.StopLinesPref.init(this) // the lines of an opened stop (SPEC 8)
+        app.vela.ui.Timeline.init(this) // the timeline on the phone, off until turned on (SPEC 5.12)
         app.vela.ui.BikeShareTrips.init(this) // bike-share trips in transit directions, off by default (SPEC 8)
         app.vela.ui.SatelliteLayer.init(this) // persisted satellite-imagery toggle
         app.vela.ui.LayersButton.init(this) // persisted show/hide of the map layers button

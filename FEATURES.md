@@ -845,6 +845,11 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   cannot turn it ("Turn the arrow with the gyroscope", on by default; off follows the road
   ahead). At a sharp corner it waits until the car turns.
 
+## Timeline
+
+- "Timeline" (Settings > Privacy, off until you turn it on) saves where you go on the phone only, as visits and the ways
+  between them. It asks for location only while the phone moves, and one button deletes all of it.
+
 ## Not in Vela
 
 These need a Google sign-in or a Vela server, and Vela has neither.

@@ -80,6 +80,8 @@ class MainActivity : ComponentActivity() {
         applyRefreshRate(wantHighRefresh)
         // The 12/24-hour clock setting can change while Vela sits in the background (issue #357).
         app.vela.ui.Clock24.refresh(this)
+        // Android 14 lets a location service start only with the app on screen, so every return makes sure the recorder is up when the timeline is on.
+        app.vela.ui.Timeline.ensureRunning(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
