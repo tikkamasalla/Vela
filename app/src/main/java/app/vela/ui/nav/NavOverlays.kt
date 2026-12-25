@@ -498,7 +498,7 @@ fun ManeuverBanner(
         }
         }
     }
-        GrowIn(junction?.takeIf { junctionUp }) { j -> JunctionPanel(j, lanes, type, night, container, content) { junctionHidden = j.key } }
+        GrowIn(junction?.takeIf { junctionUp }) { j -> JunctionPanel(j, lanes, type, app.vela.ui.theme.isMapDark(), container, content) { junctionHidden = j.key } }
         // The "Then" tab: just the word and the next arrow (TurnCard.thenShown). What the step is stands in the step list and in the voice.
         GrowIn(if (thenShown && nextText != null && nextType != null) Triple(nextText, nextType, nextRoundabout) else null) { (nextText, nextType, nextRoundabout) ->
             // Google's "Then" tab: hangs off the card's lower left, a shade darker than the card.
