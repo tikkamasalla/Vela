@@ -2468,7 +2468,8 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(recentPlaces = recentPlaceStore.recent(), placeActivity = activity) }
     }
 
-    init { app.vela.ui.place.PlaceActivityLog.record = ::recordActivity }
+    // Both histories take the sheet's events: the Saved sheet's recent activity and the place's own (SPEC 5.12).
+    init { app.vela.ui.place.PlaceActivityLog.record = { p, kind -> recordActivity(p, kind); recordActivity(SavedPlace.of(p), kind) } }
 
     /** One line of the Saved sheet's Recent activity: on the phone only, emptied by Clear history. */
     fun recordActivity(place: Place, kind: String) {
@@ -2490,7 +2491,6 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) { runCatching { placeActivityStore.record(sp, kind) } }
     }
 
-    init { app.vela.ui.place.PlaceActivityLog.record = { p, kind -> recordActivity(SavedPlace.of(p), kind) } }
 
     /** What was done with [p] and searched for by its name, from this phone alone. Not on the main thread. */
     fun placeHistory(p: Place): Pair<List<app.vela.core.data.PlaceActivity>, List<RecentQuery>> =
