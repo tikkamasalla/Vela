@@ -353,6 +353,10 @@ class CalibrationStore @Inject constructor(
                     .takeIf(app.vela.core.data.BingSiteReviews::usablePath) ?: d.bingReviewsPath,
                 restaurantGuruPath = str("restaurantGuruPath", d.restaurantGuruPath)
                     .takeIf(app.vela.core.data.RestaurantGuru::usablePath) ?: d.restaurantGuruPath,
+                mapWeatherServers = (o["mapWeatherServers"] as? JsonObject)?.mapNotNull { (id, v) ->
+                    val raw = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
+                    (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { id to it }
+                }?.toMap() ?: d.mapWeatherServers,
             )
         }.getOrNull()
 

@@ -35,4 +35,9 @@ class NominatimGate(
         /** Every Nominatim lookup of the process waits its turn here (Nominatim's usage policy). */
         val SHARED = NominatimGate()
     }
+
+    companion object {
+        /** The one line every lookup of the app waits in. */
+        val APP = SHARED // one queue for every lookup of the process
+    }
 }

@@ -1540,6 +1540,8 @@ fun MapScreen(
                         )
                     }
 
+                    BareMapWeather(state, clear = !searchOpen && !landscapeOneLine)
+
                     // Offline shows in the bar; this globe stands in only while text in the bar has
                     // put the bar's marker away (issue #1140).
                     OfflineQueryChip(state, vm, searchOpen)

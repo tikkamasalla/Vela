@@ -7,6 +7,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 
 - Floor plans of malls, stations and airports when you zoom in on one, with the shops, toilets, elevators and entrances of each floor,
   where OpenStreetMap has them. Tap a shop to open it.
+- The temperature and air quality of the place on screen, on a small card under the category chips. A tap opens the next 12 hours.
+  Can be switched off.
 - An open vector map from OpenStreetMap with buildings, house numbers, borders, highway shields and
   exit numbers.
 - Pan away from an open place and a pin at the map's edge points back to it; a tap returns there.
