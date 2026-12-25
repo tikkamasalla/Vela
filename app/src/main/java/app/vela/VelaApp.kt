@@ -292,6 +292,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.BingReviewsPref.init(this) // reviews from other sites through Bing, on by default
         app.vela.ui.RestaurantGuruPref.init(this) // other sites' ratings and reviews of restaurants, on by default
         app.vela.ui.BingDetailsPref.init(this) // missing place details from Bing, on by default
+        app.vela.ui.PlaceSourcePrefs.init(this) // missing place details from Apple Maps, Bing and DuckDuckGo, on by default
         app.vela.ui.OtherLocationsAuto.init(this)
         app.vela.ui.OpenNowDefault.init(this) // kinds of places start with Open now on, off by default (issue #1027)
         app.vela.ui.ResultTapZoom.init(this) // a tapped result pin zooms in, on by default (issue #1003)

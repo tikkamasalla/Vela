@@ -277,6 +277,17 @@ data class Calibration(
     // Replacements for the servers a city's or a country's page asks (SPEC 5.13), by host: another
     // https server, or "" to ask that one nothing.
     val areaPageServers: Map<String, String> = emptyMap(),
+    // The pages of the other place sources (SPEC 5.9), without their hosts, which are compiled in.
+    // Bing's page about one place: {QUERY} its name and address, {LAT} {LNG} its point, {N} {S} {E}
+    // {W} the box around it.
+    val bingPlacePath: String = app.vela.core.placedata.BingPlaceCard.DEFAULT_PATH,
+    // DuckDuckGo's place search: {QUERY}. The point or the view is added to it.
+    val duckPlacePath: String = app.vela.core.placedata.DuckDuckGoPlaces.DEFAULT_PATH,
+    // Apple Maps: the answer to its home page's pass, its map search ({QUERY}, {LAT}, {LNG}) and a
+    // place's page ({ID}).
+    val appleBootstrapPath: String = app.vela.core.placedata.AppleMapsPlaces.DEFAULT_BOOTSTRAP_PATH,
+    val appleSearchPath: String = app.vela.core.placedata.AppleMapsPlaces.DEFAULT_SEARCH_PATH,
+    val applePlacePath: String = app.vela.core.placedata.AppleMapsPlaces.DEFAULT_PLACE_PATH,
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

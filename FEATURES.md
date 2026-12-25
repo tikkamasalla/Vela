@@ -239,6 +239,11 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Restaurant Guru ratings and reviews" (on by default) shows what Tripadvisor, Foursquare,
   Facebook, OpenTable and other sites say about a restaurant, cafe or bar, with their reviews a tap
   away, and Google's rating as that page repeats it while Vela runs without Google.
+- "Fill missing place details from" (Settings > Privacy) names Apple Maps, Bing Maps and DuckDuckGo,
+  each with its own switch, all on by default. A place page takes from them what Google leaves empty:
+  hours, an emergency room's own hours, phone, website, address, menu link, rating, price range,
+  description, and what the place offers. Each part says where it came from. With Google off they also
+  give photos, Reserve and Order buttons, and the ratings, hours and photos of search results.
 - Street View in the app: look around, walk between panoramas, view older captures. A window
   above the place card shows the view, or a 360° button to open it when there is no picture.
 - "Show reviews" and "Load photos" turn those off. "Load reviews only when I tap" and "Load photos

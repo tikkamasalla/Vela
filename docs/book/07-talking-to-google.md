@@ -596,6 +596,16 @@ which Vela uses only where Google itself gives none. When the site refuses, or a
 asks for a human, Vela shows nothing from it and leaves it alone for an hour
 ([SPEC 5.11](../../SPEC.md#511-restaurant-guru)).
 
+Some places come back with no hours, phone or website from Google, and with Google off most do. Vela
+asks Apple Maps, Bing and DuckDuckGo about an opened place at the same time and fills the empty
+fields, each with a note saying whose it is. Settings > Privacy > "Fill missing place details from"
+has a switch per company, all on by default. A candidate counts only when its name agrees and it
+stands at the same address, has the same phone number, or is within 75 m. Google's value always wins,
+also when it comes later. None of the three needs a key in the code: Apple's page gives every visitor
+a token, and Vela reads it there when it is needed. With Google off the same three also give search results
+their ratings, hours and photos
+([SPEC 5.9](../../SPEC.md#59-details-from-apple-maps-bing-and-duckduckgo)).
+
 ### The request counter
 
 `core/net/GoogleUsage` counts every request the phone sends to a Google host, by purpose and by

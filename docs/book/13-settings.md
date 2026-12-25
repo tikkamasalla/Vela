@@ -50,6 +50,8 @@ Settings opens over the map as a list of fourteen pages with a search field abov
   history
   Google session, "Fill missing details from Bing", "Reviews from other sites", "Restaurant Guru
   ratings and reviews", the request counter, Google Maps links, Clear history
+  Google session, the switches for Apple Maps, Bing and DuckDuckGo, the request counter, Google
+  Maps links, Clear history
   ([chapter 7](07-talking-to-google.md)).
 - Performance: what loads ahead of time, how the map is drawn, and "Use less data", which leaves out most photos
   and other extras on any network the way a satellite link does.
