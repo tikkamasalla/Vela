@@ -540,6 +540,7 @@ class MapViewModel @Inject constructor(
     private val diag: app.vela.core.diag.DiagLog,
     private val diagExporter: app.vela.diag.DiagExporter,
     private val webPopularTimes: app.vela.web.WebPopularTimesFetcher,
+    private val showtimes: app.vela.data.ShowtimesRepository,
     private val cidResolver: app.vela.web.WebCidResolver,
     private val tripStore: app.vela.replay.TripStore,
     private val regionCatalog: app.vela.offline.RegionCatalog,
@@ -1113,6 +1114,7 @@ class MapViewModel @Inject constructor(
         ukFuel.bind()
         ptFuel.bind()
         siteFuel.bind()
+        app.vela.ui.place.ShowtimesHolder.bind(viewModelScope, _state, showtimes)
         pruneOldTrips() // saved drives past their days, when that setting is on
         bikeShare.bind()
         // Turning the transit lines on (or off) acts at once, not at the next pan.

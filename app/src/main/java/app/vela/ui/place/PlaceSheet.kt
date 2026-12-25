@@ -3925,9 +3925,12 @@ private fun PlaceTabs(
     val hasMenuPhotos = menuServes && app.vela.ui.LoadPhotos.on.value &&
         (menuIndices.isNotEmpty() || (PhotoTabs.allowed() && menuTabHasContent(place, menuEntry)))
     val menuComing = photosLoading || menuEntry.chipsLoading || menuEntry.menu.loading || PhotoTabs.extraPending(place)
+    val showtimes = showtimesUpcomingForSheet(ShowtimesHolder.current.value, place)
+    var showtimesDay by remember(place.id) { mutableStateOf(0) } // kept across a change of tab
     val tabs = buildList {
         add("Overview")
         if (!resolving && menuTabVisible(hasTextMenu, hasMenuPhotos, selectedKey == "Menu", menuComing)) add("Menu")
+        if (!resolving && showtimes != null) add("Showtimes")
         if (!resolving && hasReviews) add("Reviews")
         // Decided from the first reply (a rated or reviewed place will have a gallery), so the tab
         // row never re-spaces itself when the photos land.
@@ -3951,6 +3954,7 @@ private fun PlaceTabs(
                 "Overview" -> {
                     overview()
                     OverviewMenu(place, ink, dim) { onSelect("Menu") }
+                    showtimes?.let { OverviewShowtimes(it, ink, dim, zoneId = app.vela.core.util.PlaceZones.zoneFor(place)?.id, onOpenTab = { onSelect("Showtimes") }) }
                     if ("Reviews" in tabs && place.rating != null) {
                         // Its Show reviews is the tap the reviews wait for (ReviewsOnTap), so the
                         // tab opens loading them instead of asking a second time (issue #845).
@@ -4020,6 +4024,7 @@ private fun PlaceTabs(
                         FullScreenReviews(fid, place, ink, dim) { showFullPanel = false }
                     }
                 }
+                "Showtimes" -> showtimes?.let { ShowtimesTab(it, showtimesDay, { d -> showtimesDay = d }, ink, dim) }
                 "Photos" -> {
                     var open by remember(place.id) { mutableStateOf<Triple<List<String>, List<String?>, Int>?>(null) }
                     PhotosTab(place, ink, dim, photosLoading, morePhotos, onMorePhotos, onPhotoCategories) { urls, dates, i -> open = Triple(urls, dates, i) }
@@ -4910,6 +4915,7 @@ private fun PlaceTabRow(
                 "Photos" -> stringResource(R.string.place_tab_photos)
                 "Updates" -> stringResource(R.string.place_updates)
                 "Menu" -> menuTabName ?: stringResource(R.string.place_tab_menu)
+                "Showtimes" -> stringResource(R.string.showtimes_tab)
                 else -> key
             }
             Tab(selected = i == selected, onClick = { onSelect(key) }, text = { Text(label, maxLines = 1, softWrap = false) })

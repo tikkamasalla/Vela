@@ -100,6 +100,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
 - Photos in a grid by category with a full-screen viewer.
+- A movie theater's showtimes for the next days, by film and format.
 - Popular times by day and hour, how busy the place is right now ("Busier than usual"), and how long
   people usually stay.
 - A restaurant's menu as text by section with prices, its menu photos and popular dishes, and what people
