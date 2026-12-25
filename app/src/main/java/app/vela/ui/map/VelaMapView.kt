@@ -2996,7 +2996,7 @@ fun VelaMapView(
     }
     StopLinesEffect(styleRef) // the lines that call at the open stop (SPEC 8)
     TrafficCameraEffect(styleRef, mapRef) // public traffic cameras (SPEC 4.9c)
-    MovingTransitEffect(styleRef, mapRef, navMode, transitLines) // buses, trams and trains on the move (SPEC 8)
+    MovingTransitEffect(styleRef, mapView, mapRef, navMode, transitLines, darkMap = darkTheme && !app.vela.ui.SatelliteLayer.on.value) // buses, trams and trains on the move (SPEC 8)
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect
