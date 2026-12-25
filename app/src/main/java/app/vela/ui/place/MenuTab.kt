@@ -162,14 +162,14 @@ internal fun MenuTile(
 
 /** "Highlights": the heading ([heading] marks it for the chip row), then two cards to a row, 8 dp from the screen's edges and from each other. */
 @Composable
-internal fun MenuHighlights(dishes: List<MenuDish>, ink: Color, heading: Modifier, onOpen: ((Int) -> Unit)?) {
+internal fun MenuHighlights(dishes: List<MenuDish>, ink: Color, heading: Modifier, translate: (String) -> String, onOpen: ((Int) -> Unit)?) {
     var all by remember(dishes) { mutableStateOf(false) }
     Text(stringResource(R.string.place_menu_highlights), style = MENU_HEADING, color = ink, modifier = heading.padding(top = 19.4.dp, bottom = 26.3.dp))
     val popular = stringResource(R.string.place_menu_popular)
     dishes.take(menuDishesShown(dishes.size, all)).withIndex().chunked(2).forEach { pair ->
         Row(Modifier.pageBleed(16.dp).fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             pair.forEach { (i, d) ->
-                MenuTile(d.photoUrl, Modifier.weight(1f).aspectRatio(339f / 427f), badge = popular, label = d.name, onClick = onOpen?.let { open -> { open(i) } })
+                MenuTile(d.photoUrl, Modifier.weight(1f).aspectRatio(339f / 427f), badge = popular, label = translate(d.name), onClick = onOpen?.let { open -> { open(i) } })
             }
             if (pair.size == 1) Spacer(Modifier.weight(1f))
         }
@@ -206,13 +206,18 @@ internal fun MenuTab(
     LaunchedEffect(fid, place.menu.isEmpty()) { if (place.menu.isEmpty()) PhotoTabs.ensureText(fid) }
     val written = place.menu.ifEmpty { entry.text.orEmpty() }.ifEmpty { extra?.sections.orEmpty() }
     val sections = remember(written) { menuFromToday(written, app.vela.core.util.PlaceZones.localClock(place, java.time.LocalDateTime.now()).dayOfWeek) }
+    val menuTexts = remember(dishes, sections) {
+        dishes.map { it.name } + sections.flatMap { s -> listOf(s.title) + s.items.flatMap { listOfNotNull(it.name, it.description) } }
+    }
+    val tt = rememberTextTranslation(place.id, menuTexts, menu = true)
+    val shownSections = tt.menu(sections)
     val sectionAt = remember(sections) { sections.map { BringIntoViewRequester() } }
     // The chips also pin under the stuck tab row ([SectionPin]): same labels, same order; "View menu" opens the menu, the rest scroll.
     val pin = LocalSectionPin.current
     val viewLabel = stringResource(R.string.place_view_menu)
     val hiLabel = stringResource(R.string.place_menu_highlights)
     val hasView = photos.isNotEmpty() || menuUrl != null
-    val labels = buildList { if (hasView) add(viewLabel); if (dishes.isNotEmpty()) add(hiLabel); sections.forEach { add(it.title) } }
+    val labels = buildList { if (hasView) add(viewLabel); if (dishes.isNotEmpty()) add(hiLabel); shownSections.forEach { add(it.title) } }
     val hiIndex = if (hasView) 1 else 0
     val sectionBase = labels.size - sections.size
     androidx.compose.runtime.SideEffect {
@@ -236,6 +241,7 @@ internal fun MenuTab(
                 modifier = Modifier.weight(1f),
             )
         }
+        TextTranslateRow(tt, dim)
         if (photos.isNotEmpty()) {
             val rowState = rememberScrollState()
             Row(
@@ -263,11 +269,11 @@ internal fun MenuTab(
         }
         if (dishes.isNotEmpty()) {
             MenuBand(dark)
-            MenuHighlights(dishes, ink, Modifier.sectionAnchor(pin, hiIndex).bringIntoViewRequester(highlightsAt)) { i -> onOpenPhoto(dishes.map { it.photoUrl }, i) }
+            MenuHighlights(dishes, ink, Modifier.sectionAnchor(pin, hiIndex).bringIntoViewRequester(highlightsAt), tt::show) { i -> onOpenPhoto(dishes.map { it.photoUrl }, i) }
         }
         if (sections.isNotEmpty()) {
             MenuBand(dark)
-            MenuSectionsBlock(sections, sectionAt, dark, place.id, pin, sectionBase)
+            MenuSectionsBlock(shownSections, sectionAt, dark, place.id, pin, sectionBase)
             Spacer(Modifier.height(16.dp))
         } else if (entry.textLoading || PhotoTabs.extraLoading(place)) {
             Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {

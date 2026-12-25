@@ -112,6 +112,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
             onCheckedChange = { app.vela.ui.place.SafetyNotes.set(context, it) },
             hint = stringResource(R.string.settings_safety_notes_hint),
         )
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_auto_translate_menus),
+            checked = app.vela.ui.place.AutoTranslateMenus.on.value,
+            onCheckedChange = { app.vela.ui.place.AutoTranslateMenus.set(context, it) },
+            hint = stringResource(R.string.settings_auto_translate_menus_hint),
+        )
         }
         Spacer(Modifier.height(8.dp))
         SettingsGroup(title = stringResource(R.string.settings_live_numbers)) {

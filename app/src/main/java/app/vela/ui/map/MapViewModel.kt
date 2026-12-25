@@ -767,6 +767,8 @@ class MapViewModel @Inject constructor(
                 SavedView.writeDisk(appContext, v, System.currentTimeMillis())
             }
         }
+        app.vela.ui.place.TextTranslator.http = http
+        app.vela.ui.place.TextTranslator.kept = app.vela.core.phototext.TranslatedLines(java.io.File(appContext.cacheDir, "text-translations.json"))
         // Privacy toggle (Settings -> Navigation, live re-checks): periodic in-drive traffic re-checks send
         // the CURRENT position to Google; the opt-out lives on the session so :core enforces it.
         // (Raw prefs read: the settingsPrefs property is declared below this init block.)

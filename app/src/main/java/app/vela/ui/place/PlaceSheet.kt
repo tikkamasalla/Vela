@@ -4169,17 +4169,19 @@ private fun AboutTab(
     ink: Color,
     dim: Color,
 ) {
+    val tt = rememberTextTranslation("about", remember(sections, editorialSummary, ownerDescription) { listOfNotNull(editorialSummary, ownerDescription) + sections.flatMap { listOf(it.title) + it.items } })
     Column {
+        TextTranslateRow(tt, dim)
         // Google's editorial one-liner first, then the owner's "From the owner" blurb,
         // then the attribute sections — the description before the rest, per request.
         editorialSummary?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.padding(bottom = 4.dp))
+            Text(tt.show(it), style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.padding(bottom = 4.dp))
         }
         ownerDescription?.let {
             Text(stringResource(R.string.place_from_the_owner), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium, color = dim, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.padding(bottom = 4.dp))
+            Text(tt.show(it), style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.padding(bottom = 4.dp))
         }
-        sections.forEach { sec ->
+        tt.about(sections).forEach { sec ->
             Text(
                 sec.title,
                 style = MaterialTheme.typography.labelLarge,
@@ -4671,6 +4673,8 @@ private fun UpdatesSection(
             }
         }
     }
+    val tt = rememberTextTranslation("updates", remember(updates) { updates.flatMap { listOfNotNull(it.text, it.linkLabel) } })
+    if (!title) TextTranslateRow(tt, dim)
     updates.forEach { u ->
         var open by remember(u) { mutableStateOf(false) }
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
@@ -4682,7 +4686,7 @@ private fun UpdatesSection(
                     )
                 }
                 Text(
-                    remember(u.text) { u.text.replace(Regex("\\n\\s*\\n+"), "\n") }, style = MaterialTheme.typography.bodyMedium, color = ink,
+                    tt.show(u.text).let { t -> remember(t) { t.replace(Regex("\\n\\s*\\n+"), "\n") } }, style = MaterialTheme.typography.bodyMedium, color = ink,
                     maxLines = if (open) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.dpadHighlight(RoundedCornerShape(4.dp)).clickable { open = !open },
                 )
@@ -4691,7 +4695,7 @@ private fun UpdatesSection(
                         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.url))) } },
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.dpadHighlight(RoundedCornerShape(8.dp)),
-                    ) { Text(u.linkLabel ?: stringResource(R.string.place_open)) }
+                    ) { Text(u.linkLabel?.let(tt::show) ?: stringResource(R.string.place_open)) }
                 }
             }
             if (u.imageUrl != null && app.vela.ui.LoadPhotos.on.value && !app.vela.ui.PhotosOnTap.on.value) {
