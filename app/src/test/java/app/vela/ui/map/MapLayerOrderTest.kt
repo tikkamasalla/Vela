@@ -242,7 +242,7 @@ class MapLayerOrderTest {
         }
 
         /** Every optional layer: transit lines and labels, bike share, drawings, a GPX track,
-         *  route stop numbers, painted roads, a transit preview, deep imagery. */
+         *  route stop numbers, street paint, a transit preview, deep imagery. */
         fun everything(): Model {
             place(L("vela-transit-lines", "line"), MapLayerOrder.transitLines(stack))
             place(L("vela-transit-labels", "symbol"), MapLayerOrder.transitLabels(stack))
@@ -269,11 +269,15 @@ class MapLayerOrderTest {
             place(L("vela-gpx-track-casing", "line"), track); place(L("vela-gpx-track", "line"), track)
             place(L("vela-gpx-start", "symbol"), MapLayerOrder.besideResults(stack))
             place(L("vela-stopnums", "symbol"), MapLayerOrder.besideResults(stack))
-            var paint = MapLayerOrder.paintedRoads(stack)
-            for (p in listOf("median", "surface", "crosswalk", "stop", "bike", "lane", "center", "arrow")) {
-                place(L("vela-paint-$p", if (p == "arrow") "symbol" else "line"), paint)
-                paint = MapLayerOrder.Slot.Above("vela-paint-$p")
+            fun paint(ids: List<String>, first: MapLayerOrder.Slot) {
+                var slot = first
+                for (id in ids) {
+                    place(L(id, if ("arrow" in id) "symbol" else if ("zebra" in id || "box" in id) "fill" else "line"), slot)
+                    slot = MapLayerOrder.Slot.Above(id)
+                }
             }
+            paint(MapLayerOrder.STREET_PAINT.toList(), MapLayerOrder.streetPaint(stack))
+            paint(listOf("casing", "surface", "median", "lane", "lane-fw", "edge", "center", "arrow").map { "vela-paint-$it-b" }, MapLayerOrder.bridgePaint(stack))
             for (p in listOf("walk", "edge", "ride", "stops", "end")) below("vela-transit-prev-$p", if (p == "stops" || p == "end") "circle" else "line", MapLayerOrder.ROUTE)
             if (has("vela-sat")) above("vela-sat-deep", "raster", "vela-sat")
             return this
@@ -483,6 +487,10 @@ class MapLayerOrderTest {
         "VelaMapView.kt: LineLayer(id" to listOf("vela-route-tail-b", "vela-turn-arrows", "vela-shapes-line", "vela-shapes-draft-line", "vela-transit-lines-casing", "vela-transit-lines"),
         "AirportWaitChip.kt: SymbolLayer(id" to listOf("vela-airport-wait-1", "vela-airport-wait-2", "vela-airport-wait-3"),
         "TimelineMap.kt: lineLayerOf(mode" to listOf("tl-line-DRIVING", "tl-line-WALKING"),
+        // The street paint of a drive, and its arrows on both maps.
+        "PaintedRoadsLayer.kt: LineLayer(id" to listOf("vela-paint-drive-edge", "vela-paint-drive-center", "vela-paint-drive-lane"),
+        "PaintedRoadsLayer.kt: ZEBRA_LAYER + sfx" to listOf("vela-paint-zebra", "vela-paint-zebra-b"),
+        "PaintedRoadsLayer.kt: SymbolLayer(id" to listOf("vela-paint-arrow", "vela-paint-arrow-b", "vela-paint-drive-arrow"),
         "VelaMapView.kt: FillLayer(id" to listOf("vela-shapes-fill", "vela-shapes-draft-fill"),
         // The traffic lines, one loop over their ids.
         "TrafficVectorLayer.kt: LineLayer(id" to MapLayerOrder.TRAFFIC_LINES,
