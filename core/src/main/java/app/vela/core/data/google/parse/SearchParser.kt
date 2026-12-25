@@ -309,6 +309,7 @@ object SearchParser {
             rating = field("rating").dbl(),
             reviewCount = field("reviewCount").int(),
             ratingHistogram = histogramOf(field("ratingHistogram")),
+            directory = DirectoryParser.parse(entry, field("featureId").str(), paths),
             reviewTopics = reviewTopicsOf(field("reviewTopics")),
             // A lodging result carries its nightly rate in the fuel slot ("US$170"); it is a plain
             // price, shown where the price range would be, never a fuel price.

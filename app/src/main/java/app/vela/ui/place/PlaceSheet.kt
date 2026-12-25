@@ -1204,6 +1204,7 @@ fun PlaceSheet(
                 onTabs = { tabKeys = it }, onTabRowY = { tabRowY = it },
                 photosLoading = photosLoading, morePhotos = morePhotos, onMorePhotos = onMorePhotos, onPhotoCategories = onPhotoCategories,
                 photosHeld = onShowPhotos != null, reviewFilter = reviewFilter, reviewPin = reviewPin,
+                onOpenInside = onOpenSimilar,
                 overviewTail = {
             // Other Google listings at the same spot (a co-branded shop's duplicate
             // profile, or a different unit at the address), like Google's "Also at
@@ -3708,6 +3709,7 @@ private fun PlaceTabs(
     photosHeld: Boolean = false,
     reviewFilter: ReviewFilter,
     reviewPin: ReviewBarPin,
+    onOpenInside: (app.vela.core.model.SimilarPlace) -> Unit = {},
     overviewTail: @Composable () -> Unit = {},
     overview: @Composable () -> Unit = {},
 ) {
@@ -3758,6 +3760,7 @@ private fun PlaceTabs(
         add("Overview")
         if (!resolving && menuTabVisible(hasTextMenu, hasMenuPhotos, selectedKey == "Menu", menuComing)) add("Menu")
         if (!resolving && showtimes != null) add("Showtimes")
+        if (!resolving && place.directory != null) add("Directory")
         if (!resolving && hasReviews) add("Reviews")
         // Decided from the first reply (a rated or reviewed place will have a gallery), so the tab
         // row never re-spaces itself when the photos land.
@@ -3866,6 +3869,7 @@ private fun PlaceTabs(
                         PhotoGallery(urls, dates.map { d -> d?.let { stringResource(R.string.place_photo_caption, photoMonthYear(it)) } }, start) { open = null }
                     }
                 }
+                "Directory" -> place.directory?.let { DirectoryTab(place, it, ink, dim, onOpenInside) }
                 "Updates" -> UpdatesSection(place.id, place.updates, ink, dim, title = false)
                 "Menu" -> if (place.menu.isNotEmpty() || menuIndices.isEmpty() || menuTabHasContent(place, menuEntry)) {
                     var open by remember(place.id) { mutableStateOf<Pair<List<String>, Int>?>(null) }
@@ -4572,6 +4576,7 @@ private fun PlaceTabRow(
                 "Overview" -> stringResource(R.string.place_tab_overview)
                 "Reviews" -> stringResource(R.string.place_tab_reviews)
                 "Photos" -> stringResource(R.string.place_tab_photos)
+                "Directory" -> stringResource(R.string.place_tab_directory)
                 "Updates" -> stringResource(R.string.place_updates)
                 "Menu" -> menuTabName ?: stringResource(R.string.place_tab_menu)
                 "Showtimes" -> stringResource(R.string.showtimes_tab)

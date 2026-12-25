@@ -131,6 +131,11 @@ of OpenStreetMap's servers, and for some towns of Who's On First. If the answer 
 same place, nothing is drawn. "Outline the open place" in Settings > Map turns it off
 ([SPEC 6.4](../../SPEC.md#the-open-place)).
 
+The page of an airport or a mall also gets a Directory tab with the places inside it, in Google's own groups
+and with a search field. The list comes in the same reply as the rest of the listing, so it costs no request.
+A place opened from a results list may show no Directory, because a results list leaves it out.
+[SPEC 5.9](../../SPEC.md#59-directory-of-an-airport-or-a-mall) has the details.
+
 ### Route preview and drives
 
 While the route chooser is open the map shows no places: the archive's icons and dots, the

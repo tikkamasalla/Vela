@@ -5605,7 +5605,9 @@ class MapViewModel @Inject constructor(
         // The search reply already carries both when Google has them.
         // A food place's text menu comes only in the details reply, so one without a menu is not complete.
         val wantsMenu = p.menu.isEmpty() && app.vela.ui.map.PoiIcons.groupFor(p) == "food"
-        val complete = p.popularTimes != null && p.reviewCount != null && !p.address.isNullOrBlank() && p.hours.size >= 2 && !wantsMenu
+        // An airport or a mall with no directory yet: only the reply for one place has it.
+        val wantsDirectory = p.directory == null && app.vela.core.model.PlaceDirectory.likelyHost(p.category)
+        val complete = p.popularTimes != null && p.reviewCount != null && !p.address.isNullOrBlank() && p.hours.size >= 2 && !wantsMenu && !wantsDirectory
         if (complete) { if (p.isListing()) app.vela.ui.PopularTimesHint.answered(true); thumbPano(p); loadLiveBarOnly(p); fillFromBing(p.id); return }
         _state.update { if (it.selected?.id == p.id) it.copy(loadingDetails = true) else it }
         // The gray bars end after [GRAY_BARS_MAX_MS]: the retries and the page can take far longer, and
@@ -5847,6 +5849,7 @@ class MapViewModel @Inject constructor(
                     about = sel.about.ifEmpty { d.about },
                     featuredReview = sel.featuredReview ?: d.featuredReview,
                     updates = sel.updates.ifEmpty { d.updates },
+                    directory = sel.directory ?: d.directory,
                     // The pano and its heading travel together, so the yaw is never another view's.
                     svPanoId = sel.svPanoId ?: d.svPanoId,
                     svYawDeg = if (sel.svPanoId != null) sel.svYawDeg else d.svYawDeg,
@@ -6171,6 +6174,15 @@ class MapViewModel @Inject constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, PlaceCacheEntry<T>>?) = size > 80
     }
     private val photoCache = lru<app.vela.core.data.google.parse.PhotoPage>()
+
+    // A tile of the Directory tab asks through the same cache, so a tile seen makes the tap on that place free.
+    init {
+        ResultPhotos.fetch = { fid ->
+            val page = placeCacheGet(photoCache, fid, PlaceCacheDials.photosMs())
+                ?: dataSource.placePhotoPage(fid)?.also { if (it.photos.isNotEmpty()) placeCachePut(photoCache, fid, it) }
+            page?.photos.orEmpty().map { it.url }
+        }
+    }
     private val feedCache = lru<app.vela.core.data.google.parse.ReviewFeed>()
     private val detailsCache = lru<app.vela.core.model.PlaceDetails>()
     private fun <T> placeCacheGet(m: LinkedHashMap<String, PlaceCacheEntry<T>>, key: String, ttlMs: Long): T? = synchronized(m) {

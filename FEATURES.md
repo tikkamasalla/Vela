@@ -198,6 +198,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   wind and UV at beaches", Settings > Places).
 - An airport's page shows the wait at each security checkpoint, the map a short line under its name, and the directions the
   wait beside your arrival time ("Airport security wait times", Settings > Places). About 400 airports.
+- An airport's or a mall's page has a Directory tab: the shops, restaurants and airlines inside, by group,
+  with a search field.
 - A business that hides its address shows its phone, site and reviews with no pin and no
   Directions, as on Google's page.
 - A "Gas station" search lists the stations, not an oil company or an office that has the words in its
