@@ -206,6 +206,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   you planned it.
 - Avoid tolls, highways, ferries or cameras, on the route sheet or its Trip options page, which also
   picks the drive's icon. Set Leave now, Depart at or Arrive by.
+- Avoid tolls, highways, ferries or cameras. Set Leave now, Depart at or Arrive by, with the time
+  and the day in one dialog.
 - When the fastest drive may use a toll road, the chooser also lists the same trip without tolls,
   each with its time and distance. "No-toll route option" turns it off.
 - A route on Ontario's Highway 407 ETR shows a toll range for a car, from the kilometers driven and the
