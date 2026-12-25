@@ -2653,7 +2653,7 @@ fun VelaMapView(
                         Expression.stop(z(13f), topOr("crank", 2, 6.0, name)),
                         Expression.stop(z(15f), topOr("rank", 1, 5.0, name)),
                         Expression.stop(z(16f), topOr("rank", rankZ16, promZ16, name)),
-                        Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, name)),
+                        Expression.stop(z(17f), topOr("rank", rankZ17, promZ17, name, minors = true)),
                         // Labels stay THINNED at max zoom (2026-09-16). Icons come in for
                         // everything from 17.5 (the stop below), but labeling every one of
                         // them is what costs: each label is glyph layout plus a collision
