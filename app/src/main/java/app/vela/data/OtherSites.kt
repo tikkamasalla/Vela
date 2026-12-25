@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import app.vela.R
 import app.vela.core.data.LowDataMode
 import app.vela.core.model.Place
-import app.vela.core.model.PopularTimes
 import app.vela.core.model.Review
 import app.vela.core.source.LiveSources
 import app.vela.core.source.PlaceSources
@@ -16,6 +15,7 @@ import app.vela.core.source.SourceLog
 import app.vela.core.source.SourceNeed
 import app.vela.core.source.SourcePlace
 import app.vela.core.source.street
+import app.vela.core.source.SourceWeek
 import app.vela.core.source.week
 import app.vela.ui.GoogleFree
 import app.vela.ui.LoadPhotos
@@ -70,6 +70,16 @@ object OtherSiteSwitches {
         OtherSite("magicline", R.string.source_magicline, R.string.source_magicline_hint),
         OtherSite("fitx", R.string.source_fitx, R.string.source_fitx_hint),
         OtherSite("chargepoint", R.string.source_chargepoint, R.string.source_chargepoint_hint),
+        OtherSite("erab", R.string.source_erab, R.string.source_erab_hint),
+        OtherSite("erbc", R.string.source_erbc, R.string.source_erbc_hint),
+        OtherSite("erhk", R.string.source_erhk, R.string.source_erhk_hint),
+        OtherSite("borderus", R.string.source_borderus, R.string.source_borderus_hint),
+        OtherSite("borderhk", R.string.source_borderhk, R.string.source_borderhk_hint),
+        OtherSite("ski", R.string.source_ski, R.string.source_ski_hint),
+        OtherSite("vacan", R.string.source_vacan, R.string.source_vacan_hint),
+        OtherSite("tfl", R.string.source_tfl, R.string.source_tfl_hint),
+        OtherSite("taipei", R.string.source_taipei, R.string.source_taipei_hint),
+        OtherSite("waitz", R.string.source_waitz, R.string.source_waitz_hint),
         OtherSite("fuelit", R.string.source_fuelit, R.string.source_fuelit_hint),
         OtherSite("fuelfr", R.string.source_fuelfr, R.string.source_fuelfr_hint),
         OtherSite("fuelat", R.string.source_fuelat, R.string.source_fuelat_hint),
@@ -112,7 +122,7 @@ object OtherSiteSwitches {
  * places, where these values would pass for Google's. The sheet draws [filled], and a value Google gives later wins by itself.
  */
 object OtherSiteInfo {
-    data class Shown(val placeId: String, val details: List<SourcePlace> = emptyList(), val reviews: List<SourcePlace> = emptyList(), val week: PopularTimes? = null)
+    data class Shown(val placeId: String, val details: List<SourcePlace> = emptyList(), val reviews: List<SourcePlace> = emptyList(), val week: SourceWeek? = null)
 
     /** What the sheet shows that is not the place's own, and from whom: "rating" to "KAYAK". */
     class Filled(val place: Place, val credits: Map<String, String>)
@@ -157,7 +167,7 @@ object OtherSiteInfo {
             }
         }
         // Google's own busy hours win; a chart of another site's says so.
-        shown.week?.takeIf { out.popularTimes?.days.isNullOrEmpty() }?.let { out = out.copy(popularTimes = it); by["busy"] = "Yandex Maps" }
+        shown.week?.takeIf { out.popularTimes?.days.isNullOrEmpty() }?.let { out = out.copy(popularTimes = it.times); by["busy"] = it.label }
         return Filled(out, by)
     }
 
@@ -212,6 +222,9 @@ class OtherSites @Inject constructor(private val places: PlaceSources, private v
         withTimeoutOrNull(GOOGLE_MS) { state.first { !it.loadingDetails && !it.photosLoading && it.tapResolvingFor != id } }
         if (LowDataMode.enabled || place()?.let { suits(it) } != true) {
             OtherSiteInfo.room.value = null
+            // A Tube station has nothing else to look for, but its operator counts the people in it.
+            val stop = place()?.takeIf { !LowDataMode.enabled && it.category != null && STOP.containsMatchIn(it.category.orEmpty()) && it.popularTimes?.days.isNullOrEmpty() }
+            if (stop != null) live.week(stop) { it == "tfl" && OtherSiteSwitches.on(it) }?.let { w -> put(id) { it.copy(week = w) } }
             return@coroutineScope
         }
         launch {
