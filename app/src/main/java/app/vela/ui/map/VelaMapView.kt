@@ -2062,6 +2062,7 @@ fun VelaMapView(
     EdgePinOverlay(mapRef, mapView, if (navMode) null else OpenPlaceEdge.place.value, darkTheme, cameraLeftInsetPx, { flightDepth[0] > 0 }) { p ->
         mapRef?.let { it.easeCamera(CameraUpdateFactory.newLatLngZoom(MLLatLng(p.lat, p.lng), maxOf(it.cameraPosition.zoom, EDGE_PIN_BACK_ZOOM)), 500) }
     }
+    DriveStreetNamesEffect(styleRef, driveLive && navDriveMode, routePolyline, navLabelExclude + navUpcomingRoads) { navPuck.progressM }
     LaunchedEffect(driveLive && navDriveMode) {
         if (!(driveLive && navDriveMode)) return@LaunchedEffect
         placesNavHold = true
@@ -7782,7 +7783,7 @@ private const val NAV_XLABEL_FADE_MS = 1_200L
 private const val NAV_XLABEL_HANDOFF_MS = 250L
 private const val NAV_XLABEL_TICK_MS = 80L
 private const val NAV_XLABEL_FADE_SRC = "vela-nav-xlabels-fade-src"
-private const val NAV_ROADLABEL_FADE_LAYER = "vela-nav-roadlabels-fade"
+internal const val NAV_ROADLABEL_FADE_LAYER = "vela-nav-roadlabels-fade"
 private var navLabelFeatures: List<Feature> = emptyList() // the uploaded callouts, for the fade hand-off
 private val navLabelFading = ArrayList<Pair<Feature, Long>>() // callouts fading out, with their start time
 private var navLabelFadeAlpha = -1f
