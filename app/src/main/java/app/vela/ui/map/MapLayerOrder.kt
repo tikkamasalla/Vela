@@ -190,6 +190,9 @@ object MapLayerOrder {
         Group("transit lines", 54, setOf("vela-transit", "vela-transit-lines-casing", "vela-transit-lines"), highest = 64),
         Group("3D buildings", 60, setOf("building-3d")),
         Group("satellite imagery", 62, setOf(SATELLITE, "vela-sat-deep", SATELLITE_ROADS, TOPO)),
+        // Added with the first open place, so over the buildings and any imagery and at times under
+        // the traffic or a drawing.
+        Group("open place", 63, prefixes = listOf("vela-outline-"), highest = 66),
         // Beside the traffic and the drawn shapes, in the order they are switched on.
         Group("lines of the open stop", 63, setOf("vela-stop-lines", "vela-stop-lines-casing"), highest = 66),
         Group("traffic", 64, TRAFFIC_LINES.toSet() + TRAFFIC),
@@ -543,6 +546,9 @@ object MapLayerOrder {
         satelliteTop(stack)?.let { Slot.Above(it) }
             ?: (stack.lowestIn(setOf("place dots")) ?: routeFloor(stack) ?: firstLabel(stack))?.let { Slot.Below(it) }
             ?: Slot.Top
+
+    /** The open place's outline: on the imagery, else above the roads and buildings. */
+    fun placeOutline(stack: LayerStack): Slot = satelliteTop(stack)?.let { Slot.Above(it) } ?: satellite(stack)
 
     /** A drawing's names and the points of one being drawn, each under the same layer: with the
      *  pins, under the stations and the location dot. */

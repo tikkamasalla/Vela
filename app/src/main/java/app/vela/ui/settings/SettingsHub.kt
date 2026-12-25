@@ -265,6 +265,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_indoor_plans to SettingsSection.MAP,
     R.string.settings_street_paint to SettingsSection.MAP,
     R.string.settings_building_overlay to SettingsSection.MAP,
+    R.string.settings_place_outline to SettingsSection.MAP,
     R.string.settings_map_places to SettingsSection.PLACES,
     R.string.settings_show_pois to SettingsSection.PLACES,
     R.string.settings_places_source_open to SettingsSection.PLACES,
