@@ -11355,8 +11355,20 @@ OpenStreetMap's own station objects decide.
   trip that has no times keep the order that came. The first row's time is the Transit tab's.
 - Durations Vela formats itself, the planner's included, use the platform's short units in
   every language but English ("6 h 16 min").
-- In the chooser an expanded row frames its legs; with none expanded the camera frames the
-  trip's own points (start, stops, destination). With the Google-style picker on, the transit
+- The transit list is on the map as the drives are (`TransitOverview`): the expanded row's trip, or
+  with none expanded the first, in its lines' colors with a darker edge, a disc at both ends, a badge
+  with the line's number, small stop dots from zoom 12 and the first and last stop's name. Up to two
+  of the next rows are gray beside it. Its time is on its line; a gray one wears a time only when it
+  needs no change (4.8b). A trip whose longest ride is one already drawn gets no line. A tap on
+  another line or time opens that row. All of it is framed as in 4.8c; until the list is there, the
+  trip's own points (start, stops, destination) are.
+  **Ways of the listed rides** (`TransitShapes.load`): for rides of the first six trips whose stops lie
+  over 1 km apart, in this order: the reply's own path, for trains a drawn line of the transit layer
+  between the two stops, the open planner between them (`Transitous.legShape`), for a bus else the
+  road through its stops. 8 rides at most, 3 at a time, kept for the session, none offline or under Low
+  data. A ride none of them knows is not drawn when that would be a straight piece of over 2 km, and a
+  gray trip with such a ride is left out.
+- With the Google-style picker on, the transit
   tab keeps the classic body under the picker's header.
 - The preview draws a ride along its real path where one is known, else straight lines through
   its stops, and a walk along the open router's foot route between its two ends, else a straight
