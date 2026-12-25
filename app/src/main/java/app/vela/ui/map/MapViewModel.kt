@@ -9046,7 +9046,7 @@ class MapViewModel @Inject constructor(
                 // A fetch that found nothing must not leave the Start-pill auto-start armed for
                 // the next, unrelated Directions request.
                 if (routes.isEmpty()) autoStartOnRoute = false
-                shownDuration(routes)?.let { publishModeEta(etaKey, mode, formatDuration(it)) }
+                shownDuration(routes)?.let { publishModeEta(etaKey, mode, formatDuration(it), it) }
                 prefetchModeEtas(etaKey, origin, dest, stops, s.avoidTolls, s.avoidHighways, s.avoidFerries, s.directionsTimeMode, s.directionsTimeEpochSec, except = mode)
                 val flockEpoch = cameraRoutePlan.epoch
                 if (routes.isNotEmpty()) refreshFlockOnRoute(routes, flockEpoch, driveFrom, dest, mode, stops, s.avoidTolls, s.avoidHighways, s.avoidFerries)
@@ -9774,7 +9774,7 @@ class MapViewModel @Inject constructor(
                 }
             }
             if (etaKey != null) {
-                trips.firstOrNull()?.durationText?.let { publishModeEta(etaKey, TravelMode.TRANSIT, transitChipText(it)) }
+                trips.firstOrNull()?.let { t -> t.durationText?.let { publishModeEta(etaKey, TravelMode.TRANSIT, transitChipText(it), app.vela.ui.place.tripSeconds(t), t) } }
                 val s = _state.value
                 prefetchModeEtas(etaKey, origin, dest, s.directionsWaypoints.map { it.location }, s.avoidTolls, s.avoidHighways, s.avoidFerries, timeMode, timeEpochSec, except = TravelMode.TRANSIT)
             }
@@ -9808,10 +9808,18 @@ class MapViewModel @Inject constructor(
     private fun beginModeEtas(key: String) {
         if (modeEtaCache.size > 16) modeEtaCache.clear()
         modeEtaKey = key
+        if (modeTimes.size > 16) modeTimes.clear()
+        app.vela.ui.place.ModeTimes.shown.value = modeTimes[key] ?: app.vela.ui.place.ModeTimes.Trip(emptyMap(), null)
         _state.update { it.copy(modeEtas = modeEtaCache[key].orEmpty().toMap()) }
     }
 
-    private fun publishModeEta(key: String, mode: TravelMode, eta: String) {
+    /** The same times in seconds, for "Also consider". */
+    private val modeTimes = mutableMapOf<String, app.vela.ui.place.ModeTimes.Trip>()
+
+    private fun publishModeEta(key: String, mode: TravelMode, eta: String, seconds: Double?, transit: TransitItinerary? = null) {
+        val was = modeTimes[key]
+        modeTimes[key] = app.vela.ui.place.ModeTimes.Trip(was?.seconds.orEmpty() + listOfNotNull(seconds?.let { mode to it }), transit ?: was?.transit)
+        if (modeEtaKey == key) app.vela.ui.place.ModeTimes.shown.value = modeTimes.getValue(key)
         modeEtaCache.getOrPut(key) { mutableMapOf() }[mode] = eta
         if (modeEtaKey == key) _state.update { it.copy(modeEtas = modeEtaCache[key].orEmpty().toMap()) }
     }
@@ -9833,17 +9841,19 @@ class MapViewModel @Inject constructor(
             for (m in missing) {
                 if (!_state.value.directionsOpen || modeEtaKey != key) return@launch
                 if (_state.value.travelMode == m) continue // the user tapped it; route() is on it
-                val eta = runCatching {
+                var transit: TransitItinerary? = null
+                val seconds = runCatching {
                     when (m) {
-                        TravelMode.TRANSIT -> transitTrips(origin, dest, timeMode, timeEpochSec).firstOrNull()?.durationText?.let(::transitChipText)
+                        TravelMode.TRANSIT -> transitTrips(origin, dest, timeMode, timeEpochSec).firstOrNull()?.let { transit = it; app.vela.ui.place.tripSeconds(it) }
                         // One number: not the whole route build (the matcher, the tiles, the turn-ban probes).
-                        TravelMode.DRIVE -> dataSource.driveEta(origin, dest, stops, avoidTolls, avoidHighways, avoidFerries)?.let { formatDuration(it) }
+                        TravelMode.DRIVE -> dataSource.driveEta(origin, dest, stops, avoidTolls, avoidHighways, avoidFerries)
                         // A walk or a ride of days: its time alone, never its whole route.
                         else -> (if (stops.isEmpty() && app.vela.core.data.FarTrip.far(origin, dest)) dataSource.farModeSeconds(origin, dest, m)
-                            else shownDuration(dataSource.directions(origin, dest, m, stops, avoidTolls, avoidHighways, avoidFerries)))?.let { formatDuration(it) }
+                            else shownDuration(dataSource.directions(origin, dest, m, stops, avoidTolls, avoidHighways, avoidFerries)))
                     }
-                }.getOrNull() ?: continue
-                publishModeEta(key, m, eta)
+                }.getOrNull()
+                val eta = (if (m == TravelMode.TRANSIT) transit?.durationText?.let(::transitChipText) else seconds?.let { formatDuration(it) }) ?: continue
+                publishModeEta(key, m, eta, seconds, transit)
             }
         }
     }
@@ -10221,6 +10231,7 @@ class MapViewModel @Inject constructor(
 
     // The lights, stop signs and surface of the routes on offer (RouteExtrasShown), for each new list.
     init {
+        app.vela.ui.place.DepartureTimes.ask = { from, to, at, like -> dataSource.departureSeconds(from, to, at, like) }
         viewModelScope.launch {
             _state.map { s -> Triple(s.routes, s.travelMode, s.directionsOpen && !s.navigating) }
                 .distinctUntilChanged { a, b -> a.first === b.first && a.second == b.second && a.third == b.third }

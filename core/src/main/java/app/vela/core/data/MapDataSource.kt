@@ -231,6 +231,11 @@ interface MapDataSource {
      *  whose reply only the time is read. Null when it does not answer. */
     suspend fun farModeSeconds(origin: LatLng, destination: LatLng, mode: TravelMode): Double? = null
 
+    /** The time a drive is expected to take when it leaves at [localEpochSec] (the wall clock at the
+     *  start read as if it were UTC), for the sheet's traffic chart: of the routes that come back, the
+     *  one closest in length to [likeMeters]. One Google request; null when nothing answers. */
+    suspend fun departureSeconds(origin: LatLng, destination: LatLng, localEpochSec: Long, likeMeters: Double): Double? = null
+
     /** Name a PROVISIONAL alternate ([Route.provisional]): the user picked it to drive, or it leads
      *  a drive's own answer, so its line gets real named turn-by-turn, built the way the top route
      *  is. Returns the named route, or the input unchanged if it's already named / can't be named.

@@ -2651,6 +2651,21 @@
     <!-- On another route's bubble during a drive, against the route being driven. -->
     <string name="route_other_slower">%1$d min slower</string>
     <string name="route_other_faster">%1$d min faster</string>
+    <!-- The drive's sheet: another way to go, with its badge; remarks on the route; the time by departure. -->
+    <string name="route_also_consider">Also consider</string>
+    <string name="route_also_faster">Faster</string>
+    <string name="route_also_short_walk">Short walk</string>
+    <string name="route_also_no_transfers">No transfers</string>
+    <plurals name="route_notices">
+        <item quantity="one">%1$d notice about this route</item>
+        <item quantity="other">%1$d notices about this route</item>
+    </plurals>
+    <plurals name="route_level_crossings">
+        <item quantity="one">%1$d railroad crossing on the way</item>
+        <item quantity="other">%1$d railroad crossings on the way</item>
+    </plurals>
+    <string name="route_departures_title">Drive time by departure</string>
+    <string name="route_departures_now">Now</string>
     <string name="mapvm_start_from_here">Starting from where you are</string>
     <string name="mapvm_start_waiting">Route still loading. Navigation starts as soon as it is ready</string>
     <string name="mapvm_start_no_route">No route to start yet</string>
