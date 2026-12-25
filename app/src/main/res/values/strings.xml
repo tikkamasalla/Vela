@@ -834,6 +834,11 @@
     <string name="settings_home_currency_follow">Follow phone region (%1$s)</string> <!-- format: a currency, "CAD" -->
     <string name="settings_home_currency_follow_none">Follow phone region (no currency)</string>
     <string name="settings_home_currency_hint">Prices in a photo convert to this currency with the European Central Bank\'s daily rates. The list fills in the first time you turn on Convert prices in a photo.</string>
+    <string name="settings_translate_descriptions">Translate place descriptions</string>
+    <string name="settings_translate_descriptions_hint">A description, a text from the owner or a post in another language shows in yours, with a line under it that brings the original back. The text goes to Bing\'s translator, or to Google\'s when Bing does not answer. Off, you tap Translate.</string>
+    <string name="place_text_translated_from">Translated from %1$s</string> <!-- format: a language -->
+    <string name="place_text_original">See original</string>
+    <string name="place_text_translation">See translation</string>
     <string name="offline_photo_label">Translated on this phone</string>
     <string name="offline_photo_needs_reader">Vela translates photos on the phone. That needs a one-time download.</string>
     <string name="offline_photo_needs_pack">This photo needs a download: %1$s.</string> <!-- format: a language pack, "German to English" -->

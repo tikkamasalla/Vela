@@ -186,6 +186,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         AppLocale.init(this) // resolve the app language (system default) → drives the nav-text locale
         Traffic.init(this)
         app.vela.ui.place.AutoTranslateMenus.init(this)
+        app.vela.ui.place.TranslateDescriptions.init(this)
         app.vela.ui.place.PageTranslation.appContext = this // for the languages downloaded for photos
         app.vela.ui.HomeCurrency.init(this)
         TransitLayer.init(this)
