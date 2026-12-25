@@ -4909,6 +4909,15 @@ raw fix. The per-frame loop (the nav ticker) is in `ui/map/VelaMapView.kt`.
   framing's pull-back (below). A pinch, a two-finger tap, a one-finger zoom, a two-finger turn and
   a two-finger tilt free the camera until Re-center, as a pan does (`freeDriveCamera`). A zoom by
   key sets an override that any of these or Re-center clears. With
+- **Zoom by speed** (`SpeedCamera.kt`, Settings > Navigation "Speed-sensitive camera", on): a drive holds
+  17.3 up to 8 m/s and eases to 15.75 by 22 m/s; above 40 km/h a further zoom-out of up to 0.8 (full at
+  110 km/h) follows the median speed of the last 3 s through a damped spring, at most 0.3 levels a second,
+  fading out as the next maneuver nears (300 m or 20 s) and back in over 3 s, never past 15. Hard
+  acceleration or braking leans the camera a little. Off for a hand zoom and north-up.
+- **Close at interchanges** (`InterchangeCloseup.kt`, "Zoom in at interchanges", on): from 300 m (town
+  speed) to 700 m (freeway) before a ramp, fork, keep or merge until 100 m past it, the camera moves in
+  by a level, at least to 17.8, and tips 3 degrees more; a hand zoom cancels it for that maneuver.
+- With the speed-sensitive camera off, or on foot and by bike, zoom runs from 18.5 at a standstill to 15.8 at 30 m/s, on a speed eased over 0.6 s, less the
   "Zoom to the next turn" on (Settings > Navigation, off by default) the zoom is the lesser of
   that and the zoom that frames the next maneuver (Framing, below).
 - Tilt wants 55 degrees heading-up (0 north-up), capped by
