@@ -1049,7 +1049,7 @@ class MapViewModel @Inject constructor(
                 voiceSpeed = savedSpeed,
                 recents = recentStore.recent(), saved = savedStore.saved(), savedRoutes = savedRouteStore.all(),
                 recentPlaces = recentPlaceStore.recent(),
-                placeActivity = activityStore.activity(),
+                placeActivity = activityStore.activity().also { app.vela.ui.map.AmbientSubMemory.setActivity(it) },
                 home = shortcutStore.get(ShortcutKind.HOME), work = shortcutStore.get(ShortcutKind.WORK),
             )
         }
@@ -2143,6 +2143,7 @@ class MapViewModel @Inject constructor(
         recentStore.clear()
         recentPlaceStore.clear()
         activityStore.clear()
+        app.vela.ui.map.AmbientSubMemory.clear()
         _state.update { it.copy(placeActivity = emptyList()) }
         _state.update { it.copy(recents = emptyList(), recentPlaces = emptyList()) }
     }
@@ -2369,7 +2370,9 @@ class MapViewModel @Inject constructor(
         // A business that hides its address would come back from the recents at Google's stand-in point.
         if (app.vela.core.search.UnlocatedPlaces.has(sp.featureId)) return
         recentPlaceStore.add(sp)
-        _state.update { it.copy(recentPlaces = recentPlaceStore.recent(), placeActivity = activityStore.record(sp, app.vela.core.data.PlaceActivityStore.KIND_VIEWED)) }
+        val activity = activityStore.record(sp, app.vela.core.data.PlaceActivityStore.KIND_VIEWED)
+        app.vela.ui.map.AmbientSubMemory.setActivity(activity) // the map's "Recently viewed" lines
+        _state.update { it.copy(recentPlaces = recentPlaceStore.recent(), placeActivity = activity) }
     }
 
     init { app.vela.ui.place.PlaceActivityLog.record = ::recordActivity }
@@ -2383,6 +2386,7 @@ class MapViewModel @Inject constructor(
 
     fun removeActivity(entry: app.vela.core.data.PlaceActivity) {
         val list = activityStore.remove(entry)
+        app.vela.ui.map.AmbientSubMemory.setActivity(list)
         _state.update { it.copy(placeActivity = list) }
     }
 
@@ -6213,6 +6217,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun clearSelection() {
+        _state.value.selected?.let { app.vela.ui.map.AmbientSubMemory.noteClosed(it) } // the map's second label line reads this; it never fetches
         cancelReviewsJob() // free the scrape WebView/mutex; nothing is reading its result now
         routeJob?.cancel() // a directions fetch in flight must not resurrect routes after we clear them
         cancelRouteAlternatives()

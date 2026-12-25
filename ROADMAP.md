@@ -400,6 +400,7 @@ In the code behind a switch that is off for everyone, so no one sees it. Each sa
     the published settings had it on for canary builds alone. They load a hidden Search page for each
     opened listing whose details came without a week (kept 7 days), which makes a plain open about 7
     Google requests dearer. Reviews from Search cost one request when the Reviews tab opens.
+  - Reviews from Search cost one request when the Reviews tab opens.
   - A read of a session Google treats as full, and of a real refusal from Search.
 
 - A slow reroute bridged back onto the route the car left (SPEC 4.6, Rerouting; dial

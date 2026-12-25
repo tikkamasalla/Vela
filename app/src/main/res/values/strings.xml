@@ -2246,4 +2246,5 @@
     <string name="partner_page_translated">Translated</string>
     <string name="partner_page_show_original">Show original</string>
     <string name="partner_page_translate_failed">Couldn\'t translate this page</string>
+    <string name="map_sub_recently_viewed">Recently viewed</string>
 </resources>
