@@ -3459,6 +3459,7 @@ fun PlaceOverlays() {
         val dark = isAppInDarkTheme()
         FullScreenReviewsContent(r.featureId, r.place, if (dark) InkDark else InkLight, if (dark) DimDark else DimLight) { FullReviewsOverlay.dismiss() }
     }
+    ReviewPageHost()
     GalleryOverlay.req?.let { r ->
         PhotoViewerOpenFade { PhotoGalleryContent(r.urls, r.dates, r.start) { GalleryOverlay.dismiss() } }
     }
@@ -3779,6 +3780,8 @@ private fun PlaceTabs(
     androidx.compose.runtime.SideEffect { onTabs(tabs) }
     val selected = tabs.indexOf(selectedKey).takeIf { it >= 0 } ?: 0
 
+    // A review's own page goes with its place.
+    DisposableEffect(place.featureId ?: place.id) { onDispose { ReviewPageOverlay.clear() } }
     Column(Modifier.padding(top = 12.dp)) {
         // In engaged reviews mode the panel takes the WHOLE sheet, so no tab bar above it.
         if (!panelEngaged && tabs.size > 1) {

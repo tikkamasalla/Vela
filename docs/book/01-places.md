@@ -53,6 +53,10 @@ The line under the rating starts with a car and the minutes the drive from where
 open router answers that, not Google, without traffic; the route chooser, which knows the traffic,
 may say more. It is asked once per place, and again only once you are a few streets away.
 
+A long review opens as a page of its own: the whole text, the scores and answers the reviewer gave
+Google about the visit, the photos at full width and the owner's reply. They come in the same reply
+as the review, so opening the page asks for nothing.
+
 The photo strip at the top of the sheet asks Google for each photo at its tile's size, about
 540 px wide on a phone, where the gallery reply's own size is 1024. A full-screen photo loads at
 1280. The image loader gives each photo 45 s, and a photo that still fails, on a slow or dropped
