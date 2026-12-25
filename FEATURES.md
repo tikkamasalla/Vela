@@ -8,6 +8,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - An open vector map from OpenStreetMap with buildings, house numbers, borders, highway shields and
   exit numbers.
 - Pan away from an open place and a pin at the map's edge points back to it; a tap returns there.
+- Road numbers look like the road's own sign in 133 countries: Interstate, US route and state signs,
+  Canada's provinces and maple leaf, France's red, Germany's hexagon, China's green board, Japan's
+  triangle. They are calmer at night and larger in a drive, and the turn card shows the same signs.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.
 - "Place icons on the map" draws businesses and landmarks from Vela data (open data, the default),
@@ -445,7 +448,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   screen and the directions of the next route, instead of a dedication name no sign shows.
 - Street-name callouts where cross streets meet your route, with your turn and exit highlighted.
   Your turn's callout shows the light or stop sign you turn at.
-- The number of the road you are on, as a shield on the route line about every mile.
+- The number of the road you are on, as its sign on the route line about every mile, and now and
+  then the numbers of the roads around.
 - Pause holds the drive with no rerouting, voice or offers, and the map follows you as it does
   with no route. "Pause button on the navigation bar" moves it.
 - An overview button flies out to the rest of the route, and Re-center flies back to the drive. Start and a swipe to a turn
