@@ -94,6 +94,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Photos in a grid by category with a full-screen viewer, and popular times by day and hour.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered. On a phone with no app to dial, Call copies the number and says so.
 - The open place or search comes back after Android ended Vela in the background.
+- Photos by tab and by dish (Latest, Menu, Food and drink), to the end of the gallery, in a viewer to
+  tap, swipe and zoom through, with who took a photo and when. Save one to the phone or share it.
+- Popular times by day and hour.
 - Share sends a Google Maps link, a geo: pin, coordinates or the address, or opens another map app.
 - Share sends a Google Maps link, a geo: pin, coordinates, the plus code or the address, or opens
   another map app.
