@@ -186,6 +186,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - A transit leg's distance follows Settings > Units.
 - Up to four routes with time, distance and traffic. Tap one on the map to switch.
 - A place no road reaches says there is no route, instead of a drive that starts on another continent.
+- Up to four routes with time, distance and traffic. Tap one on the map to switch. A drive that has only one route also asks the open Valhalla router for alternates.
 - "Google-style route picker" (the default) shows one route at a time. Off, a classic panel lists
   them all.
 - Add stops by search, from your lists, on the map or by long-press, and drag to reorder. A stop added from the
