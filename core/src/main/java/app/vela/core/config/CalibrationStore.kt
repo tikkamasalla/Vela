@@ -331,6 +331,10 @@ class CalibrationStore @Inject constructor(
                     val good = given.mapNotNull { app.vela.core.incident.IncidentFeeds.address((it as? JsonPrimitive)?.content) }
                     if (given.isEmpty() || good.isNotEmpty()) id to good else null
                 }?.toMap() ?: d.roadIncidentFeeds,
+                transitAlertFeeds = (o["transitAlertFeeds"] as? JsonObject)?.mapNotNull { (id, v) ->
+                    val url = (v as? JsonPrimitive)?.content?.trim() ?: return@mapNotNull null
+                    if (url.isEmpty() || (url.startsWith("https://") && url.length <= 500 && url.all { it.code in 0x21..0x7E })) id to url else null
+                }?.toMap() ?: d.transitAlertFeeds,
             )
         }.getOrNull()
 

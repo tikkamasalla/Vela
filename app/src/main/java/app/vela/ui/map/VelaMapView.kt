@@ -2877,6 +2877,7 @@ fun VelaMapView(
         runCatching { ensureTransit(style, transitOn, accentMetro, accentTrains) }
     }
     RoadIncidentEffect(styleRef) // road closures, crashes and roadworks (SPEC 4.9a)
+    TransitAlertEffect(styleRef) // the agencies' service alerts on the transit map (SPEC 8)
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect
@@ -4971,6 +4972,12 @@ fun VelaMapView(
                         val id = sign.getStringProperty(RoadIncidentMapLayer.ID_PROP)
                         RoadIncidentsShown.list.value.firstOrNull { it.id == id }
                             ?.let { RoadIncidentsShown.opened.value = it; return@handleTap true }
+                    }
+                    // A service alert's sign (SPEC 8), when it is nearer the finger than the stop beside it.
+                    val alertSign = feats.filter { it.hasProperty(TransitAlertLayer.ID_PROP) }.minByOrNull(::screenDist2)
+                    if (alertSign != null && listOfNotNull(business, gtfsStop).none { screenDist2(it) < screenDist2(alertSign) }) {
+                        val id = alertSign.getStringProperty(TransitAlertLayer.ID_PROP)
+                        TransitAlertsShown.signs.value.firstOrNull { it.id == id }?.let { TransitAlertsShown.opened.value = it; return@handleTap true }
                     }
                     // A bike-share station competes the same way, with the businesses and the stop.
                     val bikeHit = feats.filter { it.hasProperty(BikeShareMapLayer.KEY_PROP) }.minByOrNull(::screenDist2)

@@ -237,6 +237,9 @@ data class Calibration(
     // so a feed that moves or must be left alone is a push, not a release. An empty list turns the
     // feed off; a feed that is not named keeps its compiled addresses.
     val roadIncidentFeeds: Map<String, List<String>> = emptyMap(),
+    // Replacements for the transit alert feeds' addresses (`AlertFeeds`, SPEC 8), by feed id: another
+    // https address, or "" to leave that feed alone.
+    val transitAlertFeeds: Map<String, String> = emptyMap(),
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

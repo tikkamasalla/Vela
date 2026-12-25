@@ -695,6 +695,8 @@ class MapViewModel @Inject constructor(
         viewModelScope, _state,
         app.vela.core.incident.IncidentFetch(http, googleOff = { app.vela.ui.GoogleFree.on.value }),
     )
+    // The transit agencies' service alerts on the map, with the transit lines (SPEC 8).
+    private val transitAlertSigns = TransitAlertSigns(viewModelScope, _state)
     // Bike-share trips beside the bike routes while the Bike tab's chip is on (SPEC 8).
     private val bikeShareTrips = BikeShareTripSearch(http)
     private var bikeShareJob: Job? = null
@@ -1115,6 +1117,7 @@ class MapViewModel @Inject constructor(
         // The streamed speed limit is read through the shared client, counted with the map's own requests.
         app.vela.data.StreamedSpeedLimit.useClient(http)
         app.vela.ui.place.DriveTime.bind(http) { _state.value.myLocation }
+        app.vela.ui.place.StopAlertSource.useClient(http)
         nav.bind()
         ukFuel.bind()
         ptFuel.bind()
@@ -1124,6 +1127,7 @@ class MapViewModel @Inject constructor(
         pruneOldTrips() // saved drives past their days, when that setting is on
         bikeShare.bind()
         roadIncidents.bind()
+        transitAlertSigns.bind()
         // Turning the transit lines on (or off) acts at once, not at the next pan.
         // The open place for Street View to carry (its sheet, and its name in the picture); not the planner's, whose own card opens it.
         viewModelScope.launch {
@@ -11147,6 +11151,7 @@ class MapViewModel @Inject constructor(
         app.vela.ui.place.SafetyNotes.offline.value = off
         SafetyLayerFeed.onViewport(south, west, north, east, zoom, off, _state.value.navigating)
         roadIncidents.onViewport(south, west, north, east, zoom) // + road closures and roadworks, when that layer is on
+        transitAlertSigns.onViewport(south, west, north, east, zoom) // + service alerts, with the transit lines
         refreshImageryYear(south, west, north, east) // + the capture year for the satellite attribution
         refreshSatDeep(south, west, north, east, zoom) // + deep-zoom imagery availability (issue #244)
         // Half-diagonal of the visible box — used to hand the map only the POIs near the view (the

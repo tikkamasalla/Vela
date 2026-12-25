@@ -189,6 +189,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.BikeShareLayer.init(this) // bike-share stations, off by default (SPEC 8)
         app.vela.ui.SeaPref.init(this) // water, wind and UV at a beach (SPEC 5.11)
         app.vela.ui.RoadIncidentsLayer.init(this) // road closures and roadworks, off by default (SPEC 4.9a)
+        app.vela.ui.StopAlertsPref.init(this) // the transit agencies' service alerts (SPEC 8)
         app.vela.ui.BikeShareTrips.init(this) // bike-share trips in transit directions, off by default (SPEC 8)
         app.vela.ui.SatelliteLayer.init(this) // persisted satellite-imagery toggle
         app.vela.ui.LayersButton.init(this) // persisted show/hide of the map layers button
