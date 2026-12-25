@@ -56,7 +56,7 @@ class SettingsReachabilityTest {
         val canonical = HubRows.map { it.section }.toSet() - SettingsSection.NAVIGATION
         val grouped = HubGroups.values.flatten().map { it.section }.toSet()
         // Quick search buttons is opened from Search.
-        val all = setOf(SettingsSection.HUB, SettingsSection.QUICK_CHIPS) + canonical + grouped
+        val all = setOf(SettingsSection.HUB, SettingsSection.QUICK_CHIPS, SettingsSection.TIMELINE) + canonical + grouped
         assertEquals(SettingsSection.entries.toSet(), all)
         for ((group, members) in HubGroups) {
             assertTrue("$group is not a hub row", group in canonical)
