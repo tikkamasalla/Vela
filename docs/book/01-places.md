@@ -99,6 +99,10 @@ The page of a beach, a lake or a marina shows the water temperature, the wind an
 from a model for a cell of water near the place, and the row says how far offshore that is; a lake's from whoever
 measures it in that part of the world. [SPEC 5.11](../../SPEC.md#511-water-wind-and-uv-at-a-beach) names them.
 
+Some kinds of places have a site of their own: ski areas, schools, parks in Africa, clinics in Japan.
+Those are asked only in their country and only for their kind (SPEC 5.18). A church's service times and a
+beach's patrol hours stand on the About tab, under a title that names the site.
+
 ### Route preview and drives
 
 While the route chooser is open the map shows no places: the archive's icons and dots, the
