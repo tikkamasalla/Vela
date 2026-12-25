@@ -2190,6 +2190,7 @@
     <string name="source_commons" translatable="false">Wikimedia Commons</string>
     <string name="source_commons_hint">Sights without any other photo: free pictures, each with its author and license.</string>
     <string name="settings_vehicle_models_credit" translatable="false">3D vehicles: \"SEPTA XD40 With Bike Rack\" by jbbikeco, \"RABe523\" by hotdoghans and \"New York City Subway car Type-R142\" by yarankepang, from Sketchfab, simplified, recolored and with their markings removed, under Creative Commons Attribution 4.0 (CC BY 4.0). The other ones are Vela\'s own.</string>
+    <string name="settings_walker_credit" translatable="false">3D walking person: Male_Adult_01 and Female_Adult_01 with their walk and idle motion, from the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License.</string>
     <string name="place_fuel_updated_today">Updated today</string>
     <string name="place_fuel_updated_yesterday">Updated yesterday</string>
     <plurals name="place_fuel_updated_days">
@@ -2588,10 +2589,15 @@
     <string name="settings_turn_arrows">Turn arrows on the route</string>
     <string name="settings_turn_arrows_hint">Short arrows on the route at the turns ahead while you drive.</string>
     <string name="settings_drive_view_3d">3D drive view</string>
-    <string name="settings_drive_view_3d_hint">Full-height buildings, raised overpasses and a camera that moves in before turns and exits. Uses more battery. The cube button on the map switches it during a drive, and it turns off when the drive ends.</string>
     <string name="nav_exit_tag">Exit %1$s</string> <!-- an exit's number, "Exit 14B" -->
     <string name="settings_scan_intro">3D intro animation</string>
     <string name="settings_scan_intro_hint">When the 3D drive view comes on, a scan runs out from the car and the buildings rise as see-through outlines before the view settles. Tap the map to skip it.</string>
+    <string name="settings_drive_view_3d_hint">Full-height buildings, raised overpasses and a camera that moves in before turns and exits. Uses more battery. The cube button on the map switches it during a drive or a walk, and it turns off when the trip ends.</string>
+    <string name="settings_walker_person">3D walking person</string>
+    <string name="settings_walker_person_hint">On foot, the 3D view shows a person who walks at your speed and stands when you stop. Off keeps the arrow.</string>
+    <string name="settings_walker_male">Man</string>
+    <string name="settings_walker_female">Woman</string>
+    <string name="settings_walker_off">Off</string>
     <string name="nav_view_3d_on">Turn on the 3D view</string>
     <string name="nav_view_3d_off">Turn off the 3D view</string>
     <string name="settings_turn_instruction_text">Written directions on the turn card</string>

@@ -2464,7 +2464,7 @@ fun VelaMapView(
             ),
         )
     }
-    val drive3d = app.vela.ui.DriveView3d.on.value && navMode && navDriveMode && !app.vela.ui.PipMode.active.value
+    val drive3d = app.vela.ui.DriveView3d.on.value && navMode && (navDriveMode || Drive3dState.walking.value) && !app.vela.ui.PipMode.active.value
     // Light or dark matters only to a bubble that shows a light or stop sign (its drawn frame).
     LaunchedEffect(navTurnCallout, styleRef, navMode, navTurnCallout?.control?.let { darkTheme }, drive3d) {
         val style = styleRef ?: return@LaunchedEffect
@@ -6869,13 +6869,20 @@ fun VelaMapView(
     val walkDot = navWalkMode && navMode
     LaunchedEffect(puckImgKey, walkDot, styleRef) { styleRef?.let { st -> runCatching { st.addImage(NAV_PUCK_IMG, if (walkDot) WalkView.bitmap(density.density) else navPuckBitmap()) } } }
     // The arrow is a car in the 3D drive view; an icon the user picked stays.
-    val car3d = drive3d && app.vela.ui.PuckStyle.shape.value == app.vela.ui.PuckStyle.SHAPE_ARROW
+    val car3d = drive3d && navDriveMode && app.vela.ui.PuckStyle.shape.value == app.vela.ui.PuckStyle.SHAPE_ARROW
     val puckMesh = if (puckOverlayOn.value && !walkDot) remember(app.vela.ui.PuckStyle.key(), car3d) {
         if (car3d) PuckModels.driveCar() else PuckModels.forShape(app.vela.ui.PuckStyle.shape.value, app.vela.ui.PuckStyle.carColor.value)
     } else null
     CyberFocusOverlay(Modifier.matchParentSize(), mapRef) // empty unless a bus or train is picked in the Cyber style (SPEC 8)
+    // On foot the 3D view has a person walking at the walker's own speed (SPEC 4.7c).
+    val person3d = puckOverlayOn.value && drive3d && !navDriveMode && app.vela.ui.map.walker.WalkerOverlay(
+        puckOverlayX, puckOverlayY, puckOverlayRot, puckOverlayTilt,
+        scale = { mapRef?.cameraPosition?.zoom?.let { Math.pow(2.0, it - (DriveCamera3d.WALK_ZOOM - 0.5)).toFloat() } ?: 1f }, speedMps = { navPuck.speed }, dark = darkTheme,
+    )
     val detailedCar = if (puckOverlayOn.value) app.vela.ui.PuckStyle.detailedCar(app.vela.ui.PuckStyle.shape.value) else null
-    if (detailedCar != null && app.vela.ui.map.car.DetailedCarOverlay(
+    if (person3d) {
+        // drawn above
+    } else if (detailedCar != null && app.vela.ui.map.car.DetailedCarOverlay(
             detailedCar, app.vela.ui.map.car.CarPaint.of(app.vela.ui.PuckStyle.carColor.value), puckOverlayX, puckOverlayY, puckOverlayRot, puckOverlayTilt,
             (202 * app.vela.ui.PuckStyle.phoneScale()).toInt(), darkTheme,
         )

@@ -665,6 +665,9 @@ It opens with a scan: a ring of light runs out from the car and the buildings ri
 outlines stand exactly where the map's own buildings come back, so nothing jumps at the end. A tap skips it, and a
 switch in Settings leaves it out.
 
+On foot the camera comes down behind a person instead of a car. The motion is one recorded walk cycle that covers 1.27 m, played
+as fast as you move, which is what keeps the feet from sliding over the pavement; below a stroll it blends into standing still.
+
 ### What the map hides
 
 In a drive, place icons are cut to fuel ([chapter 1](01-places.md)), and the basemap's street
