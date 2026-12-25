@@ -2658,6 +2658,8 @@ fun VelaMapView(
             }
         }
     }
+    } // MapLayerEffects
+    @Composable @DoNotInline fun PlaceAndOverlayEffects() {
     RoadSignEffect(styleRef, navShields.takeIf { navMode }.orEmpty(), drive = driveLive && navDriveMode, route = !navMode && routePolyline.size >= 2, overview = inNavOverview)
     LaunchedEffect(hideCivic, styleRef) {
         placesHideCivic = hideCivic
@@ -3348,8 +3350,9 @@ fun VelaMapView(
         }
     }
 
-    } // MapLayerEffects
+    } // PlaceAndOverlayEffects
     MapLayerEffects()
+    PlaceAndOverlayEffects()
 
     // Free-drive follow (no route open, driveFollowing on): a per-frame ticker that does for
     // browsing what the nav ticker does for navigating - it OWNS the location source so the
@@ -4208,15 +4211,7 @@ fun VelaMapView(
                 navPuck.smoothWin = if (navPuck.smoothWin.isNaN()) winTarget
                     else navPuck.smoothWin + (winTarget - navPuck.smoothWin) * (1f - kotlin.math.exp(-dtEase / PUCK_WIN_TAU_S))
                 val win = navPuck.smoothWin
-                var sLat = 0.0
-                var sLng = 0.0
-                for (k in 0 until PUCK_SMOOTH_SAMPLES) {
-                    val off = -win + 2.0 * win * k / (PUCK_SMOOTH_SAMPLES - 1)
-                    val (sp, _) = pointAtMeters(routePolyline, routeCum, navPuck.progressM + off)
-                    sLat += sp.lat
-                    sLng += sp.lng
-                }
-                val pt = LatLng(sLat / PUCK_SMOOTH_SAMPLES, sLng / PUCK_SMOOTH_SAMPLES)
+                val pt = pointAveraged(routePolyline, routeCum, navPuck.progressM, win)
                 // Heading from the window ENDS, not the local segment: the segment bearing steps
                 // at every vertex and the temporal smoothing only softened the step - the chord
                 // across the window barely moves on a straight road with kinked geometry. The
@@ -4227,26 +4222,12 @@ fun VelaMapView(
                 // side, which starts it turning where the car does; and it is taken HEAD_LEAD_S ahead
                 // of the puck, the time the drawn heading's ease below takes to land.
                 val tuneNow = android.os.SystemClock.elapsedRealtime()
-                if (tuneNow - navPuck.headTuneAtMs > 2_000L) {
-                    navPuck.headTuneAtMs = tuneNow
-                    navPuck.headWinMin = app.vela.ui.AppTune.value("headWinMin", HEAD_WIN_MIN_M).coerceIn(0.0, 40.0)
-                    navPuck.headLeadS = app.vela.ui.AppTune.value("headLeadS", HEAD_LEAD_S).coerceIn(0.0, 2.0)
-                    navPuck.camLeadS = app.vela.ui.AppTune.value("camLeadS", CAM_LEAD_S).coerceIn(0.0, 2.0)
-                    navPuck.gyroCourseOn = app.vela.ui.AppTune.value("gyroCourse", 1.0) >= 0.5
-                }
+                navPuck.readHeadTuning(tuneNow)
                 val headWin = maxOf(win, navPuck.headWinMin)
                 val headM = puckM + navPuck.speed * navPuck.headLeadS
-                val (wA, _) = pointAtMeters(puckLine, puckCum, headM - headWin)
-                val (wB, _) = pointAtMeters(puckLine, puckCum, headM + headWin)
-                val chordBrg = if (kotlin.math.abs(wA.lat - wB.lat) + kotlin.math.abs(wA.lng - wB.lng) < 1e-7) segBrg
-                    else bearingDeg(wA, wB)
+                val chordBrg = chordDeg(puckLine, puckCum, headM, headWin).let { if (it.isNaN()) segBrg else it }
                 // The camera's own ease trails a turn by about CAM_LEAD_S, so it aims that much further on.
-                navPuck.camChord = if (navPuck.camLeadS <= 0.0) Float.NaN else {
-                    val camM = headM + navPuck.speed * navPuck.camLeadS
-                    val (cA, _) = pointAtMeters(puckLine, puckCum, camM - headWin)
-                    val (cB, _) = pointAtMeters(puckLine, puckCum, camM + headWin)
-                    if (kotlin.math.abs(cA.lat - cB.lat) + kotlin.math.abs(cA.lng - cB.lng) < 1e-7) Float.NaN else bearingDeg(cA, cB)
-                }
+                navPuck.camChord = if (navPuck.camLeadS <= 0.0) Float.NaN else chordDeg(puckLine, puckCum, headM + navPuck.speed * navPuck.camLeadS, headWin)
                 // GYROSCOPE MODE (GyroTurn, Settings > Diagnostics): the arrow turns at the rate the
                 // phone measures the car turning, held to the road's bearing AT the arrow (no
                 // look-ahead), and the camera leads it only by that measured rate. The chord above
@@ -4255,11 +4236,8 @@ fun VelaMapView(
                 if (gyroRate != null) {
                     // Switched on mid-drive, or a reading back after a gap: start from what is drawn.
                     if (navPuck.gyro.heading.isNaN() && !navPuck.displayBearing.isNaN()) navPuck.gyro.seed(navPuck.displayBearing.toDouble())
-                    val (rA, _) = pointAtMeters(puckLine, puckCum, puckM - headWin)
-                    val (rB, _) = pointAtMeters(puckLine, puckCum, puckM + headWin)
                     val refBrg = if (!navPuck.holdDeg.isNaN()) navPuck.holdDeg // held at a corner (above): the road it is on
-                        else if (kotlin.math.abs(rA.lat - rB.lat) + kotlin.math.abs(rA.lng - rB.lng) < 1e-7) segBrg.toDouble()
-                        else bearingDeg(rA, rB).toDouble()
+                        else chordDeg(puckLine, puckCum, puckM, headWin).let { if (it.isNaN()) segBrg.toDouble() else it.toDouble() }
                     // Held to the directions the route takes around the arrow, so a wobbling mount
                     // cannot turn it on a straight.
                     val env = navPuck.gyroEnv
@@ -11876,6 +11854,37 @@ private fun streetNamesNear(map: MapLibreMap, center: LatLng, radiusM: Double): 
         latin?.let { out += it }
     }
     return out.toList()
+}
+
+// Out of the drive's frame loop for its method size: ART compiles no method over 10,000 code units (SPEC 15, Method size).
+
+/** The line's points [win] meters either side of [atM], averaged: the drawn arrow's place. */
+private fun pointAveraged(poly: List<LatLng>, cum: DoubleArray, atM: Double, win: Double): LatLng {
+    var lat = 0.0
+    var lng = 0.0
+    for (k in 0 until PUCK_SMOOTH_SAMPLES) {
+        val p = pointAtMeters(poly, cum, atM - win + 2.0 * win * k / (PUCK_SMOOTH_SAMPLES - 1)).first
+        lat += p.lat
+        lng += p.lng
+    }
+    return LatLng(lat / PUCK_SMOOTH_SAMPLES, lng / PUCK_SMOOTH_SAMPLES)
+}
+
+/** The bearing of the chord [half] meters either side of [atM]; NaN where its ends coincide (a degenerate route edge). */
+private fun chordDeg(line: List<LatLng>, cum: DoubleArray, atM: Double, half: Double): Float {
+    val a = pointAtMeters(line, cum, atM - half).first
+    val b = pointAtMeters(line, cum, atM + half).first
+    return if (kotlin.math.abs(a.lat - b.lat) + kotlin.math.abs(a.lng - b.lng) < 1e-7) Float.NaN else bearingDeg(a, b)
+}
+
+/** The dials of the arrow's heading, read every two seconds. */
+private fun NavPuck.readHeadTuning(now: Long) {
+    if (now - headTuneAtMs <= 2_000L) return
+    headTuneAtMs = now
+    headWinMin = app.vela.ui.AppTune.value("headWinMin", HEAD_WIN_MIN_M).coerceIn(0.0, 40.0)
+    headLeadS = app.vela.ui.AppTune.value("headLeadS", HEAD_LEAD_S).coerceIn(0.0, 2.0)
+    camLeadS = app.vela.ui.AppTune.value("camLeadS", CAM_LEAD_S).coerceIn(0.0, 2.0)
+    gyroCourseOn = app.vela.ui.AppTune.value("gyroCourse", 1.0) >= 0.5
 }
 
 private fun bearingDeg(a: LatLng, b: LatLng): Float {
