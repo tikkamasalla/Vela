@@ -15990,10 +15990,10 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `arriveOnLine` | 1 | switch | remote+adb | `NavEngine.kt` | the straight-line arrivals wait for a car on a line that still turns before its end (`arriveDetourM`, `arriveNearM`, `arriveOffLineM`); 0 off |
 | `bikeShareGroupsMin` | 10 | 5 to 120 | remote+adb | `OpenServiceDials.kt` | how long the bike-share systems found around the view or a trip are kept |
 | `bikeShareRefreshSec` | 60 | 30 to 600 | remote+adb | `OpenServiceDials.kt` | how often the bike-share stations around the view are asked again |
-| `bingStreetOff` | 0 | switch | remote+adb | `BingStreetside.kt` | no request to Bing for street pictures (10.7) |
+| `bingEtaOff` | 0 | switch | remote+adb | `RouteListTraffic.kt` | 1 stops live driving time requests to Bing when Google is off (4.2) |
 | `bingPlacesOff` | 0 | switch | remote+adb | `BingPlaces.kt` | no request to Bing for missing place details (5.9) |
 | `bingPlacesPauseMin` | 30 | 5 to 1440 | remote+adb | `BingPlaces.kt` | minutes without a request to Bing after it refused one |
-| `bingEtaOff` | 0 | switch | remote+adb | `RouteListTraffic.kt` | 1 stops live driving time requests to Bing when Google is off (4.2) |
+| `bingStreetOff` | 0 | switch | remote+adb | `BingStreetside.kt` | no request to Bing for street pictures (10.7) |
 | `bridgeLongerM` | 300 (`RouteBridge.LONGER_M`) | 0 to 3000 | remote+adb | `RouteBridge.kt` | meters past `bridgeLongerPct` the bridged route to the next stop or the end may run longer than the open router's own; longer, the full reroute is asked (4.6, Rerouting) |
 | `bridgeLongerPct` | 5 (`RouteBridge.LONGER_PCT`) | 0 to 50 | remote+adb | `RouteBridge.kt` | percent the bridged route may run longer than the open router's own, plus `bridgeLongerM` |
 | `bridgeMaxSpeedMs` | 8 (`RouteBridge.MAX_SPEED_MPS`) | 0 to 30 | remote+adb | `RouteBridge.kt` | a reroute is bridged only from a car under this speed, m/s |
