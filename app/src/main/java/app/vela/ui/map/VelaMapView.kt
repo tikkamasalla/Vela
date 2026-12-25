@@ -2976,7 +2976,7 @@ fun VelaMapView(
         routePolyline, progressM = { navPuck.progressM }, following = { navFollowingHolder.value },
     )
     // Switched mid-drive, the view takes its own angle and zoom, not the ones set by hand before.
-    LaunchedEffect(drive3d) { navUserTilt[0] = Double.NaN; navUserZoom[0] = Double.NaN }
+    LaunchedEffect(drive3d) { navUserZoom[0] = Double.NaN }
     LaunchedEffect(shapeDraft, drawDots, styleRef) {
         val style = styleRef ?: return@LaunchedEffect
         runCatching { ensureShapeDraft(style, shapeDraft, drawDots.orEmpty()) }.onFailure { android.util.Log.w("VelaShapes", "draft: ${it.message}") }

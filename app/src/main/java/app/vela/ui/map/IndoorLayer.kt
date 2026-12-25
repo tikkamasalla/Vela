@@ -262,7 +262,7 @@ internal object IndoorLayer {
     /** Adds the source and the layers for [json] (idempotent: the previous venue is removed first). */
     fun apply(context: Context, style: Style, json: String, dark: Boolean, level: String?) {
         clear(style)
-        PoiIcons.addTo(context, style)
+        PoiIcons.addTo(context, style, dark)
         ensureIcons(style, dark)
         val kept = style.getSourceAs<GeoJsonSource>(SRC)
         if (kept != null) kept.setGeoJson(json) else style.addSource(GeoJsonSource(SRC, json))
