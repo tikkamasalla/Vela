@@ -733,7 +733,10 @@ class MapViewModel @Inject constructor(
         }
         loadAmbientCacheFromDisk() // ambient LRU survives restarts (paint-then-refine)
         warmWebViewsWhenQuiet() // boot the WebView ENGINE at a quiet moment (no Google page), not at the first place tap
-        app.vela.ui.place.PhotoTabs.attach(app.vela.core.data.google.PhotoTabRepository(dataSource))
+        app.vela.ui.place.PhotoTabs.attach(
+            app.vela.core.data.google.PhotoTabRepository(dataSource),
+            app.vela.core.placedata.MenuSources(app.vela.core.placedata.MenuSources.http(http)),
+        )
         // A reviewer's photos carry their name into the photo viewer.
         viewModelScope.launch { _state.map { it.reviews }.distinctUntilChanged { x, y -> x === y }.collect { PhotoCredits.addReviews(it) } }
         loadOpenPlaceLinks() // Overture -> Google links remembered from earlier sessions
@@ -5322,7 +5325,9 @@ class MapViewModel @Inject constructor(
         // 2026-09-23: the editorial blurb and owner description used to be required too, and most
         // businesses have no owner description, so this hidden page loaded on nearly every tap.
         // The search reply already carries both when Google has them.
-        val complete = p.popularTimes != null && p.reviewCount != null && !p.address.isNullOrBlank() && p.hours.size >= 2
+        // A food place's text menu comes only in the details reply, so one without a menu is not complete.
+        val wantsMenu = p.menu.isEmpty() && app.vela.ui.map.PoiIcons.groupFor(p) == "food"
+        val complete = p.popularTimes != null && p.reviewCount != null && !p.address.isNullOrBlank() && p.hours.size >= 2 && !wantsMenu
         if (complete) { if (p.isListing()) app.vela.ui.PopularTimesHint.answered(true); thumbPano(p); loadLiveBarOnly(p); return }
         _state.update { if (it.selected?.id == p.id) it.copy(loadingDetails = true) else it }
         // The gray bars end after [GRAY_BARS_MAX_MS]: the retries and the page can take far longer, and
@@ -5368,6 +5373,11 @@ class MapViewModel @Inject constructor(
                 focused = focusedSearch()?.also { mergeDetails(p, it) } ?: focused
             }
             val native = focused?.takeIf { complete(it) }
+            // The results row's Menu button asked for a menu and the details brought none: look through the photos.
+            if (menuWantedFor == p.featureId && menuWantedFor != null) {
+                val sel = _state.value.selected
+                if (sel?.featureId == p.featureId && sel?.menu.isNullOrEmpty() && !app.vela.ui.place.PhotoTabs.allowed()) loadPhotoCategories() else menuWantedFor = null
+            }
             android.util.Log.i("VelaPlaceLoad", "details: missing $missing; ${when { cachedDetails != null -> "cache"; native != null -> "plain search${if (native.popularTimes == null) " (no popular times at this place)" else ""}"; else -> "details page" }}${(cachedDetails ?: focused)?.atThisPlace?.size?.takeIf { it > 0 }?.let { "; $it at this place" } ?: ""}")
             // The details PAGE is a hidden WebView: its boot alone held the main thread 757 ms on a
             // 4a right after Start (a drive started from the sheet, Perfetto 2026-09-28). Not while
@@ -5487,6 +5497,8 @@ class MapViewModel @Inject constructor(
                     category = sel.category ?: d.category,
                     temporarilyClosed = sel.temporarilyClosed || d.temporarilyClosed,
                     actions = sel.actions.ifEmpty { d.actions },
+                    menu = sel.menu.ifEmpty { d.menu },
+                    menuHighlights = sel.menuHighlights.ifEmpty { d.menuHighlights },
                 ),
                 // An address's own reply lists the businesses at it ("At this place"), ahead of
                 // the search rows already shown there.
@@ -5770,7 +5782,22 @@ class MapViewModel @Inject constructor(
                     morePhotosFor = if (!full && gallery.size >= FIRST_PHOTOS) fid else null,
                 ) else st
             }
+            if (full && menuWantedFor == fid) {
+                menuWantedFor = null
+                val sel = _state.value.selected
+                if (sel?.featureId == fid && sel.menu.isEmpty() && !app.vela.ui.place.hasMenuPhotos(sel)) flashStatus(appContext.getString(R.string.place_no_menu))
+            }
         }
+    }
+
+    /** The feature id whose menu a results row's Menu button asked for ([openMenu]). */
+    @Volatile private var menuWantedFor: String? = null
+
+    /** A results row's Menu button: opens the place on its Menu tab. When its details bring no text menu and Google's
+     *  photo tabs are not to be asked, the gallery is walked for menu photos, and a notice says so when there are none. */
+    fun openMenu(place: Place) {
+        menuWantedFor = place.featureId.takeIf { place.menu.isEmpty() && !app.vela.ui.place.hasMenuPhotos(place) }
+        selectPlace(place)
     }
 
     // PER-PLACE CACHE (2026-09-23): reopening a place within a few hours costs Google nothing.

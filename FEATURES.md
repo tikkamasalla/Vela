@@ -102,6 +102,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Photos in a grid by category with a full-screen viewer.
 - Popular times by day and hour, how busy the place is right now ("Busier than usual"), and how long
   people usually stay.
+- A restaurant's menu as text by section with prices, its menu photos and popular dishes, and what people
+  pay per person.
 - Share sends a Google Maps link, a geo: pin, coordinates or the address, or opens another map app.
 - Share sends a Google Maps link, a geo: pin, coordinates, the plus code or the address, or opens
   another map app.

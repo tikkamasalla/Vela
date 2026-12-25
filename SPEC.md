@@ -424,6 +424,8 @@ Results are at `root[64][i]`, and each entry's place node is `[1]`. The keys are
 | `region` | `[1][243]` | the place's country, two letters; absent on a business that hides its address |
 | `actions` | `[1][75][0]` | every button Google lists (reserve, order, book), up to three: type `[0]`, partners `[2]`, label `[5][0]`, link `[5][1][2][0]`, short label `[5][10]` (`PlaceAction`, `SearchParser.parseActions`) |
 | `actionLabel`, `actionUrl` | `[1][75][0][0][5][0]`, `[1][75][0][0][5][1][2][0]` | the first of them, for a reply whose list does not read |
+| `menus` | `[1][125][0]` | the listing's text menus: sections `[1]`, title `[0][0]`, items `[1][0]` with name, description and price |
+| `menuHighlights` | `[1][120][4][0][1]` | the dishes marked popular: name `[4]`, photo `[6][0][6][0]` |
 | `featureId` | `[1][10]` | `0xHIGH:0xLOW` |
 | `placeId` | `[1][78]` | |
 | `photos` | `[1][72][0]` | FIFE URL at `[i][6][0]`, resized with `=w500-h350`. Landmark extras at `[1][204][0][i][1][2][0][0]` (compiled) |
@@ -1016,7 +1018,7 @@ rows; the data row is `["wrb.fr","<id>","<payload JSON string>",...]`.
 | Payload | `[0]` photos, `[5]` next cursor. `[1]` is not the photo total and is not read | `[1]` next-page token, `[2]` reviews, `[5]` true at the end of the list |
 | Entry | URL `[6][0]` (`googleusercontent` only, resized to `=w1024-h768`), date `[21][6][8]` = `[year, month, day, hour]` | under `[i][0]`: author `[1][4][5][0]`, avatar `[1][4][5][1]`, relative time `[1][6]`, stars `[2][0][0]`, text `[2][15][0][0]`, photos `[2][2][k][1][6][0]` |
 
-The photo RPC tags no category, so the Menu tab comes only from the page walk.
+The photo RPC tags no category, so the Menu tab's photos come from Search's photo browser, else from the page walk.
 
 The `qv9Egd` feed stays off (`nativeReviewFeed` 0). Google limits a new anonymous session to five
 reviews with no paging. A full session answers a native request with an empty list and `[6] =
@@ -1285,6 +1287,31 @@ the page fills it after load, and a small stub sits beside it.
   food place walks the page for them once (`loadPhotoCategories`). Once the row has scrolled under the tabs, a
   small copy of it stays there (`PhotosTabPin`). The grid runs nearly to the edges with only its two top corners
   round. "Latest" carries the age of its newest photo. There is no "Add a photo": it needs an account.
+- Menu tab (`MenuTab.kt`), right after Overview: chips (View menu, Highlights, each section), the photos of
+  Google's Menu tab in a row, 20 more as it scrolls, the popular dishes as tiles, then the menu as text by
+  section with its prices, a long section folded after 8 items. A menu written per weekday ("Tuesday
+  Menu") starts with today's on the place's clock, the days before it follow at the end (`menuFromToday`). While the page scrolls the chips stay under
+  the tab row and mark the section on screen (`SectionPin`). The text is the listing's own menu
+  (`paths.menus`, `paths.menuHighlights`, which only the details reply has, so a food place without a menu
+  asks for its details), else one request when the tab opens (`placeMenu`, `placeMenuProto`, none with "Use
+  less data"). The tab is there when a food place has any of these (`menuPlaceServesFood`,
+  `menuTabHasContent`): a grocery store needs Google's own Menu tab, and a gas station's or a pharmacy's
+  photos are no menu. When Google's photo tabs fail, the page walk's menu photos stand in.
+  A long menu has 900 items: its sections and their chips are composed a few with every frame
+  (`menuSectionsNext`, `MENU_CHIPS_STEP`), since all at once held the change of tabs for seconds. The dish
+  cards stand two to a row, 8 dp from the edges and from each other, and a 10 dp band parts the sections.
+  The section chips are 32 dp high with no fill but the chosen one's, over a line, and look the same pinned.
+  On Overview the price row and the menu's link are one card group, and "See the menu" shows only with a tab.
+- Overview shows the menu too, after popular times (`OverviewMenu`): the first menu photo, up to eight
+  dishes, "See the menu", and what people pay per person with the number of answers and, on a tap, how
+  they split. That price comes from the Search page read for popular times.
+- With "Use Vela without Google" the menu comes from Wolt or from the restaurant's own website
+  (`MenuSources`): Wolt's feed of the area (one request per 2 km, kept 12 hours, not on a phone with
+  little memory) is matched by name within 150 m and gives the whole menu with prices; else one request to
+  the website finds its menu page or PDF, and the tab links to it. Not with "Use less data", and no link
+  with "Hide website & external links".
+- A results row's Menu button shows for every food place (`menuButtonShown`), without Google only when the
+  area's feed has the place, and opens the page on its Menu tab.
 - The photo viewer (`PhotoViewer.kt`): a tap changes to the next photo at once, a swipe follows the
   finger, a pinch zooms about the fingers up to 5 times and the pan stays inside the photo, a tap on a
   zoomed photo zooms out, a pull down closes it, and left and right page on a keypad. It fades in where it is (70 ms), and closing goes to
@@ -13586,7 +13613,7 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
   `streetViewThumbUrl` (`{PANOID} {YAW}`), `trafficTileUrl` and `satelliteTileUrl` (`{z} {x} {y}`, filled by
   MapLibre), `transitPageUrl` (`{ORIGIN} {DESTINATION} {DATA} {HL}`), `placePageUrl`
   (`{CID} {HL}`), `cidPageUrl` (`{CID}`), `homeWarmUrl`, `photoWarmUrl`, `myMapsKmlUrl` and
-  `myMapsViewerUrl` (`{MID}`), `photoTabsUrl` (`{REQPLD}`), `photoTabsProto` (`{FID}`),
+  `myMapsViewerUrl` (`{MID}`), `photoTabsUrl` (`{REQPLD}`), `photoTabsProto` and `placeMenuProto` (`{FID}`),
   `searchPhotosProto` (`{FID} {TOKEN} {FILTER}`). `searchPhotosUrl` has none. A pushed template that lacks one of its placeholders
   `myMapsViewerUrl` (`{MID}`), `translateUrl` (`{TO}`). `bingTranslatePath` (`{IG}` `{IID}`) is a path,
   and its host is compiled in. A pushed template that lacks one of its placeholders
