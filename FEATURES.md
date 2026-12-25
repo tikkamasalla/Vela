@@ -99,6 +99,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Popular times by day and hour.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
+- Photos in a grid by category with a full-screen viewer.
+- Popular times by day and hour, how busy the place is right now ("Busier than usual"), and how long
+  people usually stay.
 - Share sends a Google Maps link, a geo: pin, coordinates or the address, or opens another map app.
 - Share sends a Google Maps link, a geo: pin, coordinates, the plus code or the address, or opens
   another map app.
@@ -792,5 +795,4 @@ These need a Google sign-in or a Vela server, and Vela has neither.
 - Contributing reviews, photos or map edits.
 - Live location sharing and shared arrival times.
 - A timeline of where you have been.
-- Live busyness. Popular times shows the typical week.
 - Syncing saved places between devices through an account.
