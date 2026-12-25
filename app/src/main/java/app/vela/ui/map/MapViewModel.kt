@@ -594,7 +594,6 @@ class MapViewModel @Inject constructor(
         d.view
     }
 
-    init { otherSites.follow(viewModelScope, state) } // what Google lacks of the open place (SPEC 5.15)
 
     /** The page of an open city, region or country (SPEC 5.13). */
     private val areaPage = AreaSheetControl(
@@ -1935,11 +1934,12 @@ class MapViewModel @Inject constructor(
             // Google refusing search (`SearchRefusal`): the open search answers, as with Google off,
             // for as long as `openSearchWaitMs` allows.
             var openRows = app.vela.ui.GoogleFree.on.value
-            suspend fun open() = app.vela.data.OpenSearchWait.places(dataSource, term, near, rankBias(near)).also { openRows = true }
+            suspend fun open() = app.vela.data.OpenSearchWait.places(dataSource, term, near, rankBias(near), withBackup = false).also { openRows = true }
+            var google = false
             val res = runCatching {
                 if (autoAsked.exceptionOrNull() is app.vela.core.data.google.GoogleRefusedException) open()
                 else try {
-                    dataSource.search(term, near, spanM0, rankFrom = rankBias(near)).places
+                    dataSource.search(term, near, spanM0, rankFrom = rankBias(near)).places.also { google = it.isNotEmpty() && !app.vela.ui.GoogleFree.on.value }
                 } catch (e: app.vela.core.data.google.GoogleRefusedException) {
                     open()
                 }
@@ -1995,8 +1995,17 @@ class MapViewModel @Inject constructor(
                     nameLocKey(it) in localNameLoc || (it.featureId != null && it.featureId in localFids)
                 }
                 _state.update { it.copy(suggestions = deduped.take(8), querySuggestions = emptyList()) }
+                if (!google) appendBackup(term, near)
             }
         }
+    }
+
+    /** ArcGIS's rows below what is on screen for [term], when Google gave none (SPEC 5.17). Nothing shown moves. */
+    private suspend fun appendBackup(term: String, near: LatLng?) {
+        val own = _state.value.localSuggestions.mapNotNull { it.place }
+        val more = app.vela.core.source.SearchSources.new(otherSites.typed(term, near), own)
+        if (more.isEmpty() || _state.value.query.trim() != term) return
+        _state.update { it.copy(suggestions = (it.suggestions + app.vela.core.source.SearchSources.new(more, it.suggestions)).take(8)) }
     }
 
     /** The search box takes this text without searching: the arrow on a suggestion row (Google's
@@ -3931,7 +3940,7 @@ class MapViewModel @Inject constructor(
                     // Online SUCCEEDED but found nothing. Don't leave a blank screen (the "POI list just
                     // isn't showing up" report): try the on-device OSM index (it may hold a small local
                     // place Google misses), and if that's empty too, say "No results" plainly.
-                    val offline = offlineSearch(plain ?: q, near)
+                    val offline = offlineSearch(plain ?: q, near).ifEmpty { if (refused || google == null) emptyList() else otherSites.found(plain ?: q, near) }
                     _state.update {
                         if (offline.isNotEmpty())
                             it.copy(results = shownFromYou(it, offline), selected = if (it.pickingOrigin || it.pickingDest || it.pickingStop) it.selected else null, status = null, searching = false, offline = false)
@@ -3953,7 +3962,7 @@ class MapViewModel @Inject constructor(
                 if (soonFor != null) _state.update { it.copy(openNowAuto = null) }
                 // Network/Google failure → fall back to the offline OSM index (POIs + address geocode, same
                 // as the straight-offline branch so an address still resolves when the scrape times out).
-                val offline = offlineSearch(q, near)
+                val offline = offlineSearch(q, near).ifEmpty { if (isConnectivityError(e)) emptyList() else otherSites.found(q, near) }
                 if (offline.isNotEmpty()) {
                     _state.update { it.copy(results = shownFromYou(it, offline), selected = if (it.pickingOrigin || it.pickingDest || it.pickingStop) it.selected else null, status = null, searching = false) }
                 } else if (isConnectivityError(e)) {
@@ -3984,6 +3993,13 @@ class MapViewModel @Inject constructor(
 
     /** For streamed archive reads: bounded, so a stalled range never holds a search up for long. */
     private val archiveHttp by lazy { http.newBuilder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build() }
+
+    /** The rows of the places archive on [p]'s own tile and the eight around it, for its opening hours (SPEC 5.17). */
+    private suspend fun archiveTwins(p: Place): List<Place> = withContext(Dispatchers.IO) {
+        app.vela.offline.PlacesArchiveSearch.around(placesStore, archiveHttp, p.name, p.location, stream = true, rings = 1)
+    }
+
+    init { otherSites.follow(viewModelScope, state, ::archiveTwins) } // what Google lacks of the open place (SPEC 5.15)
 
     /** The open search ([MapDataSource.searchOpen], Photon) beside Vela's own places data: a search
      *  with Google off, and one Google refuses (SPEC 5.6). Photon is waited for only as long as

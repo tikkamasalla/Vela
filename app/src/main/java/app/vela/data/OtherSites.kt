@@ -4,25 +4,33 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import app.vela.R
 import app.vela.core.data.LowDataMode
 import app.vela.core.model.AboutSection
+import app.vela.core.data.OfflineRank
+import app.vela.core.model.LatLng
 import app.vela.core.model.Place
 import app.vela.core.model.Review
 import app.vela.core.source.LiveSources
 import app.vela.core.source.PlaceSources
+import app.vela.core.source.SearchSources
 import app.vela.core.source.SourceAsk
+import app.vela.core.source.SourceHit
 import app.vela.core.source.SourceLog
+import app.vela.core.source.SourceMatch
 import app.vela.core.source.SourceNeed
 import app.vela.core.source.SourcePlace
 import app.vela.core.source.street
 import app.vela.core.source.SourceWeek
+import app.vela.core.source.closedBy
 import app.vela.core.source.week
 import app.vela.ui.GoogleFree
 import app.vela.ui.LoadPhotos
 import app.vela.ui.PhotosOnTap
 import app.vela.ui.ShowReviews
 import app.vela.ui.map.MapUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -74,6 +82,13 @@ object OtherSiteSwitches {
         OtherSite("masstimes", R.string.source_masstimes, R.string.source_masstimes_hint),
         OtherSite("beachsafe", R.string.source_beachsafe, R.string.source_beachsafe_hint),
         OtherSite("commons", R.string.source_commons, R.string.source_commons_hint),
+        OtherSite("arcgis", R.string.source_arcgis, R.string.source_arcgis_hint),
+        OtherSite("gelbeseiten", R.string.source_gelbeseiten, R.string.source_gelbeseiten_hint),
+        OtherSite("yellowpages", R.string.source_yellowpages, R.string.source_yellowpages_hint),
+        OtherSite("localch", R.string.source_localch, R.string.source_localch_hint),
+        OtherSite("openingstijden", R.string.source_openingstijden, R.string.source_openingstijden_hint),
+        OtherSite("registerus", R.string.source_registerus, R.string.source_registerus_hint),
+        OtherSite("registerca", R.string.source_registerca, R.string.source_registerca_hint),
     )
 
     /** The sites with live numbers (SPEC 5.16), under "Live numbers". Yandex Maps' busy hours go with its switch above. */
@@ -144,7 +159,7 @@ object OtherSiteSwitches {
  * places, where these values would pass for Google's. The sheet draws [filled], and a value Google gives later wins by itself.
  */
 object OtherSiteInfo {
-    data class Shown(val placeId: String, val details: List<SourcePlace> = emptyList(), val reviews: List<SourcePlace> = emptyList(), val week: SourceWeek? = null)
+    data class Shown(val placeId: String, val details: List<SourcePlace> = emptyList(), val reviews: List<SourcePlace> = emptyList(), val week: SourceWeek? = null, val closedBy: String? = null)
 
     /** What the sheet shows that is not the place's own, and from whom: "rating" to "KAYAK". */
     class Filled(val place: Place, val credits: Map<String, String>)
@@ -169,8 +184,16 @@ object OtherSiteInfo {
     @Composable
     fun filled(place: Place): Filled {
         val shown = of(place.id)
-        return remember(place, shown) { if (shown == null) Filled(place, emptyMap()) else fill(place, shown, System.currentTimeMillis()) }
+        val gone = stringResource(R.string.place_maybe_closed)
+        return remember(place, shown) {
+            if (shown == null) return@remember Filled(place, emptyMap())
+            val f = fill(place, shown, System.currentTimeMillis())
+            // Only a hint, and only where nothing at all says when or whether the place is open.
+            if (shown.closedBy == null || !unknownOpen(f.place)) f else Filled(f.place.copy(statusText = gone.format(shown.closedBy)), f.credits)
+        }
     }
+
+    internal fun unknownOpen(p: Place): Boolean = p.hours.isEmpty() && p.statusText.isNullOrBlank() && p.openNow == null && !p.permanentlyClosed && !p.temporarilyClosed
 
     /** [p] with what it lacks out of [shown]. Nothing [p] has is touched. */
     internal fun fill(p: Place, shown: Shown, nowMs: Long = 0L): Filled {
@@ -215,14 +238,31 @@ object OtherSiteInfo {
  * with it. Nothing waits for it: an answer that never comes leaves no trace on the page.
  */
 @Singleton
-class OtherSites @Inject constructor(private val places: PlaceSources, private val live: LiveSources) {
+class OtherSites @Inject constructor(private val places: PlaceSources, private val live: LiveSources, private val search: SearchSources) {
+    private var ownMap: suspend (Place) -> List<Place> = { emptyList() }
+
+    init {
+        LiveSites.live = live
+        search.enabled = OtherSiteSwitches::on
+        SearchSources.spareReverse = { at -> quietly { search.reverse(at, Locale.getDefault().language) } }
+        OpenSearchWait.backup = ::found
+    }
+
+    /** ArcGIS's rows for a text while it is typed: a backup beside Photon and the phone's own data. */
+    suspend fun typed(text: String, near: LatLng?): List<Place> = quietly { search.suggest(text, near) }.orEmpty()
 
     init {
         LiveSites.live = live
         app.vela.streetview.LocalStreetPictures.find = { at, id -> live.street(at, id, OtherSiteSwitches::on) }
     }
+    /** ArcGIS's answer to a finished text. It is asked for names and addresses; a kind of place is Vela's own data's to answer. */
+    suspend fun found(text: String, near: LatLng?): List<Place> = if (OfflineRank.isCategoryQuery(text)) emptyList() else quietly { search.search(text, near) }.orEmpty()
 
-    fun follow(scope: CoroutineScope, state: StateFlow<MapUiState>) {
+    private suspend fun <T> quietly(block: suspend () -> T?): T? = try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+
+    /** [ownMap] = the rows around a place in the archive the map is drawn from. */
+    fun follow(scope: CoroutineScope, state: StateFlow<MapUiState>, ownMap: suspend (Place) -> List<Place> = { emptyList() }) {
+        this.ownMap = ownMap
         scope.launch {
             state.map { st -> st.selected?.id?.takeIf { !st.navigating } }.distinctUntilChanged().collectLatest { id ->
                 OtherSiteInfo.reviewsOpen.value = null
@@ -255,13 +295,20 @@ class OtherSites @Inject constructor(private val places: PlaceSources, private v
         }
         launch {
             val p = place() ?: return@launch
-            val need = missing(p, photos = wantsPhotos() && !state.value.photosLoading)
+            var need = missing(p, photos = wantsPhotos() && !state.value.photosLoading)
             if (need.isEmpty()) SourceLog.skipped("details", p.category, listOf("all=nothing is missing"))
-            else details(p, need)
+            if (SourceNeed.HOURS in need) ownHours(p)?.let { s ->
+                untilTop(); put(id) { it.copy(details = it.details.plusNew(s)) }
+                need = need - SourceNeed.HOURS
+            }
+            if ((need - SourceNeed.PHONE).isNotEmpty()) details(p, need)
             details(p, setOf(SourceNeed.FACTS)) // no request unless it is a church or an Australian beach
             if (SourceNeed.PHOTOS in need && OtherSiteInfo.of(id)?.details.orEmpty().none { it.photos.isNotEmpty() }) details(p, setOf(SourceNeed.PHOTOS), only = "commons")
             untilTop()
             OtherSiteInfo.room.value = null
+            // Nobody knows its hours: a city's register may know that it has closed.
+            val now = place()?.takeIf { x -> OtherSiteInfo.unknownOpen(x) && OtherSiteInfo.of(id)?.details.orEmpty().none { it.hours.isNotEmpty() } } ?: return@launch
+            live.closedBy(now, OtherSiteSwitches::on)?.let { by -> untilTop(); put(id) { it.copy(closedBy = by) } }
         }
         launch {
             val p = place()?.takeIf { it.popularTimes?.days.isNullOrEmpty() } ?: return@launch
@@ -277,6 +324,13 @@ class OtherSites @Inject constructor(private val places: PlaceSources, private v
     private suspend fun details(p: Place, need: Set<SourceNeed>, only: String? = null) =
         places.details(question(p, need, every = false, only)).collect { s -> untilTop(); put(p.id) { it.copy(details = it.details.plusNew(s)) } }
 
+    /** The hours in Vela's own places archive (the chains' own sites through AllThePlaces, and OpenStreetMap, baked once a week): no other site is asked. */
+    private suspend fun ownHours(p: Place): SourcePlace? {
+        val rows = quietly { withTimeoutOrNull(MAP_MS) { ownMap(p) } }.orEmpty().filter { it.hours.size >= 7 }
+        val hit = SourceMatch.best(p, rows) { SourceHit(it.name, it.location, it.address, listOfNotNull(it.phone)) } ?: return null
+        return SourcePlace("AllThePlaces, OpenStreetMap", hours = hit.hours, readAt = System.currentTimeMillis())
+    }
+
     private fun List<SourcePlace>.plusNew(s: SourcePlace) = if (any { it.label == s.label }) map { if (it.label == s.label) s else it } else this + s
 
     private fun put(id: String, change: (OtherSiteInfo.Shown) -> OtherSiteInfo.Shown) {
@@ -289,18 +343,20 @@ class OtherSites @Inject constructor(private val places: PlaceSources, private v
 
     private fun question(p: Place, need: Set<SourceNeed>, every: Boolean, only: String? = null): SourceAsk {
         val why = { key: String -> if (only != null && key != only) null else if (OtherSiteSwitches.on(key)) "Google has it" else "switch" }
-        return SourceAsk(p, need, GoogleFree.on.value, false, Locale.getDefault().language, listOfNotNull(p.website, p.actionUrl), MOST_SITES, every, why) { key ->
+        return SourceAsk(p, need, GoogleFree.on.value, false, Locale.getDefault().language, listOfNotNull(p.website, p.actionUrl), if (SourceNeed.HOURS in need) MOST_SITES + 1 else MOST_SITES, every, why) { key ->
             // Wanderlog hands out Google's own data: beside a full answer of Google's it can add nothing.
             OtherSiteSwitches.on(key) && (key != "wanderlog" || p.reviewCount == null) && (only == null || key == only)
         }
     }
 
     companion object {
-        /** Sites one card may ask: two for the details, two for the reviews, each at most three requests. */
+        /** Sites one card may ask: two for the details (three when the hours are missing: the last may be a country's directory), two for the
+         *  reviews, each at most three requests. */
         const val MOST_SITES = 2
         private const val ROOM_MS = 8_000L // the longest a line or the photo strip is kept free
         private const val SETTLE_MS = 600L // the details load of a fresh pick has begun by then
         private const val GOOGLE_MS = 8_000L
+        private const val MAP_MS = 4_000L
 
         private val NO_SITE = listOf("pin:", "shape:", "parking:", "addr:", "gtfs:", "bikeshare:")
         private val STOP = Regex("\\bstop\\b|transit|subway|train station|tram|light rail|bus station|ferry terminal", RegexOption.IGNORE_CASE)

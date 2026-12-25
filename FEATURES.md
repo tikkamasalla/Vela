@@ -333,6 +333,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   OpenRice, Firmy.cz, GreatSchools, Medicare's stars, OnTheSnow and SafariBookings.
 - Catholic churches show their service times, beaches in Australia today's patrol, water and hazards.
 - A sight without photos shows free pictures from Wikimedia Commons, with their authors.
+- Without Google, or when it does not answer, ArcGIS helps to find places and addresses all over the world.
+- Missing opening hours can come from Vela's own places data, Gelbe Seiten, YellowPages.ca, local.ch and
+  Openingstijden.nl. In San Francisco and Vancouver the page says when a shop may have closed.
 - Map links from other apps open in Vela. "Links from other apps" picks the place, directions or
   navigation. A Street View link opens straight into Street View.
 - A link that starts Vela opens the map on its place, at the zoom it asks for.
