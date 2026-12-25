@@ -5,10 +5,10 @@ import app.vela.core.data.OpenServiceDials
 /**
  * The catalog of keyless road-incident feeds, one entry per official source. A feed lists the URLs to fetch for a
  * map view and which parser reads each reply. CityAlert ([cityAlertUrl]) republishes other sources, so it is not in the
- * catalog: it is what the app asks when no official feed covers the view or has nothing in it.
+ * catalog, and the map does not ask it.
  */
 object IncidentFeeds {
-    enum class Format { WZDX, OPEN511, DIGITRAFFIC, TFL, NSW, NZTA, CASTLE, DATEX, QUEBEC, SA, UTIC, CALGARY }
+    enum class Format { WZDX, OPEN511, DIGITRAFFIC, TFL, NSW, NZTA, CASTLE, DATEX, QUEBEC, SA, NT, WA, UTIC, CALGARY }
 
     class Feed(
         val id: String,
@@ -53,6 +53,13 @@ object IncidentFeeds {
         ), ttlMs = 3 * 60_000L),
         castle("511on.ca", box(41.6, -95.2, 56.9, -74.3), "Incidents", "Closures", "ConstructionClosures", "CurrentRoadwork"),
         castle("511.alberta.ca", box(49.0, -120.0, 60.0, -110.0), "Incidents", "Closures", "Construction", "WeatherIncidents", "WeatherAlerts", "WindWarnings"),
+        castle("www.manitoba511.ca", box(48.9, -102.1, 60.1, -88.9), "Incidents", "Closures", "Construction"),
+        castle("hotline.gov.sk.ca", box(48.9, -110.1, 60.1, -101.3), "Incidents", "Closures", "Construction"),
+        castle("511.gnb.ca", box(44.5, -69.1, 48.1, -63.7), "Incidents", "Closures", "Construction"),
+        castle("511.novascotia.ca", box(43.3, -66.5, 47.1, -59.6), "Incidents", "Closures", "Construction"),
+        castle("511.gov.pe.ca", box(45.9, -64.5, 47.1, -61.9), "Incidents", "Closures", "Construction"),
+        castle("511nl.ca", box(46.5, -67.9, 60.5, -52.5), "Incidents", "Closures", "Construction"),
+        castle("511yukon.ca", box(59.9, -141.1, 69.7, -123.8), "Incidents", "Closures", "Construction"),
         Feed("data.calgary.ca", Format.CALGARY, box(50.80, -114.35, 51.25, -113.85), listOf(
             "https://data.calgary.ca/resource/35ra-9556.json?\$where=modified_dt_utc%20IS%20NOT%20NULL&\$order=modified_dt_utc%20DESC&\$limit=80",
         ), ttlMs = 3 * 60_000L),
@@ -61,8 +68,15 @@ object IncidentFeeds {
         castle("fl511.com", box(24.4, -87.7, 31.1, -79.9), "Incidents", "Closures", "RoadConditionIncident"),
         castle("az511.com", box(31.3, -114.9, 37.0, -109.0), "Incidents", "Closures"),
         castle("511pa.com", box(39.7, -80.6, 42.3, -74.7), "MajorRouteIncident", "OtherRouteIncident"),
-        castle("511wi.gov", box(42.4, -92.9, 47.1, -86.7), "Incidents"),
+        castle("511wi.gov", box(42.4, -92.9, 47.1, -86.7), "Incidents", "Closures", "IncidentClosures", "ConstructionClosures", "Construction"),
         castle("511.idaho.gov", box(41.9, -117.3, 49.1, -111.0), "Incidents", "Construction"),
+        castle("511.alaska.gov", box(51.0, -180.0, 71.6, -129.9), "Incidents", "Closures", "Construction", "WeatherIncidents"),
+        castle("511la.org", box(28.8, -94.1, 33.1, -88.7), "Incidents", "Closures", "Construction"),
+        castle("newengland511.org", box(42.6, -73.5, 47.5, -66.9), "Incidents", "IncidentClosures", "ConstructionClosures", "Construction"),
+        castle("www.nvroads.com", box(35.0, -120.1, 42.1, -114.0), "Incidents", "Closures", "Construction"),
+        castle("udottraffic.utah.gov", box(36.9, -114.1, 42.1, -109.0), "Incidents", "Construction"),
+        castle("drivenc.gov", box(33.7, -84.4, 36.6, -75.4), "Incidents", "Closures", "Roadwork", "WeatherIncidents"),
+        castle("www.ctroads.org", box(40.9, -73.8, 42.1, -71.7), "Incidents", "Closures", "Construction"),
         // United States: WZDx work-zone feeds (the small ones; those of 1.5 MB and more are left out)
         wz("wzdx-nec", "https://api.dx.ne-compass.com/wzdx-latest/", box(42.6, -73.5, 47.5, -66.9)),
         wz("wzdx-mn", "https://mn.carsprogram.org/carsapi_v1/api/wzdx", box(43.4, -97.3, 49.5, -89.4)),
@@ -90,6 +104,10 @@ object IncidentFeeds {
             "https://dit-cms-prod.geohub.sa.gov.au/arcgis/rest/services/TrafficSATime_OpenData/TrafficSATime_OpenData/MapServer/0/query?where=1%3D1&outFields=*&f=geojson",
             "https://dit-cms-prod.geohub.sa.gov.au/arcgis/rest/services/TrafficSATime_OpenData/TrafficSATime_OpenData/MapServer/2/query?where=1%3D1&outFields=*&f=geojson",
         ), ttlMs = 3 * 60_000L),
+        Feed("roadreport.nt.gov.au", Format.NT, box(-26.1, 128.9, -10.8, 138.1), listOf("https://roadreport.nt.gov.au/api/Obstruction/GetAll")),
+        Feed("mainroads.wa.gov.au", Format.WA, box(-35.3, 112.8, -13.6, 129.1), listOf(
+            "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/WebEoc_RoadIncidents/FeatureServer/1/query?where=1%3D1&outFields=Id,Location,IncidentTy,ClosureTyp,TrafficCon,Road&outSR=4326&f=json",
+        ), ttlMs = 3 * 60_000L),
         // DATEX II national access points (XML; the NDW files are gzip): NL, ES, FR, LU. Each reply is cached whole, then cut to the view.
         Feed("opendata.ndw.nu", Format.DATEX, box(50.7, 3.3, 53.6, 7.3), listOf(
             "https://opendata.ndw.nu/actueel_beeld.xml.gz",
@@ -107,8 +125,20 @@ object IncidentFeeds {
         ), ttlMs = 3 * 60_000L),
     )
 
-    /** Feeds whose extent meets [view]. */
-    fun covering(view: IncidentBox): List<Feed> = all.filter { it.box.intersects(view) }
+    /** Feeds whose extent meets [view], with the remote settings' addresses ([moved], SPEC 11) put in. */
+    fun covering(view: IncidentBox, moved: Map<String, List<String>> = emptyMap()): List<Feed> =
+        all.filter { it.box.intersects(view) }.mapNotNull { f ->
+            val urls = moved[f.id] ?: return@mapNotNull f
+            if (urls.isEmpty()) null else Feed(f.id, f.format, f.box, urls, f.ttlMs)
+        }
+
+    /** One address from the remote settings: an https URL with a host, or a Castle Rock layer name. Null for anything else. */
+    fun address(raw: String?): String? {
+        val s = raw?.trim() ?: return null
+        if (Regex("[A-Za-z]{1,40}").matches(s)) return s
+        if (!s.startsWith("https://") || s.length > 500 || !s.all { it.code in 0x21..0x7E }) return null
+        return s.takeIf { runCatching { !java.net.URI(it).host.isNullOrBlank() }.getOrDefault(false) }
+    }
 
     /** CityAlert's infrastructure items in [view], read by [IncidentParsers.cityAlert]; null when the remote settings stopped it. */
     fun cityAlertUrl(view: IncidentBox): String? = OpenServiceDials.openDataUrl(

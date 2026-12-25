@@ -325,6 +325,12 @@ class CalibrationStore @Inject constructor(
                 }?.toMap() ?: d.waterServers,
                 gasBuddyQuery = str("gasBuddyQuery", d.gasBuddyQuery).takeIf { "locationBySearchTerm" in it } ?: d.gasBuddyQuery,
                 openDataUrls = openDataUrls(o["openDataUrls"]),
+                roadIncidentFeeds = (o["roadIncidentFeeds"] as? JsonObject)?.mapNotNull { (id, v) ->
+                    // A list with nothing usable in it is a mistake, not "off": the compiled addresses stand.
+                    val given = (v as? JsonArray) ?: return@mapNotNull null
+                    val good = given.mapNotNull { app.vela.core.incident.IncidentFeeds.address((it as? JsonPrimitive)?.content) }
+                    if (given.isEmpty() || good.isNotEmpty()) id to good else null
+                }?.toMap() ?: d.roadIncidentFeeds,
             )
         }.getOrNull()
 

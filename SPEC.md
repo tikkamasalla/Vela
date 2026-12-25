@@ -171,7 +171,7 @@ The main classes by package. Parentheses name a class inside the preceding file.
   net/            GoogleTransport (the Cronet hook, AgedSession)
   location/       LocationProvider (AOSP), HeadingProvider, MotionProvider, SpeedKalman,
                   AlongRouteFilter, DemoTrace
-  incident/       IncidentFeeds, IncidentParsers, RoadIncident (road incident readers; nothing calls them yet)
+  incident/       IncidentFeeds, IncidentParsers, IncidentFetch, RoadIncident (road incident readers, 4.9a)
   nav/            NavEngine (pure), NavSession, NavReplay, RouteProjection, RouteBar,
                   CameraAlerts, CameraFacing, CameraDetour, DetourEstimate, SpeedingAlerts,
                   AheadAlerts, LimitDrops, ExitLabel
@@ -6453,7 +6453,10 @@ while directions are open, and keeps the last 24 by the route's line. Drives und
 
 ### 4.9a Road incident feeds
 
-`core/incident` reads the official road-incident feeds. Nothing in the app asks for them yet.
+`core/incident` reads the official road-incident feeds. The map draws them while "Closures" is on
+(Layers, or "Closures and roadworks" in Settings > Map; `RoadIncidentsLayer`, key
+`road_incidents_layer_on`, off by default). With "Closures with traffic and on your route" on (key
+`road_incidents_auto`, on by default) the traffic layer brings them too, and the route shown is looked at.
 
 - `IncidentFeeds.all` is the catalog: one `Feed` per source with its `Format`, a rough coverage box (a view
   outside it never asks), its URLs and a cache time (5 minutes unless the entry says otherwise). `covering(view)`
@@ -6462,6 +6465,8 @@ while directions are open, and keeps the last 24 by the route's line. Drives und
   every other feed is one fixed URL cached whole and cut to the view.
 - Formats: WZDx work zones, Open511, Castle Rock 511, Digitraffic, Transport for London, NSW Live Traffic,
   NZTA, DATEX II (v2 and v3 GML), Quebec, Calgary, South Australia and the Korean UTIC. Taiwan's
+  NZTA, DATEX II (v2 and v3 GML), Quebec, Calgary, South Australia, Western
+  Australia, the Northern Territory and the Korean UTIC. Taiwan's
   events need a key of their own, so they are not here. Each parser in `IncidentParsers` takes the raw reply and returns the
   `RoadIncident`s inside the box that are active at the given time; a reply that does not parse gives an empty list.
 - `IncidentKind` ranks closure, lane closure, crash, weather hazard, construction and hazard. A feed's closure
@@ -6479,8 +6484,27 @@ while directions are open, and keeps the last 24 by the route's line. Drives und
   smallest box first with the smallest of each kind kept before the size fill, so a dense Tokyo view never loses
   its expressway block. Only the `d/` files are read: the `s/` replies carry shifted coordinates. The parser builds
   its labels from the structured fields, so the English wording needs no Japanese text.
+- `IncidentFetch.inView` asks every feed that covers a view, one request per address at a time, and keeps
+  each reply for the feed's cache time, so a pan reads kept replies. It sends `VELA_UA`, stops at 6 MB
+  (`MAX_BYTES`, also after unpacking the gzip files of the Dutch feed) and answers null when feeds cover the
+  view and none answered. An address that failed is left alone for 2 minutes (`RETRY_MS`). Kentucky's file is on Google's storage, so "Use Vela without Google" leaves that
+  feed out. `roadIncidentFeeds` in the remote settings (section 11) replaces a feed's addresses
+  or turns it off.
+- `RoadIncidents` (`ui/map`) drives the map: from z10 (`MIN_ZOOM`), after a 350 ms settle, for the view padded
+  by half on each side, again when the view leaves the middle of that box, and every 3 minutes while the app
+  is on screen. A request that is out is not canceled for a newer view (`ViewFetch`). Nothing is asked with "Use
+  less data" (`LowDataMode`) or offline. At most 400 signs, the worst kinds first.
+- A drive being planned or driven is looked at once when its line changes: the feeds along it, through the same
+  kept replies, and what lies on it (`onRoute`). Those signs draw at every zoom and are never dropped for a label,
+  leave the map with the route, and `RouteIncidentRows` lists them under the routes, a row for each kind and road,
+  at most three, closures first.
+- `RoadIncidentMapLayer` draws the ones on the route in a layer of their own, and three symbol layers over the same source: closures, crashes and weather from z10 and
+  always, lane closures and roadworks from z13, other hazards from z14.5, the last two only where there is
+  room. A tap competes by distance with places and stops and opens `RoadIncidentDialog`: the kind, the road,
+  the feed's own text, the planned end when the feed gives one, and the feed. A Castle Rock 511 site lists
+  points only, so its text is fetched on the tap (`IncidentFetch.detail`).
 - CityAlert (`IncidentFeeds.cityAlertUrl`, `IncidentParsers.cityAlert`) republishes official 511 items worldwide, so it is
-  not in the catalog: the app asks it when no official feed covers the view or has nothing in it. News and police rows are
+  not in the catalog and the map does not ask it. News and police rows are
   dropped, and `IncidentMath.credit` names it.
 - `RegexScan` (`Regex.scan`) reads a long reply through one matcher: `findAll` makes a new native matcher per
   match, and a DATEX reply of several MB filled the native heap.
@@ -13879,6 +13903,9 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
 - `transitLineColors`: colors for transit lines whose feed has none, by agency and line (section
   8, Stops and boards). An agency in the bundle replaces that agency's compiled lines; the other
   agencies keep theirs. A value that is not a color is skipped.
+- `roadIncidentFeeds`: addresses of the road incident feeds (4.9a) by feed id, each a list: https
+  addresses, or layer names for a Castle Rock 511 site. A feed in the bundle replaces the compiled
+  addresses, an empty list turns the feed off, and a list with nothing usable is dropped.
 - Fleet defaults: `defaultVoiceId`, `defaultVoiceSpeaker`, `defaultVoiceSpeed`,
   `defaultMapPalette`, `defaultPlacesSource`, `classicRoutePicker`.
 - `tuning`: name-to-number dials, listed in 11.5 with how each is read.
