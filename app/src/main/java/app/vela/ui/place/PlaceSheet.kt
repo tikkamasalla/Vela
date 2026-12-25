@@ -1220,6 +1220,7 @@ fun PlaceSheet(
                 }
             }
 
+            OverviewSimilarHotels(place, dark, onOpenPlace)
             // "People also search for": related places (Google-style). Filled by the
             // detail re-fetch (root [2][11][0]); a horizontal row of tappable cards.
             if (place.similarPlaces.isNotEmpty()) {
@@ -1327,7 +1328,11 @@ fun PlaceSheet(
                 PlusCodeLabel.label(place.location.lat, place.location.lng, place.address)
             }
             val plusShown = plusCode.isNotEmpty() && !resolving && (!place.address.isNullOrBlank() || !detailsLoading)
-            val card = infoCards(listOf(hoursShown, address != null, plusShown, site != null, place.phone != null))
+            val rows = rememberPlaceRows(place)
+            val table = rows.tableUrl?.takeIf { !app.vela.ui.HideExternalLinks.on.value }
+            val speech = remember(rows.country) { PlaceSpeaker.foreign(rows.country) }
+            val local = rows.localAddress?.takeIf { address != null }
+            val card = infoCards(listOf(hoursShown, address != null, plusShown, local != null, table != null, site != null, place.phone != null))
             if (hoursShown) InfoCard(card[0], dark) {
                 HoursSection(
                     place.hours, ink, PlaceLook.fine(dark), dark, sheetKey,
@@ -1349,15 +1354,17 @@ fun PlaceSheet(
                     }) { Icon(Sym.ContentCopy, contentDescription = stringResource(R.string.place_copy_plus_code), tint = dim, modifier = Modifier.size(18.dp)) }
                 }) { Text(plusCode, style = PlaceType.body, color = PlaceLook.rowInk(dark)) }
             }
+            local?.let { InfoCard(card[3], dark) { LocalAddressRow(it, speech, dark) } }
+            table?.let { InfoCard(card[4], dark) { SiteRow(Sym.Event, stringResource(R.string.place_find_table), it, dark) } }
             site?.let {
-                InfoCard(card[3], dark) {
+                InfoCard(card[5], dark) {
                     PlaceInfoRow(Sym.Language, dark, Modifier.copyOnLongPress(it, R.string.place_link_copied) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } }) {
                         Text(websiteLabel(it), style = PlaceType.body, color = PlaceLook.rowInk(dark), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             place.phone?.let { ph ->
-                InfoCard(card[4], dark) {
+                InfoCard(card[6], dark) {
                     PlaceInfoRow(Sym.Call, dark, Modifier.copyOnLongPress(ph, R.string.place_phone_copied) {
                         PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_CALLED)
                         dialNumber(context, ph)
@@ -1365,6 +1372,7 @@ fun PlaceSheet(
                     }) { Text(ph, style = PlaceType.body, color = PlaceLook.rowInk(dark)) }
                 }
             }
+            HotelAmenitiesCard(place, dark)
             if (!hoursShown && place.category != null && !place.permanentlyClosed && !place.temporarilyClosed && !isTransitStop && !resolving &&
                 place.specialHours.isEmpty() && !app.vela.core.placedata.OpenAirPlace.isOpenAir(place.category)
             ) {
@@ -1398,6 +1406,8 @@ fun PlaceSheet(
                     zone = app.vela.core.util.PlaceZones.knownZoneFor(place),
                 )
             }
+            OverviewParking(place, dark)
+            OverviewLgbtq(place, dark)
             // While the (slow, ~10–20 s) detail fetch is in flight and popular times
             // haven't landed yet, show a subtle indicator so it reads as "loading", not
             // "missing": it clears to the chart, or to nothing if this place has none. Not after
@@ -3383,8 +3393,7 @@ private fun SheetSkeleton(
 private fun PhotoShimmerTile(base: Color, width: androidx.compose.ui.unit.Dp = 152.dp, height: androidx.compose.ui.unit.Dp = 110.dp, modifier: Modifier = Modifier.size(width = width, height = height)) {
     val pulse = rememberPulse()
     Box(
-        Modifier
-            .size(width = width, height = height)
+        modifier
             .pulsing(base, pulse, RoundedCornerShape(PlaceLook.PHOTO_CORNER)),
     )
 }

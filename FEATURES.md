@@ -181,6 +181,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - A menu in another language shows in yours, and so do a place's description, the owner's text and posts, with a
   line that brings the original back. Settings > Places turns either off.
 - A hotel's price per night from each booking site, for the dates and guests you pick.
+- A foreign name or address can be listened to, and stands in its own script too, to show to a driver.
+- "Find a table", customer parking, a hotel's amenities and similar hotels nearby.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.

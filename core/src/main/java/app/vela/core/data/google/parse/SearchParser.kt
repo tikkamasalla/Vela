@@ -58,6 +58,7 @@ object SearchParser {
 
         val focused = root.atPath(pathOf(paths, "results")).arr().isNullOrEmpty()
         // A business that hides its address has a stand-in point: it is set aside (unlocated).
+        runCatching { PlaceRowsParser.learn(entries, paths) } // the page's extra rows ride the same records
         val (unlocated, places) = PlaceViewportParser.attach(root, entries.mapNotNull { entry -> toPlace(entry, near, paths) }, paths).partition { it.locationHidden }
         runCatching { PlaceZoneParser.learn(root, entries, paths) } // each place's own time zone (PlaceZones)
         // "People also search for" is a sibling of a FOCUSED result (root [2][11][0]) — absent
