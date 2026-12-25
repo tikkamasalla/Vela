@@ -463,10 +463,6 @@ class WebPopularTimesFetcher @Inject constructor(
         """.trimIndent()
     }
 
-    private fun jsStr(s: String): String =
-        "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + "\""
-
-    private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     private companion object {
         const val CLIMATE_NAV_TIMEOUT_MS = 20_000L

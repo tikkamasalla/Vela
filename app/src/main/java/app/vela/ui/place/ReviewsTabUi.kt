@@ -353,7 +353,7 @@ internal fun ReviewsTab(
     val others = othersListed.map { r ->
         val via = r.via?.takeIf { it != r.site }?.let { stringResource(R.string.place_review_via, it) }
         r.toReview().copy(
-            authorPhoto = r.portrait?.takeIf(::mayLoad), photos = r.photos.filter(::mayLoad),
+            authorPhoto = r.portrait?.takeIf { mayLoad(it) }, photos = r.photos.filter { mayLoad(it) },
             relativeTime = listOfNotNull(r.date, via).joinToString(" \u00b7 ").ifEmpty { null },
         )
     }

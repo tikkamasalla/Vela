@@ -4076,22 +4076,6 @@ internal fun SiteRatings(carried: app.vela.core.model.CarriedReviews, ink: Color
     }
 }
 
-/** Emphasize every occurrence of [query] in [text] (case-insensitive) in bold — used to show
- *  what a review search matched. Empty query → plain text. */
-private fun emphasize(text: String, query: String): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
-    if (query.isBlank()) { append(text); return@buildAnnotatedString }
-    val lc = text.lowercase()
-    val q = query.lowercase()
-    var i = 0
-    while (true) {
-        val idx = lc.indexOf(q, i)
-        if (idx < 0) { append(text.substring(i)); break }
-        append(text.substring(i, idx))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(idx, idx + query.length)) }
-        i = idx + query.length
-    }
-}
-
 // Lines a review's body shows before it collapses behind a "More" toggle (Google shows ~4).
 private const val REVIEW_COLLAPSED_LINES = 4
 
@@ -4767,11 +4751,6 @@ internal fun Modifier.bleed(start: androidx.compose.ui.unit.Dp, end: androidx.co
     val w = c.maxWidth + s + end.roundToPx()
     val p = m.measure(c.copy(minWidth = w, maxWidth = w))
     layout(c.maxWidth, p.height) { p.place(-s, 0) }
-}
-
-/** Calls and shares start in the sheet's own intents; the view model sets [record] to log them in Recent activity. Null = nobody listening. */
-object PlaceActivityLog {
-    @Volatile var record: ((app.vela.core.model.Place, String) -> Unit)? = null
 }
 
 /** A stored photo date ("2026-09-12") as month and year in the app's language ("September 2026"); any other text as it is. */
