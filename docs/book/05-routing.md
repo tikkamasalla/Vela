@@ -441,6 +441,19 @@ stops or an avoid, other modes and reroutes wait for the finished answer as befo
 
 ### Naming a picked route
 
+### Lights, stop signs, surface and fuel
+
+Beside each drive's time stands how many traffic lights it goes through, from the same road file the
+drive's map reads, and the list of routes adds the stop signs. The route with clearly fewer lights
+than the fastest says "Fewer traffic lights", the clearly shortest says "Shortest". A route with
+stretches of gravel or dirt says "Includes unpaved roads" (from the open Valhalla router).
+
+A leaf marks the route that likely uses the least fuel. That is Vela's own estimate, made on the
+phone from the speed in traffic, the lights, the stop signs and the turns; hills are not in it. It
+shows only from 3% less, and never on a route more than 10% slower. "Engine type" in Settings >
+Navigation picks gas, diesel, hybrid or electric. During the drive the bottom bar counts the lights
+still ahead. The numbers are in SPEC 4.9a.
+
 Picking a provisional route names it (`nameRoute`), and so does a drive whose own answer leads
 with one. In a car it is built the way the top route is: its own line, the open router's steps
 where the two share the road, the matcher or the tiles on the stretches where they part, and the
