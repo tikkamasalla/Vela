@@ -79,6 +79,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Google's full page.
 - Photos in a grid by category with a full-screen viewer, and popular times by day and hour.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered. On a phone with no app to dial, Call copies the number and says so.
+- The open place or search comes back after Android ended Vela in the background.
 - Share sends a Google Maps link, a geo: pin, coordinates or the address, or opens another map app.
 - Share sends a Google Maps link, a geo: pin, coordinates, the plus code or the address, or opens
   another map app.
