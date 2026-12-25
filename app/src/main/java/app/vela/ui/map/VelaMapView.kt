@@ -2996,6 +2996,7 @@ fun VelaMapView(
     }
     StopLinesEffect(styleRef) // the lines that call at the open stop (SPEC 8)
     TrafficCameraEffect(styleRef, mapRef) // public traffic cameras (SPEC 4.9c)
+    MovingTransitEffect(styleRef, mapRef, navMode, transitLines) // buses, trams and trains on the move (SPEC 8)
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {
         val style = styleRef ?: return@LaunchedEffect
@@ -4943,6 +4944,8 @@ fun VelaMapView(
                         drawTap.value(LatLng(tapped.latitude, tapped.longitude))
                         return@handleTap true
                     }
+                    // A moving bus or train wins over the stop or shop under it (SPEC 8).
+                    if (tapMovingVehicle(map, tapped, density.density)) return@handleTap true
                     // The arrow while navigating: a tap on it picks its icon (PuckPicker). It is the
                     // follow overlay or, off follow, the symbol at the last applied fix.
                     if (navModeHolder.value && !app.vela.ui.PipMode.active.value) {
@@ -5252,7 +5255,8 @@ fun VelaMapView(
                     // time the camera first moves, onZoomBegin/onShoveBegin has set the flag:
                     // the ordering the nav listener already relies on. gestureMove stays set
                     // either way so "Search this area" still keys off a zoom change.
-                    if (gestureMove[0] && !scaling[0] && !shoving[0] && twoFingerMove[0] == 0f && !browseUserTurn[0].isInfinite()) userPan.value()
+                    // Following a bus or train is a pan too: the map stops following the user.
+                    if ((gestureMove[0] && !scaling[0] && !shoving[0] && twoFingerMove[0] == 0f && !browseUserTurn[0].isInfinite()) || app.vela.ui.LiveVehicles.takeFollowStart()) userPan.value()
                 }
                 // Tell a PAN from a PINCH during nav (the move-started reason can't): a pan
                 // detaches the follow-camera so you can look around (the Re-center button

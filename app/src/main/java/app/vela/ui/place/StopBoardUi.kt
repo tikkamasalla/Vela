@@ -111,6 +111,7 @@ internal fun StopDepartureBoard(
     onTapRoute: (StopDepartureLine) -> Unit,
     cachedAt: Long?,
 ) {
+    StopCalloutsEffect(d.takeIf { cachedAt == null })
     if (board == null && !loading) return
     Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Sym.DirectionsTransit, contentDescription = null, tint = dim, modifier = Modifier.size(18.dp))

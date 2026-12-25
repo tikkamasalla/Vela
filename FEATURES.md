@@ -99,6 +99,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Pin a camera and Vela collects its pictures while it is open, and plays them as a time-lapse. Pin several and see
   them all at once on one screen.
 - "Browse cameras" lists them by country, region and city, by kind and by distance, with a search.
+- "Transit vehicles" in Layers shows buses, trams, trains and ferries where they are, by the agency's own GPS feed
+  or, where there is none, by live or planned times. Tap one for its line, next stops and route, or follow it.
+  A stop's page shows on the map which of them comes next, and in how many minutes.
 - "Bike share" in Layers shows bike-share stations with their free bikes from street zoom. Tap
   one for its free docks. The counts come from Transitous and refresh every minute.
 - Traffic lights, stop signs, railway crossings and speed humps show at close zoom.

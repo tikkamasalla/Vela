@@ -201,6 +201,19 @@ each line, and Transitous has the path of a run, so one request a line is enough
 is kept for the session, because those requests go to a volunteer service. [SPEC 8, Lines of a
 stop](../../SPEC.md#lines-of-a-stop) has the limits.
 
+### Vehicles on the move
+
+Hundreds of agencies publish where their vehicles are, in one format and without a key, and a public catalog
+lists them. With "Transit vehicles" on, Vela asks the feeds of the agencies in view directly, every 15 seconds.
+Elsewhere Transitous knows when each run reaches its next stop, and a bus due in two minutes at a stop 1 km on
+is drawn where that puts it, as a ring when only the timetable is known.
+
+Such a feed is thinner than it sounds: a position every 30 seconds or so, 5 to 20 m off, and a trip number
+instead of a line. So the phone reads the agency's schedule once a week for the line's name, color and path,
+drives the vehicle along that path between two fixes, and lets a correction melt away instead of jumping. A
+vehicle with no path is put on the nearest street or track. [SPEC 8, Moving
+vehicles](../../SPEC.md#moving-vehicles) has the numbers.
+
 ### Bike-share stations
 
 Transitous reads the GBFS feeds that bike-share operators publish, and its `rentals` call answers

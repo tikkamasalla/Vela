@@ -70,6 +70,7 @@ import app.vela.ui.GoogleFree
 import app.vela.ui.MapLook
 import app.vela.ui.MapPoiPrefs
 import app.vela.ui.RoadIncidentsLayer
+import app.vela.ui.MovingTransitLayer
 import app.vela.ui.SatelliteLayer
 import app.vela.ui.TopoLayer
 import app.vela.ui.Topography
@@ -102,7 +103,7 @@ internal fun BoxScope.LayersCorner(vm: MapViewModel, darkTheme: Boolean) {
     var open by remember { mutableStateOf(false) }
     // The button takes the accent while something beyond the default map is on. 3D buildings are
     // on by default, so they do not count.
-    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value
+    val anyLayerOn = SatelliteLayer.on.value || TopoLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || RoadIncidentsLayer.on.value || MovingTransitLayer.on.value || Topography.on.value || SafetyLayer.on.value || TrafficCamerasLayer.on.value
     // Teal with a pale glyph while a layer is on. With wallpaper colors or on true black the glyph alone says it.
     val lit = anyLayerOn && !app.vela.ui.theme.wallpaperColorsInUse() && !isAppInAmoled()
     val face by androidx.compose.animation.animateColorAsState(if (lit) LayersInk.face(darkTheme) else mapButtonColor(darkTheme), androidx.compose.animation.core.tween(120), label = "layersFace") || WeatherHazards.on.value
@@ -324,6 +325,9 @@ private fun LayersPanel(vm: MapViewModel, onClose: () -> Unit) {
                 },
                 Tile(stringResource(R.string.map_layers_transit), TransitLayer.on.value, { TransitLayer.set(ctx, !TransitLayer.on.value) }) {
                     GlyphDisc(Sym.Train, it)
+                },
+                Tile(stringResource(R.string.map_layers_moving_transit), MovingTransitLayer.on.value, { MovingTransitLayer.set(ctx, !MovingTransitLayer.on.value) }) {
+                    GlyphDisc(Sym.DirectionsBus, it)
                 },
                 Tile(stringResource(R.string.map_layers_bike_share), BikeShareLayer.on.value, { BikeShareLayer.set(ctx, !BikeShareLayer.on.value) }) {
                     GlyphDisc(Sym.DirectionsBike, it)

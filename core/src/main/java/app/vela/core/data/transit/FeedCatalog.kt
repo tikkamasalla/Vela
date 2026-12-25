@@ -11,8 +11,7 @@ package app.vela.core.data.transit
  * and its schedule row has an address and a numeric box no wider than [MAX_SPAN_DEG] each way
  * (one national agency's box spans much of a continent, which would pin the feed to every view).
  *
- * A schedule row that carries no box at all (about a third of the keyless live feeds, e.g. every BC
- * Transit system) takes a baked one instead: [bakedBoxes], the stop extent of the feed's schedule
+ * A schedule row that carries no box at all (about a third of the keyless live feeds, whole regions among them) takes a baked one instead: [bakedBoxes], the stop extent of the feed's schedule
  * worked out once offline and shipped as the resource `feed_boxes.json`, keyed by the live row's
  * mdb_source_id. A box the catalog does carry wins, except one wider than [MAX_SPAN_DEG] (a national
  * agency such as OVapi or Entur's operators): there the baked box, the feed's measured vehicle
@@ -32,6 +31,8 @@ object FeedCatalog {
         val staticDirectUrl: String = "",
         /** False when neither the catalog nor [bakedBoxes] holds a usable box: the south..east values are then 0 and the app learns the box from one live snapshot ([boxFromPositions]). */
         val boxKnown: Boolean = true,
+        /** ISO code of the schedule's country, empty when the catalog has none. */
+        val country: String = "",
     )
 
     const val MAX_SPAN_DEG = 12.0
@@ -106,7 +107,7 @@ object FeedCatalog {
         val rows = readCsv(csv)
         if (rows.isEmpty()) return emptyList()
         val head = HashMap<String, Int>()
-        rows[0].forEachIndexed { i, name -> head.putIfAbsent(name.trim().removePrefix("﻿"), i) }
+        rows[0].forEachIndexed { i, name -> head.putIfAbsent(name.trim().removePrefix("\uFEFF"), i) }
         fun col(r: List<String>, name: String): String = head[name]?.let { r.getOrNull(it) }?.trim().orEmpty()
 
         val schedules = HashMap<String, List<String>>()
@@ -148,13 +149,14 @@ object FeedCatalog {
             val usableBaked = bakedBox?.takeIf { validBox(it) && !tooWide(it) }
             val box = if (usableCatalog != null && (usableBaked == null || !tooWide(usableCatalog))) usableCatalog else usableBaked
             val provider = col(r, "provider").ifEmpty { col(s, "provider") }
+            val country = col(s, "location.country_code")
             if (box == null) {
                 // Unknown box: kept (not dropped silently) so the app can learn it from one snapshot. A wide catalog box without a baked one stays dropped.
-                if (unknownBox && (catalogBox == null || !validBox(catalogBox))) out += Entry(col(r, "mdb_source_id"), provider, vehiclesUrl, staticUrl, 0.0, 0.0, 0.0, 0.0, direct, boxKnown = false)
+                if (unknownBox && (catalogBox == null || !validBox(catalogBox))) out += Entry(col(r, "mdb_source_id"), provider, vehiclesUrl, staticUrl, 0.0, 0.0, 0.0, 0.0, direct, boxKnown = false, country = country)
                 continue
             }
             if (unknownBox || tooWide(box)) continue
-            out += Entry(col(r, "mdb_source_id"), provider, vehiclesUrl, staticUrl, box.south, box.west, box.north, box.east, direct)
+            out += Entry(col(r, "mdb_source_id"), provider, vehiclesUrl, staticUrl, box.south, box.west, box.north, box.east, direct, country = country)
         }
         return out
     }

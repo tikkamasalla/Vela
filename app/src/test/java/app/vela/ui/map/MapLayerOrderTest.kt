@@ -214,6 +214,8 @@ class MapLayerOrderTest {
             place(L("vela-places-0", "symbol", "places"), MapLayerOrder.openPlaces(stack))
             place(L("vela-places-dots-0", "circle", "places"), MapLayerOrder.openPlaceDots(stack, "vela-places-0"))
             place(L("vela-addr-0", "symbol", "address"), MapLayerOrder.addressNumbers(stack))
+            // LiveVehicleLayers.install: moving buses and trains, each under the search results.
+            for ((id, type) in listOf("vshape-fill" to "fill", "vshape-body" to "fill-extrusion", "vehicles" to "circle", "vehicles-label" to "symbol")) below("vela-live-$id", type, MapLayerOrder.MARKERS)
             return this
         }
 
@@ -276,6 +278,7 @@ class MapLayerOrderTest {
                     slot = MapLayerOrder.Slot.Above(id)
                 }
             }
+            top("vela-stop-callouts", "symbol")
             paint(MapLayerOrder.STREET_PAINT.toList(), MapLayerOrder.streetPaint(stack))
             paint(MapLayerOrder.PAVEMENT, MapLayerOrder.pavement(stack))
             paint(listOf("casing", "surface", "median", "lane", "lane-fw", "edge", "center", "arrow").map { "vela-paint-$it-b" }, MapLayerOrder.bridgePaint(stack))
@@ -509,6 +512,8 @@ class MapLayerOrderTest {
         "GoogleAreas.kt: LineLayer(id" to listOf("vela-garea-far-stream", "vela-garea-close-stream", "vela-garea-close-edge"),
         "GoogleAreas.kt: FillLayer(id" to listOf("vela-garea-far-base", "vela-garea-close-base", "vela-garea-close-house"),
         "GooglePlaceLayers.kt: SymbolLayer(id" to listOf("vela-gname-city", "vela-gname-town", "vela-gname-hood", "vela-gname-water", "vela-gname-area", "vela-gname-station", "vela-gname-terminal", "vela-gname-lot"),
+        // The picked vehicle's route.
+        "LiveVehicleFocus.kt: LineLayer(id" to listOf("vela-live-focus-casing", "vela-live-focus-behind", "vela-live-focus-ahead", "vela-live-focus-trail"),
         // The live car map's line(), head() and glyph() helpers.
         "CarLiveMap.kt: LineLayer(id" to MapLayerOrder.CAR_ROUTE + listOf("vela-car-arrow-edge", "vela-car-arrow-body"),
         "CarLiveMap.kt: SymbolLayer(id" to listOf("vela-car-arrow-head-edge", "vela-car-arrow-head", "vela-car-stops", "vela-car-lights"),
@@ -539,6 +544,7 @@ class MapLayerOrderTest {
                 when {
                     lit != null -> ids += lit.groupValues[1]
                     Regex("""^[A-Z_]+$""").matches(arg) -> ids += local[arg] ?: consts[arg] ?: error("${f.name}: no value for $arg")
+                    Regex("""^\w+\.[A-Z_]+$""").matches(arg) -> arg.substringAfter('.').let { ids += local[it] ?: consts[it] ?: error("${f.name}: no value for $arg") }
                     Regex("""^[A-Z_]+ \+ "[^"]*"$""").matches(arg) -> {
                         val (c, s) = Regex("""^([A-Z_]+) \+ "([^"]*)"$""").find(arg)!!.destructured
                         ids += (local[c] ?: consts[c] ?: error("${f.name}: no value for $c")) + s
