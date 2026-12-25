@@ -449,6 +449,7 @@ class MapLayerOrderTest {
         // The route's second copies, the turn arrow shafts, the drawn lines.
         "VelaMapView.kt: LineLayer(id" to listOf("vela-route-tail-b", "vela-turn-arrows", "vela-shapes-line", "vela-shapes-draft-line"),
         "AirportWaitChip.kt: SymbolLayer(id" to listOf("vela-airport-wait-1", "vela-airport-wait-2", "vela-airport-wait-3"),
+        "TimelineMap.kt: lineLayerOf(mode" to listOf("tl-line-DRIVING", "tl-line-WALKING"),
         "VelaMapView.kt: FillLayer(id" to listOf("vela-shapes-fill", "vela-shapes-draft-fill"),
         // The live car map's line(), head() and glyph() helpers.
         "CarLiveMap.kt: LineLayer(id" to MapLayerOrder.CAR_ROUTE + listOf("vela-car-arrow-edge", "vela-car-arrow-body"),

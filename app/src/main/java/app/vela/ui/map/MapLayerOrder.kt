@@ -202,6 +202,8 @@ object MapLayerOrder {
         Group("location", 185, setOf("vela-me-accuracy", "vela-me-accuracy-edge", "vela-me-accuracy-ring", "vela-me-glow", "vela-me-arrow", "vela-me")),
         Group("on top", 190, setOf("vela-preview", "vela-transit-prev-badge", "vela-transit-prev-label", "vela-route-bubbles", "vela-nav-exit", NAV_TURN, NAV_TURN_CARD, "vela-nav-roadlabels-fade")),
         Group("car map marks", 190, CAR_MARKS.toSet()),
+        // The timeline's day map (`TimelineMap`), a map of its own: over everything, in the order it adds them.
+        Group("timeline day map", 195, setOf("tl-pin-layer", "tl-pin-sel-layer"), listOf("tl-line-")),
     )
 
     private val byId: Map<String, Group> = GROUPS.flatMap { g -> g.ids.map { it to g } }.toMap()
