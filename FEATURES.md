@@ -475,7 +475,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   ahead are flights too, and the car stays in view on the way.
 - The compass switches heading-up and north-up. "Start drives north-up" sets the default, and
   "Keep north up" holds every drive north-up.
-- "Navigation icon" is an arrow, a car, a UFO, a pirate ship or a rubber duck, with "Arrow size" and
+- "Navigation icon" is an arrow, a car, a detailed 3D hatchback or sports coupe whose wheels turn and whose lamps
+  light, a UFO, a pirate ship or a rubber duck, with "Arrow size" and
   "Arrow colors". Tapping the arrow while navigating changes it on the spot.
 - "Vibrate on turns" (one switch per travel mode, off by default), "Keep screen on while navigating" and "Ask before ending navigation".
 - Moving the map by hand during a drive (a drag, a pinch, a turn or a tilt) frees the camera until
