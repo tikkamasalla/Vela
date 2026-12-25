@@ -225,6 +225,8 @@ can override only the thing that moved. The bundle carries:
 - The open services' addresses, an off switch for each and their limits
   ([SPEC 11](../../SPEC.md#community-services)), so a server that moves or asks Vela to back off
   is a push.
+- The path of Bing's traffic tiles (`bingTrafficPath`), read only without Google. Their hosts are in
+  the app.
 - The project's own links (`links`, [SPEC 11.4](../../SPEC.md#114-the-projects-own-links)), so a
   push can move where the app finds its repository, its downloads and this file.
 - Tuning dials and parsing code, both below.
@@ -605,6 +607,9 @@ page shorter. With it on:
   Bing is asked before Google. South Korea, Turkey, Russia to Central Asia and France have sites of their
   own, asked where neither has a picture or Google's is over two years old.
 - The traffic overlay is off, and satellite stops falling back to Google's imagery for the
+- The traffic overlay takes its colors from Bing's tiles instead of Google's. "Traffic colors from
+  Bing" under the switch (`Traffic.bing`, on) turns that off, and then there is no overlay.
+- Satellite stops falling back to Google's imagery for the
   close zooms: where Esri's imagery ends early (often z17 or z18 outside towns), its last level
   is stretched instead.
 - A shared Google Maps list cannot open, because its places exist only on Google's servers.

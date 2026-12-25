@@ -65,8 +65,8 @@ data class Calibration(
     // Google Search's result page for one place ({QUERY}, {HL}, {GL}), read by the hidden
     // popular-times fetcher when Maps leaves the histogram out (dial `searchPopularTimes`, default 1).
     val searchPopularTimesUrl: String = DEFAULT_SEARCH_POPULAR_TIMES_URL,
-    // Raster tiles MapLibre fills itself ({z} {x} {y}): the live traffic overlay (phone and car
-    // map) and the satellite close-ups past Esri's last level.
+    // Raster tiles ({z} {x} {y}): the live traffic overlay (read by the phone's traffic lines, drawn
+    // as pictures by the car map) and the satellite close-ups past Esri's last level.
     val trafficTileUrl: String = DEFAULT_TRAFFIC_TILES,
     val satelliteTileUrl: String = DEFAULT_SATELLITE_TILES,
     // Pages the hidden WebViews load. [transitPageUrl]: Google's transit directions ({ORIGIN} and
@@ -243,6 +243,8 @@ data class Calibration(
     // The keys nine airports' own pages send for their security waits (`AirportKeys`, SPEC 5.10), by airport code.
     // None is in the code; an airport without one is not asked.
     val airportWaitKeys: Map<String, String> = emptyMap(),
+    // Bing's traffic tiles (SPEC 6.3, Rasters) without their hosts, which are compiled in; {quadkey} the tile.
+    val bingTrafficPath: String = app.vela.core.tiles.BingTraffic.DEFAULT_PATH,
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

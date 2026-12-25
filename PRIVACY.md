@@ -40,6 +40,8 @@ logged-out browser's. They are not tied to an account.
   and for the large one of an address, a dropped pin or a stop,
   before Google is asked, unless photos are off or load only on a tap.
   too, before you walk to them.
+  those links. With the traffic overlay on as well, its colors come from Bing (Microsoft); "Traffic
+  colors from Bing" in the same place turns that off.
 - **A few open services** get small, specific requests (map tiles, routing, address lookups,
   transit boards, terrain). The table lists them.
 - **Your places, history and settings stay on the phone.** There is no cloud sync.
@@ -69,9 +71,10 @@ logged-out browser's. They are not tied to an account.
 | **wolt.com** (restaurant menus) | only with "Use Vela without Google" on: food places in your results or a food place you open, once in 12 hours for an area of about 2 km | your IP and a point in that area; for a restaurant found there, its page name |
 | **A restaurant's own website** (menu link) | only with "Use Vela without Google" on, when you open a food place that Wolt does not have | your IP, as any visit to the site |
 | **google.com/maps/vt** (traffic layer) | "Live traffic overlay" on (Settings > Map, off by default) | your IP, the tile coordinates in view |
+| **Bing** (Microsoft, `t0` to `t3-traffic.tiles.virtualearth.net`) | "Live traffic overlay" and "Use Vela without Google" both on, unless "Traffic colors from Bing" (Settings > Privacy, on by default) is off | your IP, the tile coordinates in view |
 | **mt1.google.com** (satellite close-ups) | satellite view, zoomed in past the deepest level Esri has for the view (often 17 to 19 outside towns), unless Google is off | your IP, tile coordinates |
 | **maps.app.goo.gl**, **goo.gl**, **g.co** | opening a shared short Google Maps link | your IP and that link. No cookies |
-| **OpenFreeMap** | viewing the map; planning a drive or a reroute, to read its street names; starting a drive with "Save the map along the route" on (Settings > Offline maps, on by default); a voice search with Vela's own speech recognizer | your IP, which map tiles you pan over; for street names, the street tiles the route crosses (48 at most), unless a downloaded region holds them; for a drive, the tiles along its route, all at once; for a voice search, the street tiles within about 3 km of the map's center |
+| **OpenFreeMap** | viewing the map; with the traffic overlay on, reading its roads; planning a drive or a reroute, to read its street names; starting a drive with "Save the map along the route" on (Settings > Offline maps, on by default); a voice search with Vela's own speech recognizer | your IP, which map tiles you pan over; for street names, the street tiles the route crosses (48 at most), unless a downloaded region holds them; for a drive, the tiles along its route, all at once; for a voice search, the street tiles within about 3 km of the map's center |
 | **Esri World Imagery** | satellite view (off by default) | your IP, tile coordinates, and the view's bounds (to label the imagery date). From zoom 15, how deep Esri's imagery goes at five points: the center and the corners of a box twice the size of the view |
 | **OpenTopoMap** | the Topographic map type (off by default) | your IP, tile coordinates |
 | **Photon** (komoot's OpenStreetMap geocoder) | typing text that starts with a house number, every search with "Use Vela without Google" on, searches in the minute after Google refuses one, and a car search whose Google reply fails | your IP, the typed text, a bias point (the map center or your position) |
@@ -254,8 +257,8 @@ directions, or a board outside Transitous's coverage, no hidden page loads.
 
 **You can see the numbers.** Settings > Privacy > "Requests to Google" counts every request
 Vela sends to Google, today and over the last week, by purpose, including what the hidden pages
-load. It is counted on your phone and sent nowhere. The only Google traffic it cannot see is
-map tiles the map draws itself (the traffic layer and some satellite imagery).
+load. It is counted on your phone and sent nowhere. The only Google traffic it leaves out is
+map tiles (the traffic layer and some satellite imagery).
 
 ## What stays on your phone
 
