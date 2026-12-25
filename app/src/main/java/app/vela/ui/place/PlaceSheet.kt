@@ -1382,7 +1382,7 @@ fun PlaceSheet(
             }
 
             place.menuUrl?.takeIf { !app.vela.ui.HideExternalLinks.on.value }?.let { menu ->
-                InfoDivider(dim)
+                androidx.compose.material3.HorizontalDivider(color = PlaceLook.line(dark))
                 MenuLinkRow(menu, place.fallbackSources["menuUrl"], dim)
             }
             SourceNote(place, PlaceDataRows.CONTACT_KEYS, dim)

@@ -4956,9 +4956,9 @@ fun VelaMapView(
         }
     }
 
-    androidx.compose.foundation.layout.Box(modifier) {
     }
     MapLifecycle()
+    androidx.compose.foundation.layout.Box(modifier) {
     @Composable @DoNotInline fun MapItself() =
     AndroidView(factory = { mapView }, modifier = Modifier.matchParentSize().onSizeChanged { if (mapHeightPx.intValue != it.height) mapHeightPx.intValue = it.height }) { mv ->
         // Re-assert non-focusability each pass — MapLibre re-enables it on surface
