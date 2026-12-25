@@ -2183,4 +2183,15 @@
         <item quantity="one">%1$d month ago</item>
         <item quantity="other">%1$d months ago</item>
     </plurals>
+    <!-- Google's Order online / Reserve a table page inside Vela -->
+    <string name="partner_page_error">This page could not be loaded.</string>
+    <string name="partner_page_retry">Try again</string>
+    <string name="partner_page_browser">Open in browser</string>
+    <string name="partner_page_open_provider">Open %1$s</string> <!-- format: "Open OpenTable" -->
+    <string name="partner_page_translate">Translate page</string>
+    <string name="partner_page_translate_offer">Translate this page</string>
+    <string name="partner_page_translating">Translating...</string>
+    <string name="partner_page_translated">Translated</string>
+    <string name="partner_page_show_original">Show original</string>
+    <string name="partner_page_translate_failed">Couldn\'t translate this page</string>
 </resources>
