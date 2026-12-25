@@ -307,6 +307,7 @@ object SearchParser {
             // The reply's own type and country (SPEC 5.8): the same in every app language, so a
             // UK gas station is found as one whatever its category reads.
             placeType = pType,
+            nativeName = field("nativeName").str()?.trim()?.takeIf { it.isNotEmpty() && !it.equals(name, ignoreCase = true) },
             countryCode = field("countryCode").str()?.takeIf { it.length == 2 && it.all(Char::isLetter) }?.uppercase(),
             website = website,
             // Action link (Book/Reserve/Order) — only when there's a real http(s) URL, so a

@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -323,8 +324,21 @@ class CalibrationStore @Inject constructor(
                     (if (raw.isEmpty()) "" else serviceUrl(raw))?.let { host to it }
                 }?.toMap() ?: d.waterServers,
                 gasBuddyQuery = str("gasBuddyQuery", d.gasBuddyQuery).takeIf { "locationBySearchTerm" in it } ?: d.gasBuddyQuery,
+                openDataUrls = openDataUrls(o["openDataUrls"]),
             )
         }.getOrNull()
+
+        /** Most moved or stopped open-data addresses a bundle's map keeps. */
+        const val MAX_OPEN_DATA_URLS = 64
+
+        /** `openDataUrls`: each key an address, each value an address or empty (that reader is
+         *  stopped). A bad entry is dropped alone. */
+        private fun openDataUrls(raw: JsonElement?): Map<String, String> =
+            (raw as? JsonObject)?.entries.orEmpty().mapNotNull { (from, to) ->
+                val key = serviceUrl(from) ?: return@mapNotNull null
+                val value = (to as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+                if (value.isBlank()) key to "" else serviceUrl(value)?.let { key to it }
+            }.take(MAX_OPEN_DATA_URLS).toMap()
 
         /** Most Overpass mirrors a bundle's list keeps. */
         const val MAX_OVERPASS_MIRRORS = 8

@@ -421,6 +421,7 @@ Results are at `root[64][i]`, and each entry's place node is `[1]`. The keys are
 | `zoneRules` | `[0][5][1][0]` | on a focused result: `[id, names, standardOffsetMinutes, [utcHour, dstMinutes, ...]]`, the zone's own rules (`PlaceZone.fromBlock`); calibration key `zoneRules` |
 | `placeType` | `[1][88][1]` | `SearchResult.TYPE_<KIND>`, language-independent; null when the block is empty |
 | `countryCode` | `[1][88][2][1]` | two letters ("GB", "FR") |
+| `nativeName` | `[1][101]` | the name in the place's own script; kept only when it differs from `name` |
 | `region` | `[1][243]` | the place's country, two letters; absent on a business that hides its address |
 | `actions` | `[1][75][0]` | every button Google lists (reserve, order, book), up to three: type `[0]`, partners `[2]`, label `[5][0]`, link `[5][1][2][0]`, short label `[5][10]` (`PlaceAction`, `SearchParser.parseActions`) |
 | `actionLabel`, `actionUrl` | `[1][75][0][0][5][0]`, `[1][75][0][0][5][1][2][0]` | the first of them, for a reply whose list does not read |
@@ -8608,6 +8609,16 @@ prices under the Open Government Licence v3.0.
   price does not frame the results again.
 - A place is filled once. A newer file reaches the next search or tap.
 
+### 5.9 Health inspections
+
+`core/inspect/*`, `ui/place/FoodInspectionUi.kt`; setting Settings > Places "Health inspections" (`food_inspections`, default on); log tag `VelaInspect`. No Google request is made for a result; nothing fetches for non-food places, while offline, in low data mode, or when switched off.
+
+- **Authority catalog (`FoodInspections.catalog`).** One reader per authority or portal family, each with the area it covers: open-data APIs, the public web pages of health authorities, and 14 bundled gzipped tables (`core/src/main/resources/app/vela/core/inspect/*.tsv.gz`: Sydney, New South Wales, Denmark, Norway, Latvia, Germany, Ireland, Hungary, Florida, Los Angeles County, Nevada, South Korea and two for Taiwan). No reader needs a key, an account or a captcha. Three sources republish official results: `oivakartta.fi` (Finland), and for Canada `passorfail.ca` (a list of cities, with earlier visits) and `openwarning.com` (latest result only), both asked after a place's own authority; every other source is the authority's own.
+- **Transport (`InspectionHttp`, `SafetyFetcher`).** Web pages are asked with the browser name of the remote settings, because one vendor's sites answer 403 to any other name; data APIs with the HTTP library's own name. A host that answers 403 or 429 is left alone for 6 hours. Every address passes `openDataUrls`, so the remote settings can move or stop it (11, Community services).
+- **Matching & caching (`InspectionMatcher`, `InspectionCache`).** Strict name + address + coordinate matching prevents false positives; 7-day per-place disk cache (`cacheDir/inspections`) fingerprints the name, address, covering authorities, and app version so stale misses re-check when an address lands.
+- **Other languages.** A feed in Hangul, Cyrillic or Chinese is asked with the place's own name (`Place.nativeName`) when the map name finds nothing. A result in another language shows its English under it on the page (`EnglishText`: Bing's web translator, then Google's public translate address unless Google is off). It is asked when the page opens, at most eight texts, and an English text makes no request.
+- **UI (`FoodInspectionUi.kt`).** `FoodInspectionRow` on `PlaceSheet` Overview shows the official grade/score/status with a color-and-shape-coded utensils glyph (`PAIR`, `PAIR_WARN`, `PAIR_CERT`, `CROSSED`, `CLOSED`); tapping opens the full-screen `FoodInspectionHost` page with visual track record strip, dated inspection history, violation counts, and direct report link (respecting `HideExternalLinks`).
+
 ---
 
 ### 5.14 Live numbers from open feeds
@@ -13859,6 +13870,8 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
   or is longer than 1,000 characters is dropped and the compiled path stands.
 - `waterServers`: replacement servers for the water, wind and UV at a beach (5.11) by host, such as
   `marine-api.open-meteo.com`; "" switches one off.
+  `valhallaBaseUrl` and `transitousBaseUrl` (Community services, below), and `openDataUrls`,
+  where a public open-data reader's address moved to (same place).
 - `transformsJs`: JavaScript run by `JsSandbox` in Rhino with `optimizationLevel = -1` (ART
   cannot run Rhino's bytecode), `initSafeStandardObjects` (no Java or IO) and a 2 s kill switch.
   Keep rules are in `core/consumer-rules.pro`. `JsTransforms` exposes `parseSearch(rawResponse)`
@@ -13905,6 +13918,12 @@ a number is the compiled default.
   `transitLineCutM`, `transitLineTurnBack` and `transitLineTurnBackDeg`, `transitStopsMinZoom`,
   `stationNameMatch`, `osmStations`, `osmComplexM`, `departureTwins`, `bikeShareRefreshSec` and
   `bikeShareGroupsMin`.
+- Open-data readers. `openDataUrls` maps the start of a compiled address to its new start
+  (`{"https://old.example.org/api": "https://new.example.org/v2"}`), so a moved endpoint is a push.
+  An empty value stops that reader, which then answers as it does when its server fails. The
+  longest start that ends at a `/`, `?`, `&` or `#` wins. A key or value that is not an address as
+  above is dropped alone; at most 64 are kept. `OpenServiceDials.openDataUrl` applies it in the
+  reader's transport.
 - Nominatim. Its usage policy allows one request a second at most and asks that an app can be
   switched off it without an update, and asks for caching. It answers a point's address when
   the phone's earlier answers, Google (unless it is off) and the address packs have no mapped

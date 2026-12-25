@@ -84,6 +84,13 @@ internal fun PlacesSettingsScreen(onBack: () -> Unit) {
             onCheckedChange = { app.vela.ui.place.GuideAwards.setLaListe(context, it) },
             hint = stringResource(R.string.settings_guide_la_liste_hint),
         )
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_food_inspections),
+            checked = app.vela.ui.place.FoodInspectionNotes.on.value,
+            onCheckedChange = { app.vela.ui.place.FoodInspectionNotes.set(context, it) },
+            hint = stringResource(R.string.settings_food_inspections_hint),
+        )
         }
         Spacer(Modifier.height(8.dp))
         SettingsGroup(title = stringResource(R.string.settings_live_numbers)) {

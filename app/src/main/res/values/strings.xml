@@ -2364,4 +2364,16 @@
     <string name="partner_page_show_original">Show original</string>
     <string name="partner_page_translate_failed">Couldn\'t translate this page</string>
     <string name="map_sub_recently_viewed">Recently viewed</string>
+    <string name="settings_food_inspections">Health inspections</string>
+    <string name="settings_food_inspections_hint">Shows the latest official food inspection result of a restaurant on its place page (a grade, score or pass) with the earlier inspections on the page it opens. Asks the open-data service or the public web page of the health authority for that one place, with its name, address and position, and only for restaurants and other food places in areas it covers. Off = nothing is fetched and nothing shows. Off while offline.</string>
+    <string name="inspection_title">Health inspection</string>
+    <string name="inspection_back">Back</string>
+    <string name="inspection_track_record">Track record</string>
+    <string name="inspection_history">Inspection history</string>
+    <string name="inspection_no_violations">No violations</string>
+    <string name="inspection_violation_one">1 violation</string>
+    <string name="inspection_violations">%1$d violations</string>
+    <string name="inspection_translated">Translated by Vela</string>
+    <string name="inspection_view_on">View the inspection report</string>
+    <string name="inspection_row_desc">%1$s, %2$s</string>
 </resources>

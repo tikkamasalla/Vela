@@ -1402,6 +1402,9 @@ fun PlaceSheet(
             // The same buttons in full (Reserve a table, Order online), side by side.
             PlaceActionButtons(place, dark)
 
+            // Food hygiene / health inspection row (FoodInspectionUi.kt); nothing for non-food places or without a match.
+            FoodInspectionRow(place, dark, ink, dim)
+
             // Popular times sit BELOW the action buttons (Google's order). Lazily
             // filled by the WebView detail fetch, so it pops in a beat after open.
             place.popularTimes?.let {
