@@ -66,7 +66,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Opening a transit stop draws the lines that call there, each in its own color ("Draw a stop's lines", Settings >
   Map).
 - "Traffic cameras" in Layers shows about 55,700 public cameras: road cameras in North America, Europe, Asia and
-  the Pacific, and live views of cities, beaches, airports and railways. Tap one for its picture or live video.
+  the Pacific, and live views of cities, beaches, airports and railways. Tap one for its picture, its live video or its
+  latest clip, which says when it was loaded. The pins are spread evenly over the map from region zoom.
 - Pin a camera and Vela collects its pictures while it is open, and plays them as a time-lapse. Pin several and see
   them all at once on one screen.
 - "Browse cameras" lists them by country, region and city, by kind and by distance, with a search.
