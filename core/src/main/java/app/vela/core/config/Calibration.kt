@@ -228,6 +228,8 @@ data class Calibration(
     // Replacements for the servers of the water, wind and UV at a beach (`SeaLoader`, SPEC 5.11), by host: another
     // https server, or "" to ask that one nothing.
     val waterServers: Map<String, String> = emptyMap(),
+    // What GasBuddy is asked for the stations around a point (SPEC 5.8); its host is compiled in.
+    val gasBuddyQuery: String = app.vela.core.fuel.GasBuddyClient.DEFAULT_QUERY,
     // The browser identity the keyless scrape presents (2026-09-14). Chrome ships a stable release
     // every ~4 weeks, so a compiled constant is stale by construction - the shipped UA was Chrome
     // 124 (April 2024) well into 2026. Stale is a CORRECTNESS risk before a fingerprinting one:

@@ -326,6 +326,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.source_parkbologna to SettingsSection.PLACES,
     R.string.source_parknantes to SettingsSection.PLACES,
     R.string.source_parkstrasbourg to SettingsSection.PLACES,
+    R.string.settings_fuel_gasbuddy to SettingsSection.PLACES,
     R.string.settings_hide_external_links to SettingsSection.PLACES,
     R.string.settings_route_with_place to SettingsSection.PLACES,
     R.string.settings_drive_time to SettingsSection.PLACES,
