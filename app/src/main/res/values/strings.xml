@@ -2024,4 +2024,13 @@
         <item quantity="one">Remove from %d list?</item>
         <item quantity="other">Remove from %d lists?</item>
     </plurals>
+    <string name="you_recent">Recent activity</string>
+    <string name="you_today">Today</string>
+    <string name="you_yesterday">Yesterday</string>
+    <string name="you_act_viewed">Looked at</string>
+    <string name="you_act_directions">Got directions</string>
+    <string name="you_act_called">Called</string>
+    <string name="you_act_shared">Shared</string>
+    <string name="you_act_saved">Saved</string>
+    <string name="you_remove">Remove from activity</string>
 </resources>
