@@ -60,6 +60,8 @@ data class Maneuver(
     val ferry: Boolean = false,
     // DEPART only: the next cross street, when Google's first step heads for one ("Head toward 4th St"): the first card says it (FirstCard).
     val departToward: String? = null,
+    // Where [lanes] came from when not from the router (LaneSources).
+    val laneSource: LaneSource? = null,
 ) {
     /** [ref] as the turn card's shield reads it: with [refHeading] after it ("CA 1 N"). */
     val shieldRef: String? get() = ref?.let { r -> refHeading?.let { "$r $it" } ?: r }
@@ -164,6 +166,10 @@ data class RoundaboutGeometry(val exitAngleDeg: Double, val clockwise: Boolean)
  *  after this maneuver ([app.vela.core.data.RouteGeometry.lanesToNextFork]), so [valid] is false.
  *  The pass reads it to start again from the router's own flags. */
 data class Lane(val indications: List<String>, val valid: Boolean, val awayFromNext: Boolean = false)
+
+/** Where a turn's lanes came from when the open router had none ([app.vela.core.nav.LaneSources]): OpenStreetMap's turn lanes, its lane count alone, or the arrows in
+ *  Google's street tiles. The last two are drawn and never spoken. */
+enum class LaneSource { OSM_TAGS, OSM_COUNT, GOOGLE_PAINT }
 
 /** Which side of the roadway the lanes to use are on (for spoken/written lane guidance). */
 enum class LaneSide { LEFT, RIGHT, CENTER }
