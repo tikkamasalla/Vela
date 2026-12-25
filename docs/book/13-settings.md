@@ -40,7 +40,7 @@ Settings opens over the map as a list of fourteen pages with a search field abov
 - Offline maps: area and region downloads, automatic updates, storage
   ([chapter 8](08-offline.md)).
 - Privacy: "Use Vela without Google", every switch for what Google is used for in one list, the
-  Google session, the request counter, Google Maps links, Clear history
+  Google session, "Street pictures from Bing", the request counter, Google Maps links, Clear history
   ([chapter 7](07-talking-to-google.md)).
 - Performance: what loads ahead of time, how the map is drawn, and "Use less data", which leaves out most photos
   and other extras on any network the way a satellite link does.
