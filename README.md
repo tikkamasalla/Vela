@@ -361,6 +361,7 @@ and from data.gov.sg, made available under the terms of the
 [Singapore Open Data Licence version 1.0](https://data.gov.sg/open-data-licence).
 How busy Tube stations are comes from Transport for London (powered by TfL Open Data). Hong Kong's
 emergency room and border waits come from the Hospital Authority and the Immigration Department through
+Traffic colors in Hong Kong come from the Transport Department's road speeds and road network, provided through
 [DATA.GOV.HK](https://data.gov.hk/en/terms-and-conditions).
 Live departures come from Transport for London (powered by TfL Open Data, contains OS data © Crown
 copyright), [Trafiklab.se](https://www.trafiklab.se) for SL, Wiener Linien (CC BY 4.0), iRail,

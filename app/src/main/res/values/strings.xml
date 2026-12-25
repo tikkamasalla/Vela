@@ -2135,7 +2135,7 @@
     <string name="source_wanderlog" translatable="false">Wanderlog</string>
     <string name="source_wanderlog_hint">Google\'s rating, hours, photos and newest reviews, read through Wanderlog. Off with \"Use Vela without Google\".</string>
     <string name="source_yandex" translatable="false">Yandex Maps</string>
-    <string name="source_yandex_hint">Ratings, reviews, photos, hours, phone numbers and street pictures.</string>
+    <string name="source_yandex_hint">Ratings, reviews, photos, hours and phone numbers; in Russia and Kazakhstan the colors of the Traffic layer.</string>
     <string name="source_tripadvisor" translatable="false">Tripadvisor</string>
     <string name="source_tripadvisor_hint">Rating and reviews of a place whose own links name its Tripadvisor page.</string>
     <string name="source_kayak" translatable="false">KAYAK</string>
