@@ -579,8 +579,12 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - The list is on the map too: the first trip in its lines' colors, others in gray, along their tracks and
   streets, with line badges, end discs and stop names.
   Tap one to open it.
+- Open a trip for its own page: every walk, stop and ride on one timeline with the waits between them, alerts, the fare and,
+  where the agency reports it, how full the vehicle is. Add the trip to the phone's calendar from the same page. The map draws it along its real track and names the stops where you
+  change.
 - A walk leg expands to turn-by-turn walking directions.
-- Start a trip for a leg-by-leg guide that speaks each leg and moves on at its end. It keeps going
+- Start a trip for a leg-by-leg guide with the time left and whether the next ride is on time. It speaks each leg, draws the
+  walk to the stop with its next turn, and moves on at a leg's end. It keeps going
   in a pocket, with the leg and the stops left in a notification and a heads-up at the stop before
   yours.
 - Tap a stop on the map for its departure board: all lines in one list by time, with minutes, delays,

@@ -256,6 +256,7 @@ private const val TRANSIT_PREV_EDGE_LAYER = "vela-transit-prev-edge"
 private const val TRANSIT_PREV_END_LAYER = "vela-transit-prev-end"
 private const val TRANSIT_PREV_BADGE_LAYER = "vela-transit-prev-badge"
 private const val TRANSIT_PREV_LABEL_LAYER = "vela-transit-prev-label"
+private const val TRANSIT_PREV_LABEL_LAYER = "vela-transit-prev-transfer"
 private const val TRANSIT_PREV_FALLBACK_COLOR = "#4285F4" // rides whose agency sends no line color
 private const val TRANSIT_PREV_BIKE_SHARE_COLOR = "#007B8B" // a bike-share leg: the stations' badge teal (BikeShareMapLayer)
 private const val TRANSIT_PREV_WALK_COLOR = "#7C8A99" // dotted walk links, legible on both themes
@@ -2338,8 +2339,10 @@ fun VelaMapView(
         val style = styleRef ?: return@LaunchedEffect
         val density = context.resources.displayMetrics.density
         runCatching {
-            ensureTransitPreview(style, transitPreview, darkTheme, if (darkTheme) "#11161C" else "#FFFFFF") { TransitOverview.features(style, it, density) }
+            ensureTransitPreview(style, transitPreview, darkTheme, if (darkTheme) "#11161C" else "#FFFFFF", darkTheme) { TransitOverview.features(style, it, density) }
         }
+        // A started trip draws its leg over the preview; this runs until the keys change.
+        runTransitGoMap(style)
     }
 
     LaunchedEffect(buildingOverlays, styleRef, darkTheme) {
@@ -6657,6 +6660,9 @@ fun VelaMapView(
                 }
             }
 
+            // A started transit trip on a walk leg: zoom to the puck and follow it (TransitGoMap).
+            TransitGoMap.followDue(myLocation) -> runCatching { followTransitGo(map, myLocation!!) }
+
             // Transit itinerary preview fit (issue #233): frame the expanded row's legs in the
             // visible strip between the endpoints card and the chooser, once per (itinerary,
             // insets) - the same grammar as the route fit above. routePolyline is empty in
@@ -9748,9 +9754,10 @@ private fun ensureTransitPreview(
     dark: Boolean,
     haloHex: String,
     marks: (app.vela.core.model.TransitItinerary) -> List<Feature>,
-) {
+, dark: Boolean) {
     if (itin == null) {
         for (id in listOf(TRANSIT_PREV_LABEL_LAYER, TRANSIT_PREV_BADGE_LAYER, TRANSIT_PREV_END_LAYER, TRANSIT_PREV_EDGE_LAYER)) runCatching { style.removeLayer(id) }
+        runCatching { style.removeLayer(TRANSIT_PREV_LABEL_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_STOPS_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_RIDE_LAYER) }
         runCatching { style.removeLayer(TRANSIT_PREV_WALK_LAYER) }
@@ -9871,7 +9878,7 @@ private fun ensureTransitPreview(
             PropertyFactory.circleRadius(8.9f),
             PropertyFactory.circleColor("#FFFFFF"),
             PropertyFactory.circleStrokeColor("#757575"),
-            PropertyFactory.circleStrokeWidth(2f),
+            PropertyFactory.circleStrokeWidth(1f),
             PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP),
         )
     }, ROUTE_LAYER)
@@ -9897,6 +9904,22 @@ private fun ensureTransitPreview(
     }
     label.minZoom = 11f
     style.addLayer(label) // on top of the basemap labels, so it takes part in their placement
+    val label = SymbolLayer(TRANSIT_PREV_LABEL_LAYER, TRANSIT_PREV_SRC).apply {
+        setFilter(Expression.eq(Expression.get("kind"), Expression.literal("transfer")))
+        setProperties(
+            PropertyFactory.textField(Expression.get("t")),
+            PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
+            PropertyFactory.textSize(13f),
+            PropertyFactory.textVariableAnchor(arrayOf(Property.TEXT_ANCHOR_LEFT, Property.TEXT_ANCHOR_RIGHT, Property.TEXT_ANCHOR_BOTTOM)),
+            PropertyFactory.textRadialOffset(0.8f),
+            PropertyFactory.textMaxWidth(10f),
+            PropertyFactory.textColor(ink),
+            PropertyFactory.textHaloColor(halo),
+            PropertyFactory.textHaloWidth(1.6f),
+        )
+        minZoom = 11f
+    }
+    style.addLayer(label) // above the map's own labels, so it takes part in their placement
 }
 
 private fun ensureSatellite(style: Style, on: Boolean) {

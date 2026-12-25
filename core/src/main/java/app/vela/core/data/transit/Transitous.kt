@@ -1748,6 +1748,7 @@ object Transitous {
         }
         val modes = prefer.mapNotNull { PLAN_MODES[it] }
         if (modes.isNotEmpty()) append("&transitModes=").append(modes.joinToString(","))
+        append("&withFares=true") // prices, where a feed has them
     }
 
     /**
@@ -2017,8 +2018,8 @@ object Transitous {
                 colorHex = fill,
                 textColorHex = text,
             )
-            val board = from?.let { stopTime(it, "departure", "scheduledDeparture", tz) }
-            val alight = to?.let { stopTime(it, "arrival", "scheduledArrival", to.optString("tz", null) ?: tz) }
+            val board = from?.let { stopTime(it, "departure", "scheduledDeparture", tz, leg.optBoolean("realTime", false)) }
+            val alight = to?.let { stopTime(it, "arrival", "scheduledArrival", to.optString("tz", null) ?: tz, leg.optBoolean("realTime", false)) }
             val mids = leg.optJSONArray("intermediateStops")?.let { a ->
                 (0 until a.length()).mapNotNull { k -> a.optJSONObject(k)?.let { stopTime(it, "arrival", "scheduledArrival", it.optString("tz", null) ?: tz) } }
             }.orEmpty()
@@ -2031,6 +2032,7 @@ object Transitous {
                 boardStop = board, alightStop = alight, numStops = mids.size + 1,
                 delayText = delayMin?.let { delayText(it) }, intermediateStops = mids,
                 path = legPath(leg),
+                tripId = leg.optString("tripId", "").takeIf { it.isNotBlank() },
             )
         }
         if (steps.none { it.line != null }) return null // a walk-only answer is not a transit trip
@@ -2044,6 +2046,7 @@ object Transitous {
             departureText = startEp?.let { clockText(it, firstTz) }, arrivalText = endEp?.let { clockText(it, lastTz) },
             durationText = durationText(it.optLong("duration", if (startEp != null && endEp != null) endEp - startEp else 0L)),
             agency = agency, lines = steps.mapNotNull { s -> s.line }, steps = steps,
+            extras = TransitExtrasParser.fromPlan(it, legs),
         )
     }
 
@@ -2091,7 +2094,7 @@ object Transitous {
         return if (lat.isNaN() || lng.isNaN()) null else LatLng(lat, lng)
     }
 
-    private fun stopTime(o: JSONObject, liveKey: String, schedKey: String, tz: String?): TransitStopTime {
+    private fun stopTime(o: JSONObject, liveKey: String, schedKey: String, tz: String?, realTime: Boolean = false): TransitStopTime {
         val sched = parseIso(o.optString(schedKey, ""))
         val live = trustLive(parseIso(o.optString(liveKey, "")), sched)
         val shown = live ?: sched
@@ -2101,6 +2104,7 @@ object Transitous {
             scheduledText = if (live != null && sched != null && live != sched) clockText(sched, tz) else null,
             location = point(o), canceled = o.optBoolean("cancelled", false),
             delayMin = if (live != null && sched != null && live != sched) ((live - sched) / 60).toInt() else null,
+            realtime = realTime && live != null && sched != null,
         )
     }
 
