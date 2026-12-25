@@ -1350,6 +1350,8 @@
     <string name="settings_ui_scale">Interface size</string>
     <string name="settings_route_with_place">Get the drive as a place opens</string>
     <string name="settings_route_with_place_hint">Directions then show at once. Asks Google for the route to each place you open while driving is your last way to travel. Not on low data.</string>
+    <string name="settings_smaller_text">Smaller text</string>
+    <string name="settings_smaller_text_hint">Text a tenth smaller and set closer, as in Google Maps. Buttons and sheets keep their size.</string>
     <string name="settings_map_look">Map look</string>
     <string name="settings_map_look_liberty">Vela</string>
     <string name="settings_map_look_bright">Bright</string>
