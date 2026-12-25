@@ -58,6 +58,8 @@ data class Maneuver(
     val refHeading: String? = null,
     /** The step is a ferry crossing: it runs from the boarding to the landing. */
     val ferry: Boolean = false,
+    // DEPART only: the next cross street, when Google's first step heads for one ("Head toward 4th St"): the first card says it (FirstCard).
+    val departToward: String? = null,
 ) {
     /** [ref] as the turn card's shield reads it: with [refHeading] after it ("CA 1 N"). */
     val shieldRef: String? get() = ref?.let { r -> refHeading?.let { "$r $it" } ?: r }
