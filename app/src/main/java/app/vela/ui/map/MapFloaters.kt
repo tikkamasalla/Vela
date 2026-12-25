@@ -67,6 +67,7 @@ internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: Sh
     MapKeysCrosshair(state)
     app.vela.ui.place.YourLocationSheetHost(state, vm)
     app.vela.ui.place.ParkingNearbyHost(load = vm::nearbyParking, onPick = vm::selectPlace)
+    DriveIncidentCard(state)
 }
 
 /** The map strip beside the landscape panel the Street View window needs: 12 dp off the panel, the

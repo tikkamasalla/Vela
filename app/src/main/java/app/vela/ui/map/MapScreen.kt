@@ -4514,6 +4514,7 @@ private fun BoxScope.NavTurnBanner(
             .onGloballyPositioned {
                 onBottomPx((it.positionInRoot().y + it.size.height).roundToInt())
                 NavChromeEdges.bannerBottomPx = (it.positionInWindow().y + it.size.height).roundToInt()
+                NavChromeEdges.bannerBottom.intValue = NavChromeEdges.bannerBottomPx
             },
     )
 }
