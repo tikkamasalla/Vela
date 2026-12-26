@@ -422,6 +422,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Also consider" suggests public transport instead of a drive in large cities, or a short walk,
   when it takes about as long.
   out each turn. Start does not wait for that where the first answer has its steps: lanes and signs follow during the drive.
+- Back from directions returns to the place page at once, at the height, scroll and tab you left.
 - "Google-style route picker" (the default) shows one route at a time. Off, a classic panel lists
   them all.
 - Add stops by search, from your lists, on the map or by long-press, and drag to reorder. A stop added from the

@@ -648,7 +648,7 @@ fun PlaceSheet(
     val stickyBar by remember(place.id) { derivedStateOf { pillsBottomY < bodyY && expandedState.value && !reviewsEngaged.value && !isParking } }
     Card(
         modifier
-            .coversMap() // docs/dpad.md, map keys
+            .then(if (app.vela.ui.LocalSheetKept.current) Modifier else Modifier.coversMap()) // docs/dpad.md, map keys
             .fillMaxWidth()
             .dimAbove { if (singleDetent || landscapeSheet) 0f else sheetDim(heightAnim.value, peekH, expH) }
             .layout { measurable, constraints ->
