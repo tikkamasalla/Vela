@@ -16455,9 +16455,9 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleRoadNumbers` | 1 | switch | remote+adb | `GoogleNumbers.kt` | road numbers where Google's tiles put them, by the road's rank (6.5); 0 keeps the basemap's |
 | `googleRoadsFar` | 1 | switch | remote+adb | `GoogleRoads.kt` | Google's own roads from zoom 9 to 15.5 out of its tiles (6.5); 0 keeps the basemap's |
 | `googleStepPoints` | 1 | switch | remote+adb | `DirectionsDials.kt` | Google's own short step list is placed step by step at each step's point on the line, between a start and an arrival (3.4); 0 places them by their share of the step meters, the last at the line's end |
+| `googleStops` | 1 | switch | remote+adb | `GoogleStops.kt` | bus stops begin at the zoom Google's tiles name and stand on its marks (8); 0 leaves the stop layer as it was |
 | `googleStreetNames` | 1 | switch | remote+adb | `GoogleNames.kt` | street names written where Google's tiles put them (6.5); 0 keeps the basemap's |
 | `googleStreets` | 1 | switch | remote+adb | `GoogleStreets.kt` | Google's streets up close out of its tiles (6.5); 0 keeps the basemap's roads and Vela's paint |
-| `googleStops` | 1 | switch | remote+adb | `GoogleStops.kt` | bus stops begin at the zoom Google's tiles name and stand on its marks (8); 0 leaves the stop layer as it was |
 | `googleTileFormat` | 807 (`GTileRequest.BUILT_IN`) | only a higher one counts | remote+adb | `GTileSource.kt` | the format number Google's vector tiles are asked with until the Maps page names a newer one (3.9) |
 | `googleTilePlaces` | 1 | switch | remote+adb | `GooglePlaces.kt` | places and names off Google's tiles (6.6); 0 leaves the place icons to "Place icons on the map" |
 | `googleTiles` | 1 | switch | remote+adb | `GTileSource.kt` | asks Google for vector tiles; 0 asks for none, and kept ones go on being drawn (3.9) |
