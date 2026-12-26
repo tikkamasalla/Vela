@@ -46,6 +46,7 @@ class InspectHongKongMeasureTest {
         "listed|Hong Lin Restaurant|Hong Lin Restaurant",
         "listed|君戶鍋貼大王 (新蒲崗)|君戶鍋貼大王",
         "listed|My Cafe|MY Cafe",
+        "listed|海港茶餐廳|海港茶餐廳",
         "listed|甄記冰室|甄記冰室",
         "listed|Kam Ming Chiu Chow Restaurant|金銘潮州炒麵餐廳",
         "listed|Kam Ming Chiu Chow Restaurant|金銘潮州炒麵餐廳",

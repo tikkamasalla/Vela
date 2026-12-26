@@ -140,7 +140,7 @@ internal class VchSource(private val http: InspectionHttp, private val def: Hedg
     /** The name's words of three letters or more, longest first, without the city of the address. */
     internal fun words(name: String, address: String?): List<String> {
         val city = address?.split(',')?.getOrNull(1)?.trim()?.lowercase().orEmpty()
-        return InspectionMatcher.queryWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) && it.lowercase() != city }.distinct().sortedByDescending { it.length }.take(3)
+        return partWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) && it.lowercase() != city }.distinct().sortedByDescending { it.length }.take(3)
     }
 
     internal fun rows(body: String): List<Row> {
@@ -293,7 +293,7 @@ internal class EohuSource(private val def: EohuDef, private val http: Inspection
     internal class Visit(val date: String, val result: String)
 
     override suspend fun lookup(name: String, address: String?, lat: Double, lng: Double): InspectionRecord? {
-        val words = InspectionMatcher.queryWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) }.distinct().sortedByDescending { it.length }.take(3)
+        val words = partWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) }.distinct().sortedByDescending { it.length }.take(3)
         for (word in words) {
             val rows = rows(http.get(def.root + def.program + "?keyword=" + enc(word)) ?: continue)
             val p = InspectionMatcher.match(name, address, LatLng(lat, lng), rows.map { Premises(it.name, it.address, Double.NaN, Double.NaN, it.href) }) ?: continue

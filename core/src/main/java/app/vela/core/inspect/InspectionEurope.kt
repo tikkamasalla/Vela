@@ -296,8 +296,8 @@ internal class FasfcSource(private val http: InspectionHttp) : FoodInspectionSou
     private suspend fun lookupPlain(name: String, address: String?, lat: Double, lng: Double): InspectionRecord? {
         val addr = address ?: return null
         val post = POST.findAll(addr).lastOrNull()?.value ?: return null
-        val street = streetFirst(addr) ?: return null
-        val number = Regex("\\d+").find(street)?.value?.toIntOrNull()
+        val number = Regex("\\d+").find(streetFirst(addr) ?: return null)?.value?.toIntOrNull()
+        val street = streetFirst(inRange(addr, number)) ?: return null // a place at "Grand-Place 24-25" is asked at 24
         fun cand(c: Card) = Premises(c.name, streetFirst(inRange(c.street, number)) + " " + c.post, Double.NaN, Double.NaN, c.id)
         if (!(lat.isNaN() || lng.isNaN() || (lat == 0.0 && lng == 0.0))) {
             // By location first: the 10 operators nearest the place, nearest first, matched exactly like the name request's reply (the name AND the street and house number
@@ -329,7 +329,7 @@ internal class FasfcSource(private val http: InspectionHttp) : FoodInspectionSou
 
     /** The longest word of the name that is no stop word, as written (the agency's search folds accents itself). */
     internal fun queryWord(name: String): String? {
-        val keep = InspectionMatcher.queryWords(name).toSet()
+        val keep = partWords(name).toSet() // "McDonald" of "McDonald's", or such a name was never asked
         return name.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 3 && InspectionMatcher.fold(it) in keep }.maxByOrNull { it.length }
     }
 

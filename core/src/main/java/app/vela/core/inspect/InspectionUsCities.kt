@@ -66,7 +66,7 @@ internal class MaricopaSource(private val http: InspectionHttp, private val cloc
     }
 
     internal fun searchWord(name: String): String? =
-        InspectionMatcher.queryWords(name).map { w -> w.filter { it.isLetterOrDigit() } }.filter { it.length >= 3 }.maxByOrNull { it.length }
+        partWords(name).map { w -> w.filter { it.isLetterOrDigit() } }.filter { it.length >= 3 }.maxByOrNull { it.length }
 
     internal fun searchForm(q: Map<String, String>, token: String): String {
         val f = (FIELDS.associateWith { "" } + q).entries.joinToString("&") { enc("licenseSearchParams[${it.key}]") + "=" + enc(it.value) }

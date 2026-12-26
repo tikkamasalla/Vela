@@ -127,11 +127,16 @@ class PassOrFailSource(private val http: InspectionHttp) : FoodInspectionSource 
         for (city in PofCities.near(lat, lng)) {
             try {
                 var cards = emptyList<Card>()
+                fun mine(list: List<Card>) = list.filter { InspectionMatcher.sameBusiness(name, it.name) }.sortedByDescending { InspectionMatcher.nameSimilarity(name, it.name) }
                 for (q in searchTexts(name)) {
                     val html = http.get("$BASE/search?q=${enc(q)}&city=${city.slug}") ?: continue
                     val found = parseCards(html)
-                    cards = found.filter { InspectionMatcher.sameBusiness(name, it.name) }
-                        .sortedByDescending { InspectionMatcher.nameSimilarity(name, it.name) }
+                    cards = mine(found)
+                    // thirty rows a page: a chain's branch further down is found by its house number ("Subway 11763" gives one row, live 2026-12-25)
+                    val number = InspectionMatcher.addressKey(address)?.first
+                    if (found.size >= PAGE_ROWS && number != null && cards.none { InspectionMatcher.sameAddress(address, it.address) }) {
+                        cards = mine(parseCards(http.get("$BASE/search?q=${enc("$q $number")}&city=${city.slug}").orEmpty())) + cards
+                    }
                     if (cards.isNotEmpty()) break // other places only: the shorter text is tried once more
                 }
                 val byAddress = cards.filter { InspectionMatcher.sameAddress(address, it.address) }
@@ -229,6 +234,7 @@ class PassOrFailSource(private val http: InspectionHttp) : FoodInspectionSource 
 
     companion object {
         const val BASE = "https://passorfail.ca"
+        const val PAGE_ROWS = 30
         private val VIOLATIONS = Regex("^(\\d+) violations?$", RegexOption.IGNORE_CASE)
         private val FOUND = Regex("^(\\d+) violations? found$", RegexOption.IGNORE_CASE)
         private val COORD = Regex("lat\\\\?\":(-?\\d+\\.\\d+),\\\\?\"lng\\\\?\":(-?\\d+\\.\\d+)")

@@ -1,5 +1,6 @@
 package app.vela.core.safety
 
+import app.vela.core.data.headerValue
 import app.vela.core.data.OpenServiceDials
 import app.vela.core.net.GoogleTransport
 import kotlinx.coroutines.CancellationException
@@ -47,7 +48,7 @@ class OkHttpSafetyHttp(
                 .header("Accept", "application/json, text/csv;q=0.9, */*;q=0.5").header("Accept-Language", "en-US,en;q=0.9")
             // A POST is JSON unless the caller names another content type (the crimemapping.com form post).
             val contentType = headers.entries.firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value ?: "application/json"
-            headers.forEach { (k, v) -> if (!k.equals("Content-Type", ignoreCase = true)) b.header(k, v) }
+            headers.forEach { (k, v) -> if (!k.equals("Content-Type", ignoreCase = true)) b.header(k, headerValue(v)) }
             if (body != null) b.post(body.toRequestBody(contentType.toMediaType()))
             b.build()
         } catch (e: IllegalArgumentException) {
@@ -93,7 +94,7 @@ class OkHttpSafetyHttp(
     override suspend fun getBytes(url: String, headers: Map<String, String>): ByteArray? = suspendCancellableCoroutine { cont ->
         val req = try {
             val b = Request.Builder().url(url).header("User-Agent", SAFETY_UA).header("Accept", "*/*")
-            headers.forEach { (k, v) -> b.header(k, v) }
+            headers.forEach { (k, v) -> b.header(k, headerValue(v)) }
             b.build()
         } catch (e: IllegalArgumentException) {
             cont.resume(null)

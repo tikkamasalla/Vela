@@ -142,6 +142,7 @@ class InspectCdpEhsTest {
         assertEquals("401 W 9TH", s.addressFilter("401 W 9th St, Charlotte, NC 28202"))
         assertEquals("525 S TRYON", s.addressFilter("525 S Tryon St Ste 160, Charlotte, NC 28202"))
         assertEquals("333 W TRADE", s.addressFilter("Unit 101, 333 W Trade St, Charlotte, NC 28202"))
+        assertEquals("231 N GRAHAM", s.addressFilter("231 North Graham Street, Charlotte, NC 28202"))
         assertNull(s.addressFilter("Truist Center, Charlotte, NC"))
         assertNull(s.addressFilter(null))
     }

@@ -96,6 +96,8 @@ internal class CdpNcSource(private val http: InspectionHttp) : FoodInspectionSou
         street = UNIT_TAIL.replace(street, "")
         val words = street.split(Regex("\\s+")).filter { it.isNotEmpty() }.toMutableList()
         if (words.size >= 3 && words.last().trimEnd('.').lowercase() in STREET_TYPES) words.removeAt(words.lastIndex)
+        // the portal writes "231 N GRAHAM ST": "231 NORTH GRAHAM" finds nothing (live 2026-12-25)
+        if (words.size >= 3) words[1] = DIRECTIONS[words[1].trimEnd('.').lowercase()] ?: words[1]
         return if (words.size >= 2) words.joinToString(" ").uppercase() else null
     }
 
@@ -167,6 +169,7 @@ internal class CdpNcSource(private val http: InspectionHttp) : FoodInspectionSou
         private val ROW = Regex("""<tr><td id="[^"]*ViolDtlRow".*?</tr>""", RegexOption.DOT_MATCHES_ALL)
         private val CELL = Regex("""<td[^>]*>(.*?)</td>""", RegexOption.DOT_MATCHES_ALL)
         private val UNIT_TAIL = Regex("""\s+(?:#|ste\b|suite\b|unit\b|apt\b|bldg\b|building\b|fl\b|floor\b).*$""", RegexOption.IGNORE_CASE)
+        private val DIRECTIONS = mapOf("north" to "N", "south" to "S", "east" to "E", "west" to "W")
         private val STREET_TYPES = setOf("st", "street", "ave", "avenue", "rd", "road", "blvd", "boulevard", "dr", "drive", "ln", "lane", "ct", "court", "pl", "place", "cir", "circle", "pkwy", "parkway", "hwy", "highway", "way", "trl", "trail")
 
         /** The 22 counties read on the portal with inspections dated within the week (south, west, north, east boxes from OpenStreetMap extents, rounded outward). */

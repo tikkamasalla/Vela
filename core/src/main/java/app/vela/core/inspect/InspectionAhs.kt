@@ -16,21 +16,29 @@ import kotlinx.serialization.json.put
 /*
  * Alberta Health Services, the province-wide Environmental Public Health inspection portal (a Power Pages site, no sign-in). The public list page
  * holds the grid's own secure configuration and the data URL; a small token document gives the anti-forgery token the grid request sends as a header;
- * both are fetched once and kept in memory [SESSION_MS] (the session cookie is the transport's, in memory per host). A place is then one grid search,
+ * the session is kept in memory [SESSION_MS] (its cookie is the transport's, in memory per host). The list page is half a megabyte and took 2 to 4 s on a laptop, 20 s and more when the
+ * portal had slept; its configuration does not age (copies of March and August 2026 from the Internet Archive were answered on 2026-12-25), so one ships with the app and the page is
+ * read only when the portal no longer takes it (http 500, or an empty reply with a new token). A place is then one grid search,
  * one history request for the matched facility and, only when the newest visit was not "No Action Required", one request for that visit's violations:
- * at most three requests per place after the session is set up. The grid searches names and addresses by phrase, 25 rows a page, so a place whose
- * address carries a postal code is searched by that code (a handful of facilities share one) and any other place by the first two words of its name.
+ * at most three requests per place after the session is set up, four when the postal code finds nothing. The grid searches names and addresses by phrase and gives as many
+ * rows as it is asked for: a place whose address carries a postal code is searched by that code (a mall's code holds 119 entries), then by the beginning of its name.
  * The authority publishes the action taken after each visit and the violations found, and no grade: "No Action Required" is a pass, a closure or an
  * order is a closure or a fail, and every other wording (follow-up required, violations cited) is shown as the authority wrote it with no level.
  */
-internal class AhsSource(private val http: InspectionHttp, private val clock: () -> Long = System::currentTimeMillis) : FoodInspectionSource {
+internal class AhsSource(private val http: InspectionHttp, private val clock: () -> Long = System::currentTimeMillis, private val kept: () -> String? = { null }) : FoodInspectionSource {
     override val id = "ca-ab-ahs"
     override fun covers(lat: Double, lng: Double, country: String?) = inAlberta(lat, lng) && inCountry(lat, lng, "CA")
 
-    private class Session(val config: String, val sort: String, val getUrl: String, val token: String, val at: Long)
+    override val slowStart get() = true
+
+    private class Grid(val getUrl: String, val sort: String, val config: String)
+
+    /** [shipped]: with the configuration of the app; [again]: made because the one before was refused. */
+    private class Session(val grid: Grid, val token: String, val at: Long, val shipped: Boolean, val again: Boolean)
 
     private val lock = Mutex()
     private var session: Session? = null
+    private var read: Grid? = null
 
     internal class Facility(val id: String, val name: String, val address: String)
 
@@ -39,10 +47,10 @@ internal class AhsSource(private val http: InspectionHttp, private val clock: ()
     override suspend fun lookup(name: String, address: String?, lat: Double, lng: Double): InspectionRecord? {
         val other = OpenWarningSource.provinceOf(address)
         if (other != null && other != "AB") return null
-        val text = searchText(name, address) ?: return null
-        val facilities = facilities(grid(text))
-        val p = InspectionMatcher.match(name, address, LatLng(lat, lng), facilities.map { Premises(it.name, it.address, Double.NaN, Double.NaN, it.id) }) ?: return null
-        val visits = visits(http.get(BASE + "/getlast3yearsinspectionsbyfacilityid/?facilityid=" + enc(p.key) + "&&facilitygroup=Food") ?: return null)
+        val p = searchTexts(name, address).firstNotNullOfOrNull { text ->
+            InspectionMatcher.match(name, address, LatLng(lat, lng), facilities(grid(text)).map { Premises(it.name, it.address, Double.NaN, Double.NaN, it.id) })
+        } ?: return null
+        val visits = visits(patient(BASE + "/getlast3yearsinspectionsbyfacilityid/?facilityid=" + enc(p.key) + "&&facilitygroup=Food") ?: return null)
         val newest = visits.firstOrNull() ?: return null
         var found = emptyList<Violation>()
         if (!newest.action.equals("No Action Required", ignoreCase = true)) {
@@ -54,62 +62,78 @@ internal class AhsSource(private val http: InspectionHttp, private val clock: ()
                 emptyList() // the visit's result stands without its text
             }
         }
+        InspectionMatcher.noteMatch(name, p.name, p.address)
         return record(p.key, visits, found)
     }
 
-    /** The postal code of the address when it has one (the facility list is searched by it), else the first two words of the name before any branch suffix. */
-    internal fun searchText(name: String, address: String?): String? {
-        address?.uppercase()?.let { a -> POSTAL.find(a)?.let { return it.groupValues[1] + " " + it.groupValues[2] } }
-        val base = name.substringBefore(" - ").substringBefore(" – ").substringBefore("(")
-        return InspectionMatcher.queryWords(base).filter { it.length >= 2 }.take(2).joinToString(" ").ifEmpty { null }
-    }
+    /** The postal code of the address when it has one (the facility list is searched by it), then the beginning of the name before any branch suffix. */
+    internal fun searchTexts(name: String, address: String?): List<String> = listOfNotNull(
+        address?.uppercase()?.let { a -> POSTAL.find(a)?.let { it.groupValues[1] + " " + it.groupValues[2] } },
+        phraseStart(name.substringBefore(" - ").substringBefore(" – ").substringBefore("(")),
+    )
 
-    /** One grid search; an empty answer means the token or cookie was refused, so the session is made again once. */
+    /** One grid search. A refused token is an empty answer, a refused configuration http 500: the token is made again once, then the page is read. */
     private suspend fun grid(text: String): String {
-        val form = http as? InspectionForm ?: throw InspectionFetchException("no form")
-        for (attempt in 0..1) {
-            val s = session(force = attempt > 0)
-            val body = buildJsonObject {
-                put("base64SecureConfiguration", s.config)
-                put("sortExpression", s.sort)
-                put("search", text)
-                put("page", 1)
-                put("pageSize", 25)
-                put("filter", JsonNull)
-                put("metaFilter", JsonNull)
-                put("timezoneOffset", 420)
-                put("customParameters", JsonArray(emptyList()))
-            }.toString()
-            val reply = form.postWith(
-                BASE + s.getUrl, body, "application/json; charset=UTF-8",
-                mapOf("__RequestVerificationToken" to s.token, "X-Requested-With" to "XMLHttpRequest"), GRID_CAP,
-            )
+        var s = session(null)
+        while (true) {
+            val reply = try {
+                send(s, text, ROWS)
+            } catch (e: InspectionFetchException) {
+                if (!s.shipped || e.message != "http 500") throw e
+                s = session(s, readPage = true)
+                continue
+            }
             if (!reply.isNullOrBlank()) return reply
+            if (s.again && !s.shipped) throw InspectionFetchException("grid refused")
+            s = session(s)
         }
-        throw InspectionFetchException("grid refused")
     }
 
-    /** The grid configuration and the anti-forgery token, fetched once per [SESSION_MS]. */
-    private suspend fun session(force: Boolean): Session = lock.withLock {
+    private suspend fun send(s: Session, text: String, rows: Int): String? {
+        val form = http as? InspectionForm ?: throw InspectionFetchException("no form")
+        val body = buildJsonObject {
+            put("base64SecureConfiguration", s.grid.config)
+            put("sortExpression", s.grid.sort)
+            put("search", text)
+            put("page", 1)
+            put("pageSize", rows)
+            put("filter", JsonNull)
+            put("metaFilter", JsonNull)
+            put("timezoneOffset", 420)
+            put("customParameters", JsonArray(emptyList()))
+        }.toString()
+        return form.postWith(
+            BASE + s.grid.getUrl, body, "application/json; charset=UTF-8",
+            mapOf("__RequestVerificationToken" to s.token, "X-Requested-With" to "XMLHttpRequest"), GRID_CAP,
+        )
+    }
+
+    /** The first answer of the sleeping portal may take longer than the usual six seconds. */
+    private suspend fun patient(url: String): String? = if (http is InspectionLargeGet) http.getLarge(url, PAGE_CAP) else http.get(url)
+
+    /** The session in use, or the one after [refused]: with the shipped configuration and a new token first, with the page's own after that. */
+    private suspend fun session(refused: Session?, readPage: Boolean = false): Session = lock.withLock {
         val s = session
-        if (!force && s != null && clock() - s.at < SESSION_MS) return@withLock s
-        val url = "$BASE/inspections/all/"
-        val page = (if (http is InspectionLargeGet) http.getLarge(url, PAGE_CAP) else http.get(url)) ?: throw InspectionFetchException("no list page")
+        if (s != null && s !== refused && clock() - s.at < SESSION_MS) return@withLock s
+        val own = if (readPage || (refused != null && (!refused.shipped || refused.again))) null else read ?: kept()?.lines()?.takeIf { it.size >= 3 }?.let { Grid(it[0], it[1], it[2]) }
+        val grid = own ?: page().also { read = it }
+        val token = TOKEN.find(patient("$BASE/_layout/tokenhtml") ?: throw InspectionFetchException("no token"))?.groupValues?.get(1) ?: throw InspectionFetchException("no token")
+        Session(grid, token, clock(), shipped = grid !== read, again = refused != null).also { session = it }
+    }
+
+    private suspend fun page(): Grid {
+        val page = patient("$BASE/inspections/all/") ?: throw InspectionFetchException("no list page")
         val tagAt = page.indexOf("entity-grid entitylist").takeIf { it >= 0 } ?: throw InspectionFetchException("no grid")
         val tag = page.substring(tagAt, page.indexOf('>', tagAt).takeIf { it > tagAt } ?: throw InspectionFetchException("no grid"))
-        val layouts = attr(tag, "data-view-layouts") ?: throw InspectionFetchException("no layout")
-        val getUrl = attr(tag, "data-get-url") ?: throw InspectionFetchException("no data url")
+        val layouts = htmlAttr(tag, "data-view-layouts") ?: throw InspectionFetchException("no layout")
+        val getUrl = htmlAttr(tag, "data-get-url") ?: throw InspectionFetchException("no data url")
         val layout = try {
             (Json.parseToJsonElement(String(java.util.Base64.getDecoder().decode(layouts), Charsets.UTF_8)) as JsonArray)[0] as JsonObject
         } catch (e: Exception) {
             throw InspectionFetchException("bad layout")
         }
-        val config = layout.str("Base64SecureConfiguration") ?: throw InspectionFetchException("no config")
-        val token = TOKEN.find(http.get("$BASE/_layout/tokenhtml") ?: throw InspectionFetchException("no token"))?.groupValues?.get(1) ?: throw InspectionFetchException("no token")
-        Session(config, layout.str("SortExpression") ?: "name ASC", getUrl, token, clock()).also { session = it }
+        return Grid(getUrl, layout.str("SortExpression") ?: "name ASC", layout.str("Base64SecureConfiguration") ?: throw InspectionFetchException("no config"))
     }
-
-    private fun attr(tag: String, name: String): String? = Regex("""$name\s*=\s*"([^"]*)"""").find(tag)?.groupValues?.get(1)
 
     /** The food facilities of a grid reply (the same list holds pools and personal services shops). */
     internal fun facilities(reply: String): List<Facility> {
@@ -196,8 +220,12 @@ internal class AhsSource(private val http: InspectionHttp, private val clock: ()
     companion object {
         const val BASE = "https://ephisahs.microsoftcrmportals.com"
         const val AUTHORITY = "Alberta Health Services, Environmental Public Health"
-        const val SESSION_MS = 20L * 60 * 1000
+        const val SESSION_MS = 6L * 3600 * 1000
+
+        /** The grid's address, order and secure configuration, as the public list page sent them on 2026-12-25. */
+        fun bundled(): String? = AhsSource::class.java.getResource("/app/vela/core/inspect/ahs_config.txt")?.readText()
         const val GRID_CAP = 3_000_000L
+        const val ROWS = 250
         const val PAGE_CAP = 1_500_000L
         private val POSTAL = Regex("""\b(T\d[A-Z])\s?(\d[A-Z]\d)\b""")
         private val TOKEN = Regex("""__RequestVerificationToken"[^>]*value="([^"]+)"""")
@@ -209,7 +237,7 @@ internal class AhsSource(private val http: InspectionHttp, private val clock: ()
 
         /** Alberta: 49 to 60 N, east to -110, west to the Rockies border. The province-wide portal is asked only here (the country outline then drops the United States). */
         internal fun inAlberta(lat: Double, lng: Double): Boolean {
-            if (lat !in 49.0..60.0 || lng > -110.0) return false
+            if (lat !in 49.0..60.0 || lng > -109.97) return false // Lloydminster lies on both sides of the line at -110; the address decides
             if (lat >= WEST.last().first) return lng >= -120.0
             val i = WEST.indexOfLast { it.first <= lat }
             val a = WEST[i]

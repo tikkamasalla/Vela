@@ -81,4 +81,4 @@ internal class NvwaSource(private val http: InspectionHttp) : FoodInspectionSour
 }
 
 /** The sources of this file for the catalog. */
-internal fun world2InspectionSources(http: InspectionHttp): List<FoodInspectionSource> = listOf(NvwaSource(http)) + MhdSites.all.map { MhdSource(it, http) } + HedgehogSites.all.map { HedgehogSource(it, http) } + NovaScotiaSource(http) + HedgerowSites.all.let { defs -> val lists = UnitListCache(); defs.map { HedgerowSource(it, http, lists) } } + AhsSource(http)
+internal fun world2InspectionSources(http: InspectionHttp): List<FoodInspectionSource> = listOf(NvwaSource(http)) + MhdSites.all.map { MhdSource(it, http) } + HedgehogSites.all.map { HedgehogSource(it, http) } + NovaScotiaSource(http) + HedgerowSites.all.let { defs -> val lists = UnitListCache(); defs.map { HedgerowSource(it, http, lists) } } + AhsSource(http, kept = { AhsSource.bundled() })

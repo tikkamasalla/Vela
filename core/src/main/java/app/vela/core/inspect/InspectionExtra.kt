@@ -33,6 +33,10 @@ internal fun htmlText(s: String): String =
         }
     }.replace(Regex("\\s+"), " ").trim()
 
+/** The value of an attribute of one tag, in double or single quotes and in any order: Alberta's page changed from one to the other. */
+internal fun htmlAttr(tag: String, name: String): String? =
+    Regex("""(?<![\w-])""" + Regex.escape(name) + """\s*=\s*(?:"([^"]*)"|'([^']*)')""", RegexOption.IGNORE_CASE).find(tag)?.let { m -> m.groups[1]?.value ?: m.groups[2]?.value }
+
 private fun longestWord(name: String): String? =
     InspectionMatcher.queryWords(name).filter { it.length >= 3 }.maxByOrNull { it.length }
 

@@ -144,7 +144,7 @@ internal class EstoniaOrdersSource(
 
     /** The longest whole word of the name that is no stop word and no plain kind-of-premises word, as written; the filter takes whole words only. */
     internal fun queryWord(name: String): String? {
-        val keep = InspectionMatcher.queryWords(name).toSet()
+        val keep = partWords(name).toSet() // "McDonald" of "McDonald's": whole words between the marks, or such a name was never asked
         val words = name.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 3 && InspectionMatcher.fold(it) in keep }
         return words.filter { InspectionMatcher.fold(it) !in KINDS }.maxByOrNull { it.length } ?: words.maxByOrNull { it.length }
     }

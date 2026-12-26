@@ -229,7 +229,7 @@ internal class GoldCoastEatSafeSource(private val http: InspectionHttp) : FoodIn
     }
 
     internal fun queryWord(name: String): String? =
-        InspectionMatcher.queryWords(name).filter { it.length >= 3 && it.all { c -> c.isLetterOrDigit() } }.maxByOrNull { it.length }
+        partWords(name).filter { it.length >= 3 && it.all { c -> c.isLetterOrDigit() } }.maxByOrNull { it.length }
 
     internal fun parseFormAction(html: String): String? =
         FORM_ACTION.find(html)?.groupValues?.get(1)?.let { htmlText(it) }?.removePrefix("./")?.takeIf { "EnquirySearch.aspx" in it }

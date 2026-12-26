@@ -90,18 +90,21 @@ object FoodInspectionNotes {
     val on = mutableStateOf(true)
     val offline = mutableStateOf(false)
     private var cacheDir: File? = null
+    private var installedAt = 0L
 
     private val repository: FoodInspections by lazy {
         FoodInspections(
             FoodInspections.catalog(SafetyFetcher(OkHttpSafetyHttp(maxBytes = 2L * 1024 * 1024)), OkInspectionHttp()),
             InspectionCache(cacheDir),
-            "${app.vela.BuildConfig.VERSION_NAME}/${app.vela.BuildConfig.VERSION_CODE}",
+            // the version of a test copy never changes: a miss of the copy before it would hide what the new one finds for a day
+            "${app.vela.BuildConfig.VERSION_NAME}/${app.vela.BuildConfig.VERSION_CODE}/$installedAt",
         )
     }
 
     fun init(context: Context) {
         on.value = prefs(context).getBoolean(KEY, true)
         cacheDir = File(context.cacheDir, "inspections")
+        installedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
     }
 
     fun set(context: Context, value: Boolean) {
@@ -127,10 +130,10 @@ object FoodInspectionNotes {
     /** One VelaInspect line for a lookup that never ran: the reason only, never a name or a position. */
     fun logSkip(reason: String) { android.util.Log.i("VelaInspect", "skip reason=$reason") }
 
-    suspend fun lookup(place: Place): InspectionRecord? {
+    suspend fun lookup(place: Place, early: ((InspectionRecord) -> Unit)? = null): InspectionRecord? {
         skipReason(place)?.let { logSkip(it); return null }
         val at = place.location
-        return withContext(Dispatchers.IO) { repository.lookup(place.name, place.address, at.lat, at.lng, place.nativeName) }
+        return withContext(Dispatchers.IO) { repository.lookup(place.name, place.address, at.lat, at.lng, place.nativeName, early) }
     }
 }
 
@@ -300,7 +303,7 @@ internal fun FoodInspectionRow(place: Place, dark: Boolean, ink: Color, dim: Col
     var rec by remember(place.id, place.location.lat, place.location.lng, allowed) { mutableStateOf<InspectionRecord?>(null) }
     // The address and the own-script name can arrive after the first lookup, and some feeds match on them: a change asks again.
     LaunchedEffect(place.id, place.location.lat, place.location.lng, place.name, place.address, place.nativeName, allowed) {
-        rec = FoodInspectionNotes.lookup(place)
+        rec = FoodInspectionNotes.lookup(place) { rec = it }
     }
     val r = rec ?: return
     val cardShape = RoundedCornerShape(16.dp)

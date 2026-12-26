@@ -4,7 +4,12 @@ import app.vela.core.model.LatLng
 import app.vela.core.model.distanceTo
 import app.vela.core.safety.SafetyFetcher
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -298,47 +303,155 @@ class AustinSource(private val fetcher: SafetyFetcher) : FoodInspectionSource {
 class FoodInspections(private val sources: List<FoodInspectionSource>, private val cache: InspectionCache, private val build: String = "") {
     /**
      * [nativeName] is the name in the place's own script when the map shows another (Google's place reply, field 101): a feed in Hangul,
-     * Cyrillic or Devanagari is asked with it when the map name finds nothing.
+     * Cyrillic or Devanagari is asked with it when the map name finds nothing. [early] gets the next source's record while a [FoodInspectionSource.slowStart] one still keeps
+     * the place waiting, whichever lookup of the place is running; the answer returned after it replaces it.
      */
-    suspend fun lookup(name: String, address: String?, lat: Double, lng: Double, nativeName: String? = null): InspectionRecord? {
-        val covering = sources.filter { it.covers(lat, lng, null) }
+    suspend fun lookup(name: String, address: String?, lat: Double, lng: Double, nativeName: String? = null, early: ((InspectionRecord) -> Unit)? = null): InspectionRecord? {
+        if (early == null) return answer(name, address, lat, lng, nativeName)
+        val key = key(name, lat, lng)
+        val listeners = waiting.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() }
+        listeners.add(early)
+        return try {
+            quick[key]?.let(early)
+            answer(name, address, lat, lng, nativeName)
+        } finally {
+            listeners.remove(early)
+        }
+    }
+
+    private val waiting = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(InspectionRecord) -> Unit>>()
+    private val quick = java.util.concurrent.ConcurrentHashMap<String, InspectionRecord>()
+
+    private suspend fun answer(name: String, address: String?, lat: Double, lng: Double, nativeName: String?): InspectionRecord? {
+        val covering = covering(address, lat, lng)
         if (covering.isEmpty()) {
             log("none", "nocover", System.currentTimeMillis())
             return null
         }
-        val key = "${"%.5f".format(java.util.Locale.ROOT, lat)}|${"%.5f".format(java.util.Locale.ROOT, lng)}|${name.lowercase()}"
-        // what the matchers see: names, the whole address text, which sources are asked and the build that asked; a miss is reused only while these are equal
-        val fp = listOf(name, nativeName.orEmpty(), address.orEmpty(), covering.joinToString(",") { it.id }, build)
-            .joinToString("|") { it.trim().lowercase().replace(Regex("\\s+"), " ") }
-        cache.get(key, fp)?.let { return it.record }
+        // One lookup per name at a time: the page that opens while its row is being asked ahead waits for that answer.
+        return locks.getOrPut(name.lowercase()) { Mutex() }.withLock {
+        val key = key(name, lat, lng)
+        val fp = fingerprint(name, address, nativeName, covering)
+        // the tap and the page both ask: what just failed is not waited for a second time
+        unanswered[key]?.let { (at, inputs, r) -> if (inputs == fp && System.currentTimeMillis() - at in 0 until AGAIN_MS) return r }
+        val held = known(name, address, lat, lng, nativeName)
+        val slow = held?.record?.let { r -> covering.firstOrNull { it.slowStart && it.id != r.sourceId } }?.takeIf { held?.fp != fp }
+        if (held != null && slow == null) return held.record
         var failed = false
         val names = listOfNotNull(name, nativeName?.trim()?.takeIf { it.isNotEmpty() && !it.equals(name, ignoreCase = true) })
+        if (slow != null) {
+            // saved from another source while the slow one gave nothing (the portal sleeps, or its page has changed): shown, and the slow one asked beside it
+            val saved = held?.record ?: return null
+            quick[key] = saved
+            waiting[key]?.forEach { it(saved) }
+            try {
+                for (n in names) {
+                    val a = ask(slow, n, address, lat, lng)
+                    failed = failed || a.failed
+                    if (a.record != null) { cache.put(key, a.record); return a.record }
+                }
+            } finally {
+                quick.remove(key)
+            }
+            if (failed) unanswered[key] = Triple(System.currentTimeMillis(), fp, saved) else cache.put(key, saved, fp)
+            return saved
+        }
         for (n in names) {
-            for (src in covering) {
-                val t0 = System.currentTimeMillis()
-                try {
-                    InspectionMatcher.lastMatch = null
-                    InspectionMatcher.lastCandidates = -1
-                    val found = src.lookup(n, address, lat, lng)
-                    val rec = found?.let { r -> InspectionMatcher.lastMatch.let { m -> r.copy(sourceId = src.id, matchedName = m?.name, matchScore = m?.score) } }
-                    log(src.id, if (rec != null) "hit rule=${InspectionMatcher.lastMatch?.rule ?: "-"}" else "miss", t0, InspectionMatcher.lastCandidates)
-                    if (rec != null) {
-                        cache.put(key, rec)
-                        return rec
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    log(src.id, "fail ${e.javaClass.simpleName} ${e.message?.take(40)}", t0)
-                    failed = true
+            var i = 0
+            while (i < covering.size) {
+                val src = covering[i++]
+                val beside = if (src.slowStart) covering.drop(i) else emptyList()
+                i += beside.size
+                val a = if (beside.isEmpty()) ask(src, n, address, lat, lng) else both(src, beside, key, n, address, lat, lng)
+                failed = failed || a.failed
+                if (a.record != null) {
+                    // the stand-in for a source that failed is not kept: the next opening asks that one again
+                    if (a.failed) unanswered[key] = Triple(System.currentTimeMillis(), fp, a.record) else cache.put(key, a.record, fp)
+                    return a.record
                 }
             }
         }
-        if (!failed) cache.put(key, null, fp)
-        return null
+        if (!failed) cache.put(key, null, fp) else if (covering.any { it.slowStart }) unanswered[key] = Triple(System.currentTimeMillis(), fp, null)
+        null
+        }
     }
 
-    fun covers(lat: Double, lng: Double) = sources.any { it.covers(lat, lng, null) }
+    /** What stood when a slow source failed: the time, the inputs and the record shown. */
+    private val unanswered = java.util.concurrent.ConcurrentHashMap<String, Triple<Long, String, InspectionRecord?>>()
+
+    private class Answer(val record: InspectionRecord?, val failed: Boolean)
+
+    /** [slow] with [beside], one after the other, asked too when it has not answered after [HEAD_START_MS]; what they find is shown until then, and stands where [slow] finds nothing or fails. */
+    private suspend fun both(slow: FoodInspectionSource, beside: List<FoodInspectionSource>, key: String, name: String, address: String?, lat: Double, lng: Double): Answer = coroutineScope {
+        val first = async { ask(slow, name, address, lat, lng) }
+        val second = async {
+            if (withTimeoutOrNull(HEAD_START_MS) { first.await() }?.record != null) return@async Answer(null, false)
+            var failed = false
+            for (src in beside) {
+                val a = ask(src, name, address, lat, lng)
+                failed = failed || a.failed
+                val r = a.record ?: continue
+                quick[key] = r
+                waiting[key]?.forEach { it(r) }
+                return@async Answer(r, false)
+            }
+            Answer(null, failed)
+        }
+        try {
+            val a = first.await()
+            if (a.record != null) {
+                second.cancel()
+                a
+            } else {
+                second.await().let { Answer(it.record, a.failed || it.failed) }
+            }
+        } finally {
+            quick.remove(key)
+        }
+    }
+
+    private suspend fun ask(src: FoodInspectionSource, n: String, address: String?, lat: Double, lng: Double): Answer {
+        val t0 = System.currentTimeMillis()
+        return try {
+            InspectionMatcher.lastMatch = null
+            InspectionMatcher.lastCandidates = -1
+            val found = if (!src.slowStart) src.lookup(n, address, lat, lng) else
+                (withTimeoutOrNull(SLOW_MS) { arrayOf(src.lookup(n, address, lat, lng)) } ?: throw InspectionFetchException("no answer in time"))[0]
+            val rec = found?.let { r -> InspectionMatcher.lastMatch.let { m -> r.copy(sourceId = src.id, matchedName = m?.name, matchScore = m?.score) } }
+            log(src.id, if (rec != null) "hit rule=${InspectionMatcher.lastMatch?.rule ?: "-"}" else "miss", t0, InspectionMatcher.lastCandidates)
+            Answer(rec, false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log(src.id, "fail ${e.javaClass.simpleName} ${e.message?.take(40)}", t0)
+            Answer(null, true)
+        }
+    }
+
+    /** The sources whose area holds the point; where the address names its state or province, only that one's (a point at a border may lie on both sides of the outlines). */
+    private fun covering(address: String?, lat: Double, lng: Double): List<FoodInspectionSource> {
+        val region = AddressRegion.of(address)
+        return sources.filter { AddressRegion.asks(it.id, region) && it.covers(lat, lng, null) }
+    }
+
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+
+    private fun key(name: String, lat: Double, lng: Double) =
+        "${"%.5f".format(java.util.Locale.ROOT, lat)}|${"%.5f".format(java.util.Locale.ROOT, lng)}|${name.lowercase()}"
+
+    // what the matchers see: names, the whole address text, which sources are asked and the build that asked; a miss is reused only while these are equal
+    private fun fingerprint(name: String, address: String?, nativeName: String?, covering: List<FoodInspectionSource>) =
+        listOf(name, nativeName.orEmpty(), address.orEmpty(), covering.joinToString(",") { it.id }, build)
+            .joinToString("|") { it.trim().lowercase().replace(Regex("\\s+"), " ") }
+
+    /** The answer already held (a hit or a miss), without any request; null when it has to be asked. */
+    internal fun known(name: String, address: String?, lat: Double, lng: Double, nativeName: String? = null): InspectionCache.Found? {
+        val covering = covering(address, lat, lng)
+        return cache.get(key(name, lat, lng), fingerprint(name, address, nativeName, covering)) ?: cache.near(name.lowercase(), lat, lng)
+    }
+
+    /** With the [address] a place at a state line is covered only by its own state's sources, as in [lookup]. */
+    fun covers(lat: Double, lng: Double, address: String? = null): Boolean = AddressRegion.of(address).let { region -> sources.any { AddressRegion.asks(it.id, region) && it.covers(lat, lng, null) } }
 
     /** One line per source asked: its id, hit, miss or the failure, and the milliseconds. Never a name, an address or a position. */
     private fun log(id: String, what: String, t0: Long, cands: Int = -1) {
@@ -346,6 +459,10 @@ class FoodInspections(private val sources: List<FoodInspectionSource>, private v
     }
 
     companion object {
+        private const val HEAD_START_MS = 1_000L
+        private const val SLOW_MS = 20_000L
+        private const val AGAIN_MS = 60_000L
+
         fun catalog(fetcher: SafetyFetcher, http: InspectionHttp = OkInspectionHttp()): List<FoodInspectionSource> = all(fetcher, http).filter { it.id !in InspectionOff.reasons }
 
         /** Every source in the code, switched off or not (the tests read this). */

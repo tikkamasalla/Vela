@@ -65,7 +65,7 @@ internal class HarrisCountySource(private val http: InspectionHttp) : FoodInspec
 
     /** The longest word of the name of three letters or more, letters only: the search box matches a part of the name. */
     internal fun searchWord(name: String): String? =
-        InspectionMatcher.queryWords(name).map { w -> w.filter { it.isLetter() } }.filter { it.length >= 3 }.maxByOrNull { it.length }
+        partWords(name).map { w -> w.filter { it.isLetter() } }.filter { it.length >= 3 }.maxByOrNull { it.length }
 
     internal fun searchBody(word: String, zip: String?): String {
         val w = word.replace("\\", "").replace("\"", "")

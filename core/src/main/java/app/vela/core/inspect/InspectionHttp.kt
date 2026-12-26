@@ -23,6 +23,7 @@ fun interface InspectionHttp {
 
 /** A form or JSON POST, for the few search sites that have no GET query. Same body rules as [InspectionHttp.get]. */
 interface InspectionForm {
+
     suspend fun post(url: String, body: String, contentType: String): String?
 
     /** A POST whose reply may be larger than the usual cap (a whole facility list, about 5 MB of JSON, 0.8 MB on the wire). */

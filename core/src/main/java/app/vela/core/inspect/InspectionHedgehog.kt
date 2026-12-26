@@ -28,7 +28,7 @@ internal class HhDef(
 internal object HedgehogSites {
     val all = listOf(
         HhDef("ca-sk-insite", "Saskatchewan Health, Inspection InSite", "https://healthinspections.saskatchewan.ca", "", "/Restaurants",
-            listOf(49.00, -110.00, 60.00, -101.36), "https://healthinspections.saskatchewan.ca/Restaurants"),
+            listOf(49.00, -110.03, 60.00, -101.36), "https://healthinspections.saskatchewan.ca/Restaurants"),
         // Peel Region (Mississauga, Brampton, Caledon); the disclaimer button's value is "Accept"
         HhDef("ca-on-peel", "Region of Peel Public Health", "https://rmop.hedgerowsoftware.com", "/Portal", "/Food",
             listOf(43.48, -80.15, 44.10, -79.55), "https://rmop.hedgerowsoftware.com/Portal/Food", listed = true),

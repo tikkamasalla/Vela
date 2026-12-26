@@ -98,7 +98,7 @@ internal class HedgerowSource(
     private val ratings get() = def.ratings ?: RATINGS
 
     /** The longest word of the name (the portal's search takes one word): a place's own request is one page of 200 rows, never the unit's whole list. */
-    internal fun searchWord(name: String): String? = InspectionMatcher.queryWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) }.maxByOrNull { it.length }
+    internal fun searchWord(name: String): String? = partWords(name).filter { it.length >= 3 && it.all(Char::isLetterOrDigit) }.maxByOrNull { it.length }
 
     internal fun searchBody(term: String): String =
         """{"pageNumber":0,"pageSize":200,"criteria":"$term","sort":[{"field":"facilityName","order":"asc"}],"disclosureProgramId":"${def.program}","fields":["facilityName","siteAddress","lastInspectionDate","hazardRatingModelElementId"]}"""
