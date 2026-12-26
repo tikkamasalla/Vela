@@ -4,10 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import app.vela.core.phototext.PhotoText
 
-/** Draws a [MenuPlan]: the paper over the originals, then the words. The plan is in photo pixels; [draw] scales it. */
+/** Draws a [MenuPlan]: the paper over the originals, plates under the converted prices, then the words. The plan is in photo pixels; [draw] scales it. */
 internal class PhotoMenuPaint(val plan: MenuPlan, painted: IntArray, private val frame: MenuFrame, private val faces: Array<Typeface>) {
     /** The photo's own size in pixels; the plan's frame is larger when the photo was laid out leveled. */
     val w: Int get() = frame.w
@@ -16,6 +17,7 @@ internal class PhotoMenuPaint(val plan: MenuPlan, painted: IntArray, private val
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG)
     private val image = Paint(Paint.FILTER_BITMAP_FLAG)
     private val part = Rect()
+    private val shape = RectF()
 
     /** [alpha] is asked per piece, by its place on the photo (0..1). */
     fun draw(canvas: Canvas, left: Float, top: Float, scale: Float, alpha: (Float, Float) -> Float) {
@@ -24,8 +26,8 @@ internal class PhotoMenuPaint(val plan: MenuPlan, painted: IntArray, private val
         canvas.scale(scale, scale)
         canvas.clipRect(0f, 0f, w.toFloat(), h.toFloat())
         canvas.translate(w / 2f, h / 2f); canvas.rotate(frame.tilt); canvas.translate(-plan.w / 2f, -plan.h / 2f)
-        // All the paper, then every word: nothing of a neighbor lies over a text.
-        for (pass in 0..1) for (item in plan.items) {
+        // Paper, then plates, then every word: nothing of a neighbor lies over a text.
+        for (pass in 0..2) for (item in plan.items) {
             val a = frame.onPhoto((item.tap[0] + item.tap[2]) / 2f, (item.tap[1] + item.tap[3]) / 2f).let { alpha(it[0] / w, it[1] / h) }
             if (a <= 0f) continue
             val shade = (a * 255).toInt()
@@ -35,6 +37,15 @@ internal class PhotoMenuPaint(val plan: MenuPlan, painted: IntArray, private val
             }
             canvas.save()
             if (item.turn != 0f) canvas.rotate(item.turn, item.pivotX, item.pivotY)
+            if (pass == 1) item.plate?.let { p ->
+                paint.color = item.ground; paint.alpha = shade
+                val round = item.sizePx * if (item.kind == MenuKind.PRICE) 0.45f else 0.25f
+                shape.set(p[0], p[1], p[2], p[3])
+                // A quarter turn's plate is already upright; undo the turn for it.
+                if (item.turn == 90f) { canvas.save(); canvas.rotate(-90f, item.pivotX, item.pivotY); canvas.drawRoundRect(shape, round, round, paint); canvas.restore() }
+                else canvas.drawRoundRect(shape, round, round, paint)
+            }
+            if (pass == 1) { canvas.restore(); continue }
             paint.typeface = faces[(if (item.bold) 1 else 0) + (if (item.narrow) 2 else 0)]
             paint.textSize = item.sizePx
             paint.color = item.ink; paint.alpha = shade
@@ -89,12 +100,12 @@ internal class PhotoMenuPaint(val plan: MenuPlan, painted: IntArray, private val
          * background thread. [zoom]: how far the photo is pinched in; the smallest type allowed shrinks against the photo with it, so
          * more texts and fuller wordings go into their printed places.
          */
-        fun make(context: android.content.Context, bitmap: Bitmap, text: PhotoText, scale: Float, spPx: Float, zoom: Float = 1f): PhotoMenuPaint? {
+        fun make(context: android.content.Context, bitmap: Bitmap, text: PhotoText, textOn: Boolean, conversions: Map<Int, List<Pair<String, String>>>, scale: Float, spPx: Float, zoom: Float = 1f): PhotoMenuPaint? {
             val px = pixelsOf(bitmap) ?: return null
             val frame = MenuFrame.of(text, bitmap.width, bitmap.height)
             val pix = MenuPixels(frame.level(px), frame.frameW, frame.frameH)
             val layout = PhotoMenuLayout(pix, spPx / scale / zoom, measure(faces(context)))
-            return PhotoMenuPaint(layout.plan(frame.level(text)), pix.patch, frame, faces(context))
+            return PhotoMenuPaint(layout.plan(frame.level(text), textOn, conversions), pix.patch, frame, faces(context))
         }
 
         fun pixelsOf(bitmap: Bitmap): IntArray? = runCatching {

@@ -89,7 +89,7 @@ internal fun PhotoTranslateOverlay(
     country: String? = null,
     /** False: the photo is only read, for its prices, and no translation is drawn. */
     translateIt: Boolean = true,
-    /** The converted prices by line, drawn inside the translation. */
+    /** The converted prices by line, drawn in small type under the printed ones. */
     prices: Map<Int, app.vela.core.currency.PricePatch>? = null,
     /** The viewer's tap hook while this page is the one in front; null otherwise. */
     taps: PhotoTextTap? = null,
@@ -97,7 +97,8 @@ internal fun PhotoTranslateOverlay(
     val context = LocalContext.current
     var result by remember(url) { mutableStateOf<PhotoText?>(null) }
     var readOnly by remember(url) { mutableStateOf(false) } // the result was only read, not translated
-    val shown = remember(result, translateIt, prices) { if (translateIt) composePricedText(result, true, prices) else null }
+    // Each converted price is drawn in small type under its printed one; the print itself stays.
+    val conversions = remember(prices) { prices.orEmpty().mapValues { it.value.swaps } }
     var bandMode by remember(url) { mutableIntStateOf(0) } // 0 off, 1 first sweep, 2 slow repeat
     val sweep = remember(url) { Animatable(0f) }
     val reveal = remember(url) { Animatable(0f) }
@@ -112,17 +113,18 @@ internal fun PhotoTranslateOverlay(
     // Pinched in, the text is laid out again for the nearest step: larger on screen, and fuller where the short wording had to do.
     val zoom by remember(url) { derivedStateOf { val s = scale(); ZOOM_STEPS.last { it <= maxOf(1f, s * 1.05f) } } }
     var laidZoom by remember(url) { mutableStateOf(1f) }
-    LaunchedEffect(shown, view, active, zoom) {
+    LaunchedEffect(result, view, active, zoom, translateIt, conversions) {
         if (!active) return@LaunchedEffect // fading out: what is drawn stays until it is gone
-        val text = shown?.takeIf { !it.isSameLanguageOnly || !prices.isNullOrEmpty() }
-        if (text == null || view.width <= 0f) { paint = null; card = null; return@LaunchedEffect }
+        val text = result
+        val textOn = translateIt && text?.isSameLanguageOnly == false
+        if (text == null || view.width <= 0f || (!textOn && conversions.isEmpty())) { paint = null; card = null; return@LaunchedEffect }
         if (zoom != laidZoom) delay(180) // the pinch is still moving
         val t0 = android.os.SystemClock.elapsedRealtime()
         val made = withContext(Dispatchers.Default) {
             val loaded = OfflinePhotoTranslate.loadBitmap(context, url.atWidth(1280)) ?: return@withContext null
             try {
                 val fitted = fittedPhotoSize(Size(loaded.first.width.toFloat(), loaded.first.height.toFloat()), view)
-                PhotoMenuPaint.make(context, loaded.first, text, fitted.width / loaded.first.width, spPx, zoom)
+                PhotoMenuPaint.make(context, loaded.first, text, textOn, conversions, fitted.width / loaded.first.width, spPx, zoom)
             } finally { if (loaded.second) runCatching { loaded.first.recycle() } }
         }
         paint = made; laidZoom = zoom; card = null

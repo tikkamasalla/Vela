@@ -81,7 +81,7 @@ internal object OfflinePhotoTranslate {
                 if (lines.isEmpty()) return@withContext PhotoTranslateResult.NoText
                 if (readOnly) {
                     val read = PhotoText(lines.map { OfflineOcrMath.toPhotoLine(it, "", bmp.width, bmp.height) }, "", target)
-                    val done = withContext(Dispatchers.Default) { withSampledBackgrounds(read, bmp) }
+                    val done = PhotoCents.fix(read, PhotoMenuPaint.pixelsOf(bmp), bmp.width, bmp.height)
                     store(context).put(url, READ_ONLY, "", done)
                     return@withContext PhotoTranslateResult.SameLanguage(done)
                 }
@@ -101,7 +101,7 @@ internal object OfflinePhotoTranslate {
                         "translated=${out.translated} already_there=${out.skippedBilingual}",
                 )
                 val done = when {
-                    out.translated == 0 && out.skippedBilingual > 0 -> withContext(Dispatchers.Default) { withSampledBackgrounds(out.text, bmp) }.asSameLanguage()
+                    out.translated == 0 && out.skippedBilingual > 0 -> out.text.asSameLanguage()
                     out.text.lines.all { it.translated.isBlank() } -> return@withContext PhotoTranslateResult.NoText
                     else -> out.text
                 }

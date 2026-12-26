@@ -1338,7 +1338,8 @@ the page fills it after load, and a small stub sits beside it.
   Its language is read from the first 12,000 characters in one pass (`MenuTranslatePolicy.sampleOf`,
   `PageTranslatePolicy.letterRuns`): a regular expression over a menu of 903 items held the screen for seconds.
 - "Convert prices" in the photo viewer (`PhotoPriceState`) shows the prices of a photo in the user's currency, in
-  their place, alone or inside the translation. It needs the text reader and no language pack. The button is not
+  small type under each printed price, which stays as printed; one for which the next row leaves no place, or whose
+  reading is not sure, gets none. It works with or without the translation, and needs the text reader and no language pack. The button is not
   shown for a place that uses the home currency (Settings > Appearance > Home currency, `home_currency`; by default
   the phone's region). `PriceDetector` finds the prices and their currency, from the sign, the language and the
   place's country; `PriceConverter` writes them with a "≈". The rates are the European Central Bank's daily ones,

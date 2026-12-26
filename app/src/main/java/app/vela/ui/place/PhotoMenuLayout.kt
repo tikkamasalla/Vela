@@ -11,12 +11,12 @@ import kotlin.math.min
 /** Width of a text per pixel of type size, in one of the four cuts. */
 internal fun interface MenuMeasure { fun width(text: String, bold: Boolean, narrow: Boolean): Float }
 
-internal enum class MenuKind { TEXT, PER }
+internal enum class MenuKind { TEXT, PER, PRICE }
 
 /** One finished piece of the overlay, in photo pixels. [rect] is the block before its [turn] about the pivot; a quarter turn runs along [rect]'s height. */
 internal class MenuItem(
     val kind: MenuKind, val rows: List<String>, val sizePx: Float, val bold: Boolean, val narrow: Boolean, val align: Int, val rect: FloatArray, val turn: Float,
-    val ink: Int, val ground: Int, val pivotX: Float, val pivotY: Float, val painted: List<IntArray>, val original: String, val full: String, val level: Int, val tap: FloatArray,
+    val ink: Int, val ground: Int, val pivotX: Float, val pivotY: Float, val plate: FloatArray?, val painted: List<IntArray>, val original: String, val full: String, val level: Int, val tap: FloatArray,
     /** Its column, its print's height, and which row of its text it is: every row is a piece of its own, in the box of the printed line it replaces. */
     val column: Int = -1, val type: Float = 0f, val row: Int = 0,
 ) {
@@ -181,12 +181,13 @@ internal class PhotoMenuLayout(private val pix: MenuPixels, private val sp: Floa
         return 3f
     }
 
-    fun plan(text: PhotoText): MenuPlan {
+    /** [textOn]: the translation is drawn. [conversions]: per line, each printed price and what it is in the owner's currency. */
+    fun plan(text: PhotoText, textOn: Boolean = true, conversions: Map<Int, List<Pair<String, String>>> = emptyMap()): MenuPlan {
         val kept = ArrayList<MenuBox>(); val left = ArrayList<String>()
-        val regions = regions(text, kept, left)
+        val regions = if (textOn) regions(text, kept, left) else ArrayList<Region>()
         // A line is wiped whole or not at all: a word of it the reader left untranslated goes with the rest, inside the text or a sign or two beside it.
         val across = regions.none { it.upright }
-        for (scrap in kept.filter { it in loose }) {
+        if (textOn) for (scrap in kept.filter { it in loose }) {
             val r = regions.firstOrNull { r ->
                 val b = r.box; val row = scrap.cy > b[1] + 0.15f * r.h && scrap.cy < b[3] - 0.15f * r.h
                 !r.per && !r.upright && abs(r.boxes[0].turn) < 3f && row && (
@@ -195,6 +196,7 @@ internal class PhotoMenuLayout(private val pix: MenuPixels, private val sp: Floa
             } ?: continue
             kept.remove(scrap); r.scraps += scrap
         }
+        if (!textOn) for (l in text.lines) kept += MenuBox.of(l.quad, pix.w, pix.h)
         unreadPrices(text, regions, kept, left)
         val prices = kept.filter { it !in loose }
         trim(regions, prices)
@@ -203,7 +205,8 @@ internal class PhotoMenuLayout(private val pix: MenuPixels, private val sp: Floa
         if (regions.isNotEmpty()) layout(regions)
         val shapes = kept.map { MenuShape.of(it) }
         apart(regions, prices.map { MenuShape.of(it) })
-        return MenuPlan(pix.w, pix.h, paint(regions, kept, left), shapes, left)
+        val tags = tags(text, conversions, regions, kept.map { it.bounds() } + regions.flatMap { r -> shapes(r).map { it.bounds } })
+        return MenuPlan(pix.w, pix.h, paint(regions, kept, left) + tags.map { it.item() }, shapes, left)
     }
 
     /** Finds the free ground of [r]: along its lines to the open side of its alignment (both, evenly, about a middle), and up to two free lines below. */
@@ -504,6 +507,51 @@ internal class PhotoMenuLayout(private val pix: MenuPixels, private val sp: Floa
         }
     }
 
+    // --- The converted prices ---
+
+    private inner class Tag(val text: String, val size: Float, val rect: FloatArray, val line: MenuBox, val original: String) {
+        fun item(): MenuItem {
+            val look = pix.look(listOf(line), line.h)
+            val ground = pix.ground(rect)?.first ?: look.paper
+            val plate = MenuPixels.mix(ground, MenuPixels.readable(look.ink, ground), 0.16f)
+            return MenuItem(MenuKind.PRICE, listOf(text), size, false, false, 0, rect, 0f, MenuPixels.readable(look.ink, plate), plate, 0f, 0f, rect, emptyList(), original, text, 0, rect)
+        }
+    }
+
+    /** Each converted price in small type under the printed one, where the next row leaves the place; the others stand in the list alone. */
+    private fun tags(text: PhotoText, conversions: Map<Int, List<Pair<String, String>>>, regions: List<Region>, kept: List<FloatArray>): List<Tag> {
+        class Figure(val at: FloatArray, val label: String, val box: MenuBox, val original: String)
+        val figures = ArrayList<Figure>()
+        for ((i, swaps) in conversions) {
+            val line = text.lines.getOrNull(i)?.takeIf { !it.unsure } ?: continue
+            val box = MenuBox.of(line.quad, pix.w, pix.h)
+            if (abs(box.turn) > 8f || box.h > 1.5f * box.w) continue
+            var from = 0
+            val printed = PhotoMenuText.prices(line.original).map { p -> PhotoMenuText.plainDigits(line.original.substring(p.first, p.last + 1)).filter { it in '0'..'9' } }
+            for ((orig, rep) in swaps) {
+                if (PhotoMenuText.plainDigits(orig).filter { it in '0'..'9' } !in printed) continue // not what this app reads as the price: no figure at all
+                val at = line.original.indexOf(orig, from)
+                if (at < 0) continue
+                from = at + orig.length
+                val (a, b) = PhotoCents.span(line, at, from)
+                figures += Figure(box.part(a, b).bounds(), rep.removePrefix("\u2248").trim(), box.part(a, b), orig)
+            }
+        }
+        if (figures.isEmpty()) return emptyList()
+        val type = figures.map { it.box.h }.sorted()[figures.size / 2]
+        val size = (0.62f * type).coerceIn(LEAST_SP * sp, max(LEAST_SP * sp, 11 * sp))
+        val others = regions.map { it.box } + kept
+        val out = ArrayList<Tag>()
+        for (f in figures) {
+            val p = f.at; val w = measure.width(f.label, false, false) * size + 0.6f * size
+            val r = floatArrayOf(p[2] - w, p[3] + 1, p[2], p[3] + 1 + 1.2f * size)
+            if (r[0] < 2) { r[2] += 2 - r[0]; r[0] = 2f }
+            val clear = r[2] <= pix.w - 2 && r[3] <= pix.h - 2 && others.none { hits(r, it, 0.5f) } && out.none { hits(r, it.rect, 0f) } && (pix.ground(r)?.second ?: 1f) < 0.12f
+            if (clear) out += Tag(f.label, size, r, f.box, f.original)
+        }
+        return out
+    }
+
     // --- Paper and ink ---
 
     private fun paint(regions: List<Region>, kept: List<MenuBox>, left: MutableList<String>): List<MenuItem> {
@@ -526,7 +574,7 @@ internal class PhotoMenuLayout(private val pix: MenuPixels, private val sp: Floa
                 val (at, b) = seat(r, k)
                 MenuItem(
                     if (r.per) MenuKind.PER else MenuKind.TEXT, listOf(row), r.size, r.bold, r.narrow, if (r.upright) -1 else r.align, at, if (r.upright) 90f else b.turn, ink, ground,
-                    if (r.upright) (at[0] + at[2]) / 2f else b.cx, if (r.upright) (at[1] + at[3]) / 2f else b.cy, if (k == 0) painted[i] else emptyList(), r.original, PhotoMenuText.nice(r.text), f.level, r.box, r.column, r.type, k,
+                    if (r.upright) (at[0] + at[2]) / 2f else b.cx, if (r.upright) (at[1] + at[3]) / 2f else b.cy, null, if (k == 0) painted[i] else emptyList(), r.original, PhotoMenuText.nice(r.text), f.level, r.box, r.column, r.type, k,
                 )
             }
         }

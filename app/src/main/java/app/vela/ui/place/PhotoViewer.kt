@@ -369,7 +369,6 @@ internal fun PhotoGalleryContent(urls: List<String>, dates: List<String?>, start
                     translateIt = translate.on, prices = plan?.patches,
                     taps = textTap.takeIf { page == pager.currentPage },
                 )
-                if (translate.shown(page) == null) PhotoPriceOverlay(translate.lines(page), plan?.patches, imageSize, { scale }, { offset }, { dismiss.value })
             }
         }
         ViewerChromeLayer(

@@ -5,6 +5,7 @@ import app.vela.core.phototext.PhotoQuad
 import app.vela.core.phototext.PhotoText
 import app.vela.core.phototext.PhotoTextAlignment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -32,13 +33,13 @@ class PhotoMenuLayoutTest {
         "Braised pork knuckle with fermented bean curd", "Steamed minced pork with salted egg",
     )
 
-    private fun plan(pitch: Float): MenuPlan {
+    private fun plan(pitch: Float, conversions: Map<Int, List<Pair<String, String>>> = emptyMap()): MenuPlan {
         val lines = ArrayList<PhotoLine>()
         names.forEachIndexed { i, n ->
             lines += line(2 * i, 30f, 100f + pitch * i, 280f, "\u559C\u9D72\u5831\u6625\u8FCE\u65B0\u6B72\u6D77\u9BAE\u7FB9", n)
             lines += line(2 * i + 1, 340f, 100f + pitch * i, 70f, if (i == 0) "\$26.00/\u4EFD" else "\$39.95", if (i == 0) "\$26.00/each" else "")
         }
-        return PhotoMenuLayout(MenuPixels(IntArray(1_000_000) { paper }, 1000, 1000), 2.4f, measure).plan(PhotoText(lines, "zh", "en"))
+        return PhotoMenuLayout(MenuPixels(IntArray(1_000_000) { paper }, 1000, 1000), 2.4f, measure).plan(PhotoText(lines, "zh", "en"), true, conversions)
     }
 
     private fun over(a: FloatArray, b: FloatArray) = a[0] < b[2] - 2 && b[0] < a[2] - 2 && a[1] < b[3] - 2 && b[1] < a[3] - 2
@@ -91,5 +92,13 @@ class PhotoMenuLayoutTest {
         val p = PhotoMenuLayout(MenuPixels(IntArray(1_000_000) { paper }, 1000, 1000), 2.4f, measure).plan(PhotoText(lines, "zh", "en"))
         assertEquals(3, p.items.count { it.kind == MenuKind.TEXT })
         assertEquals(1, p.left.size)
+    }
+
+    @Test fun theConvertedPriceStandsBesideThePrintedOne() {
+        val p = plan(70f, mapOf(3 to listOf("\$39.95" to "\u2248 \u20AC4.10")))
+        val tag = p.items.firstOrNull { it.kind == MenuKind.PRICE }
+        assertNotNull(tag)
+        assertEquals("\u20AC4.10", tag!!.rows[0])
+        assertTrue(p.items.filter { it !== tag }.none { over(it.rect, tag.rect) } && p.kept.none { over(it.bounds, tag.rect) })
     }
 }
