@@ -6385,7 +6385,7 @@ fun VelaMapView(
         // does the streamed map going offline (fonts and sprite from files, SPEC 7.5).
         val styleKey = "$styleUri|dark=$darkTheme|amoled=$amoled|pal=${app.vela.ui.MapColors.current()}|sat=$satelliteOn|topo=$topoMapOn|hn=${app.vela.ui.HouseNumbers.level.value}|names=${app.vela.ui.MapNames.mode.value}|base=${basemapArchive ?: ""}|saving=$powerSaving"
         if (appliedStyleKey != styleKey) {
-            StyleSwitch.begin(mv, appliedStyleKey, styleKey, navMode) // light to dark: the old picture stands until the new map is whole
+            StyleSwitch.begin(mv, map, appliedStyleKey, styleKey, navMode, (mySpeed ?: 0f) > 1.5f) // light to dark: the old picture stands until the new map is whole
             appliedStyleKey = styleKey
             PowerSavingMap.style = powerSaving // before the build: the images registered with the style are drawn for it
             // An installed offline basemap, or the streamed map held offline, wins over every style
