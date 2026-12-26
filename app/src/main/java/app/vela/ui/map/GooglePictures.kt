@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
+import app.vela.core.gtiles.GTileSource
 import app.vela.core.config.CalibrationStore
 import app.vela.core.data.LowDataMode
 import app.vela.core.data.NoGoogle
@@ -88,7 +89,7 @@ internal object GooglePictures {
         if (!GoogleMapDetail.active || NoGoogle.enabled || LowDataMode.enabled) return null
         val cal = CalibrationStore.latest
         val request = Request.Builder().url(url).browserXhrHeaders(cal.userAgent, cal.secChUa, "https://www.google.com/maps/")
-            .tag(NoSession::class.java, NoSession).tag(GoogleUsage.Kind::class.java, GoogleUsage.Kind(app.vela.core.gtiles.GTileSource.USAGE)).build()
+            .tag(NoSession::class.java, NoSession).tag(GoogleUsage.Kind::class.java, GoogleUsage.Kind(GTileSource.USAGE)).build()
         val body = (client ?: return null).newCall(request).execute().use { r ->
             if (r.code in 400..499 || GoogleRefusal.refused(r.code, r.request.url)) refused.add(id)
             if (!r.isSuccessful) return null

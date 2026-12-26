@@ -125,8 +125,6 @@ private fun altRouteEdgeGap(f: Double = routeLineScale()): Expression = realWidt
 // Two layers + visibility toggle, because MapLibre's line-dasharray DISABLES line-gradient —
 // so the solid driving line (traffic gradient) and the dashed foot/bike line can't share one.
 private const val ROUTE_DASH_LAYER = "vela-route-dash"
-/** Free-drive look-ahead (speed x 5 m) time constant: slow on purpose, see the free-drive ticker. */
-private const val FOLLOW_JUMP_M = 1000.0
 private const val ROUTE_DOT_IMG = "vela-route-dot"
 private const val ROUTE_DOT_SRC = "vela-route-dot-src"
 // The dots already walked or ridden past, gray, drawn over their blue ones (grayPassedDots).
@@ -898,8 +896,8 @@ private const val TWIN_PASS_STILL_MS = 700L
 // TWIN_PASS_STILL_MS past it too, so it never queries a map that has only just come back.
 private val twinHiddenMs = longArrayOf(0L)
 private const val TWIN_PASS_HIDDEN_POLL_MS = 250L
-/** Free-drive look-ahead (speed x 5 m) time constant: slow on purpose, see the free-drive ticker. */
 private const val FOLLOW_JUMP_M = 1000.0
+/** Free-drive look-ahead (speed x 5 m) time constant: slow on purpose, see the free-drive ticker. */
 private const val FREE_LOOKAHEAD_TAU_S = 2.5f
 private const val FREE_LOOKAHEAD_MAX_M = 250.0
 /** From here on a flight's landing view is not on the screen yet: its tiles load while the camera flies. */
@@ -10432,6 +10430,8 @@ private fun ambientPins(id: String, overlap: Expression, vararg place: org.mapli
         PropertyFactory.textColor("#3C4043"),
         PropertyFactory.textHaloColor("#FFFFFF"),
         PropertyFactory.textHaloWidth(0.9f),
+    )
+
 /** The Google ambient layer's names by zoom x prominence, every step moved out by [sooner] zooms
  *  (Settings > Places > Place names). */
 private fun ambientLabelField(sooner: Int): Expression {
