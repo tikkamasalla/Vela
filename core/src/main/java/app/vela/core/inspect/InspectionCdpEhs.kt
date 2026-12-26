@@ -95,6 +95,8 @@ internal class CdpNcSource(private val http: InspectionHttp) : FoodInspectionSou
         if (street.firstOrNull()?.isDigit() != true) street = a.split(',').map { it.trim() }.firstOrNull { it.firstOrNull()?.isDigit() == true } ?: return null
         street = UNIT_TAIL.replace(street, "")
         val words = street.split(Regex("\\s+")).filter { it.isNotEmpty() }.toMutableList()
+        // the "B" of "231 N Graham St B" is a door of the house: the portal's street ends before it
+        if (words.size >= 4 && words.last().length == 1 && words[words.lastIndex - 1].trimEnd('.').lowercase() in STREET_TYPES) words.removeAt(words.lastIndex)
         if (words.size >= 3 && words.last().trimEnd('.').lowercase() in STREET_TYPES) words.removeAt(words.lastIndex)
         // the portal writes "231 N GRAHAM ST": "231 NORTH GRAHAM" finds nothing (live 2026-12-25)
         if (words.size >= 3) words[1] = DIRECTIONS[words[1].trimEnd('.').lowercase()] ?: words[1]

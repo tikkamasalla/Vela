@@ -47,21 +47,34 @@ internal class HarrisCountySource(private val http: InspectionHttp) : FoodInspec
         if (InspectionMatcher.addressKey(address) == null) return null
         val word = searchWord(name) ?: return null
         val zip = address?.let { ZIP.findAll(it).lastOrNull()?.value }
-        val reply = form.post(SEARCH_URL, searchBody(word, zip), "application/json") ?: return null
-        val found = establishments(reply)
-        val cands = found.map { e ->
-            Premises(e.name!!.trim(), listOfNotNull(e.address?.trim(), e.city?.trim(), listOfNotNull("TX", e.zip?.trim()).joinToString(" ")).joinToString(", "), e.latitude ?: Double.NaN, e.longitude ?: Double.NaN, e.documentId!!)
-        }
-        val p = InspectionMatcher.match(name, address, LatLng(lat, lng), cands) ?: return null
-        if (zip != null) {
-            val z = found.first { it.documentId == p.key }.zip?.trim()?.take(5)
-            if (z != null && z != zip) return null
-        }
+        val inZip = establishments(form.post(SEARCH_URL, searchBody(word, zip), "application/json") ?: return null)
+        val at = LatLng(lat, lng)
+        val p = InspectionMatcher.match(name, address, at, premises(inZip))
+            ?.takeIf { p -> zip == null || inZip.first { it.documentId == p.key }.zip?.trim()?.take(5).let { it == null || it == zip } }
+            ?: (if (zip != null) underAnotherZip(form, word, name, address!!, at) else null) ?: return null
         val inspections = inspections(http.get(INSPECTIONS_URL + enc(p.key)) ?: return null)
         val newest = inspections.firstOrNull() ?: return null
         val found3 = if (newest.score != null && newest.score < 100.0 && newest.number != null) violations(http.get(VIOLATIONS_URL + enc(newest.number)) ?: "[]") else emptyList()
         return record(p.key, inspections, found3)
     }
+
+    private fun premises(list: List<HcEstablishment>) = list.map { e ->
+        Premises(e.name!!.trim(), listOfNotNull(e.address?.trim(), e.city?.trim(), listOfNotNull("TX", e.zip?.trim()).joinToString(" ")).joinToString(", "), e.latitude ?: Double.NaN, e.longitude ?: Double.NaN, e.documentId!!)
+    }
+
+    /**
+     * The county files a place on the edge of a ZIP code under the next one (13255 Jones Rd is 77429 there and 77070 on the map), so it is asked once more by the house number. The
+     * street address must agree then, the city too, and only one establishment may be left.
+     */
+    private suspend fun underAnotherZip(form: InspectionForm, word: String, name: String, address: String, at: LatLng): Premises? {
+        val number = InspectionMatcher.addressKey(address)?.first?.takeWhile { it.isDigit() }?.takeIf { it.isNotEmpty() } ?: return null
+        val same = premises(establishments(form.post(SEARCH_URL, numberBody(word, number), "application/json") ?: return null))
+            .filter { p -> InspectionMatcher.sameAddress(address, p.address) && p.address.split(", ").getOrNull(1)?.let { address.contains(it, ignoreCase = true) } == true }
+        return InspectionMatcher.match(name, address, at, same)?.takeIf { same.count { o -> InspectionMatcher.sameBusiness(name, o.name) } == 1 }
+    }
+
+    internal fun numberBody(word: String, number: String): String =
+        """{"skip":0,"take":6,"requireTotalCount":true,"filter":[["name","contains","${word.replace("\\", "").replace("\"", "")}"],"and",["address","contains","$number"]]}"""
 
     /** The longest word of the name of three letters or more, letters only: the search box matches a part of the name. */
     internal fun searchWord(name: String): String? =

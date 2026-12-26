@@ -101,6 +101,22 @@ class InspectHarrisTest {
         assertNull(ask("Dead Branch Cafe", "8900 Louetta Rd, Spring, TX 77379", 30.0, -95.5))
     }
 
+    /** The two replies of 2026-12-25, cut to the fields that are read: the map's ZIP code holds another branch, the house number finds the place under the next one. */
+    @Test fun aPlaceTheCountyFilesUnderTheNextZipCodeIsFoundByItsHouseNumber() {
+        fun row(id: String, name: String, street: String, zip: String) = """{"documentId":"$id","name":"$name","address":"$street","city":"Houston","state":"TX","zip":"$zip","latitude":null,"longitude":null,"status":"Active"}"""
+        val byZip = row("d1", "McDonald's #25748", "9351 FM 1960 Rd W", "77070")
+        val byNumber = row("d2", "McDonalds #6074", "13255 Jones Rd", "77429")
+        class Portal(val second: String) : InspectionHttp, InspectionForm {
+            override suspend fun get(url: String): String? = if (url.endsWith("id=d2")) one("2026-08-07", 100) else null
+            override suspend fun post(url: String, body: String, contentType: String): String = """{"data":[${if ("\"zip\"" in body) byZip else second}]}"""
+        }
+        fun ask(second: String, address: String) = runBlocking { HarrisCountySource(Portal(second)).lookup("McDonald's", address, 29.9600, -95.5870) }
+        assertEquals("Inspection score 100 of 100", ask(byNumber, "13255 Jones Rd, Houston, TX 77070")!!.headline)
+        assertNull(ask(byNumber, "13255 Cypress North Houston Rd, Houston, TX 77070")) // another street
+        assertNull(ask(byNumber, "13255 Jones Rd, Katy, TX 77070")) // another city
+        assertNull(ask(byNumber + "," + byNumber.replace("d2", "d3").replace("77429", "77044"), "13255 Jones Rd, Houston, TX 77070")) // two of them
+    }
+
     @Test fun aPlaceWithoutAStreetAddressAsksNothingAndAZipLessPlaceSearchesByNameAlone() {
         assertNull(ask("Prairie Smoke BBQ", null))
         assertNull(ask("Prairie Smoke BBQ", "Katy, TX"))
