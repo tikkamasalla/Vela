@@ -7,7 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import app.vela.core.model.StopDepartureLine
 import app.vela.core.model.StopDepartures
-import org.maplibre.android.maps.Style
+import app.vela.ui.map.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

@@ -21,7 +21,7 @@ internal object FlightTiles {
         cancel()
         if (LowDataMode.enabled) return
         runCatching {
-            val style = styleOf(map.style?.json ?: return) ?: return
+            val style = styleOf(map.styleNow?.json ?: return) ?: return
             val snap = MapSnapshotter(
                 context,
                 MapSnapshotter.Options(768, 768).withStyleJson(style)

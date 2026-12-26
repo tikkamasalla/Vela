@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.repeatOnLifecycle
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
@@ -398,7 +397,7 @@ internal object IndoorLayer {
 
     /** The tenant under a finger at [p] (nearest to it), as a place to open; null when none. */
     fun tappedPlace(map: MapLibreMap, p: PointF, radiusPx: Float): Place? {
-        val st = map.style ?: return null
+        val st = map.styleNow ?: return null
         if (st.getLayer(L_PINS) == null || st.getLayer(L_PINS)?.visibility?.value != Property.VISIBLE) return null
         val hits = runCatching {
             map.queryRenderedFeatures(RectF(p.x - radiusPx, p.y - radiusPx, p.x + radiusPx, p.y + radiusPx), L_PINS, L_DOTS)

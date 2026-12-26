@@ -9,7 +9,6 @@ import android.graphics.Path
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.geojson.Feature
 

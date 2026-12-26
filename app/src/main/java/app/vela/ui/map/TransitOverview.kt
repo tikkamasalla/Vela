@@ -8,7 +8,6 @@ import app.vela.core.model.TransitItinerary
 import app.vela.core.model.TransitMode
 import app.vela.core.model.TransitStep
 import app.vela.core.model.distanceTo
-import org.maplibre.android.maps.Style
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.Point
 

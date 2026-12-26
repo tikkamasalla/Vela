@@ -22,7 +22,6 @@ import app.vela.ui.DriveView3d
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.maplibre.android.maps.Style
 
 /**
  * What the drive ticker reads each frame for the 3D drive view (SPEC 4.7c): whether it is drawn, and the maneuver in hand, its

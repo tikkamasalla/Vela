@@ -7,7 +7,6 @@ import android.graphics.RectF
 import app.vela.core.data.DrivingConvention
 import app.vela.core.nav.RouteShields
 import app.vela.core.nav.ShieldType
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

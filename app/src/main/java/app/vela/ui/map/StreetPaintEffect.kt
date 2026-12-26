@@ -18,7 +18,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.maps.Style
 
 /** The route stands this long before the first view of its drive is made: the map's own fit and tiles come first. */
 private const val WARM_DELAY_MS = 900L

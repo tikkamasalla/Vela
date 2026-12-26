@@ -18,9 +18,11 @@ import app.vela.core.data.tiles.MapStyle
 import app.vela.core.model.LatLng
 import app.vela.core.timeline.TimelineCamera
 import app.vela.core.timeline.TimelineSegment
+import app.vela.ui.map.Style
+import app.vela.ui.map.StyleBuilder
+import app.vela.ui.map.loadStyle
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -133,7 +135,7 @@ fun TimelineMap(
                 map.uiSettings.isLogoEnabled = false
                 map.uiSettings.isAttributionEnabled = false
                 if (placeFirstView(map, mv, latestPins.value, latestLines.value)) placedKey = latestKey.value
-                map.setStyle(Style.Builder().fromUri(MapStyle.DEFAULT.uri)) { style ->
+                map.loadStyle(StyleBuilder().fromUri(MapStyle.DEFAULT.uri)) { style ->
                     addDayLayers(style)
                     styleRef = style
                 }

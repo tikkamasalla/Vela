@@ -1,11 +1,11 @@
 package app.vela.ui
 
+import app.vela.ui.map.Style
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import org.maplibre.android.maps.Style
 
 /**
  * The flat top-down bus and train sprites (heading up), drawn once per line color on first use

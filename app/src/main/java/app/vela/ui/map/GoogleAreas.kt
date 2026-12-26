@@ -35,7 +35,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.FillLayer
@@ -220,7 +219,7 @@ internal object GoogleAreas {
 
     private fun look() {
         val map = mapRef?.get() ?: return
-        val style = map.style?.takeIf { it.isFullyLoaded && it === styleRef?.get() } ?: return
+        val style = map.styleNow?.takeIf { it.isFullyLoaded && it === styleRef?.get() } ?: return
         // Only the look Vela paints has its ground; a satellite picture lies over it all.
         val areas = GoogleMapDetail.active && style.getLayer(MapGround.FAR_LAYER) != null
         if (!areas) drop(style)
@@ -461,7 +460,7 @@ internal object GoogleAreas {
      */
     private fun cover() {
         val map = mapRef?.get() ?: return
-        val style = map.style?.takeIf { it.isFullyLoaded && it === styleRef?.get() } ?: return
+        val style = map.styleNow?.takeIf { it.isFullyLoaded && it === styleRef?.get() } ?: return
         val cam = map.cameraPosition
         if (finger || drive || cam.zoom < COVER_ZOOM || !AppTune.on("googleGroundCover", true)) return
         val screen = screenOf(map, cam) ?: return

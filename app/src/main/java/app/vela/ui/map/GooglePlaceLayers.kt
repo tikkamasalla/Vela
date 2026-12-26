@@ -2,7 +2,6 @@ package app.vela.ui.map
 
 import app.vela.core.gtiles.GNameKind
 import app.vela.core.model.MapLabel
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

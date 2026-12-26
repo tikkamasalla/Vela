@@ -47,7 +47,7 @@ internal object BadgeCountry {
         held = box; heldZoom = zoom
         worker.execute {
             val said = runCatching { expression(box, app.vela.core.data.DrivingConvention::countryAt) }.getOrNull() ?: return@execute
-            main.post { if (held === box) RoadShields.setCountry(map.style, said) }
+            main.post { if (held === box) RoadShields.setCountry(map.styleNow, said) }
         }
     }
 

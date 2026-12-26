@@ -59,7 +59,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
@@ -784,7 +783,7 @@ internal object SafetyLayerTap {
 
     fun handle(map: org.maplibre.android.maps.MapLibreMap, box: android.graphics.RectF, tapped: LatLng, navMode: Boolean): Boolean {
         if (!SafetyLayer.on.value || navMode) return false
-        if (map.style?.getLayer(SAFETY_HEAT) == null && map.style?.getLayer(SAFETY_FILL) == null) return false
+        if (map.styleNow?.getLayer(SAFETY_HEAT) == null && map.styleNow?.getLayer(SAFETY_FILL) == null) return false
         // Heat layers are not reliably queryable, so the hit test reads the feed: a point near the tap, or a tinted cell holding it.
         if (!SafetyLayerLogic.tapHit(SafetyLayerFeed.points.value, SafetyLayerFeed.cells.value, tapped.lat, tapped.lng, SafetyLayer.chip.value)) return false
         scope.launch {

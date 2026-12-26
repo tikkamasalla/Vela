@@ -7,7 +7,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import org.maplibre.android.maps.ImageContent
 import org.maplibre.android.maps.ImageStretches
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

@@ -51,6 +51,7 @@ import app.vela.ui.VehicleTrack.projectOntoShape
 import app.vela.ui.VehicleTrack.shapePasses
 import app.vela.ui.VehicleTrack.smoothstep
 import app.vela.ui.VehicleTrack.trackLengths
+import app.vela.ui.map.Style
 import java.io.File
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -66,7 +67,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 

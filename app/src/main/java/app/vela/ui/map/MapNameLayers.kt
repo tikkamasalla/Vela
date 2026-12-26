@@ -1,7 +1,6 @@
 package app.vela.ui.map
 
 import app.vela.offline.HoodTiles
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

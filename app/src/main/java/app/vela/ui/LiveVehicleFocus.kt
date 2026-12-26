@@ -5,11 +5,11 @@ import app.vela.ui.map.emptyKeepingGeoJson
 import android.content.Context
 import app.vela.core.model.LatLng
 import app.vela.ui.map.transit3d.Transit3d
+import app.vela.ui.map.Style
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer

@@ -37,7 +37,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -167,7 +166,7 @@ internal object TrafficVectorLayer {
     fun sync(map: MapLibreMap) {
         mapRef = WeakReference(map)
         if (!enabled || !AppVisibility.foreground.value) return
-        val style = map.style ?: return
+        val style = map.styleNow ?: return
         if (LowDataMode.enabled) { clearLines(style); return }
         val zoom = map.cameraPosition.zoom
         val b = map.projection.visibleRegion.latLngBounds
@@ -209,7 +208,7 @@ internal object TrafficVectorLayer {
                 if (!enabled || bingNow != bing) return@withContext
                 if (result == null) { lastKey = null; return@withContext }
                 lastDoneAt = SystemClock.elapsedRealtime()
-                val st = map.style ?: return@withContext
+                val st = map.styleNow ?: return@withContext
                 val json = result.json
                 if (result.hash != lastHash) {
                     lastHash = result.hash

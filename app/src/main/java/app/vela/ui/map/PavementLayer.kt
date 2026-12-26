@@ -8,7 +8,6 @@ import app.vela.core.data.PaintedRoads
 import app.vela.core.roadsurface.RoadSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.FillLayer

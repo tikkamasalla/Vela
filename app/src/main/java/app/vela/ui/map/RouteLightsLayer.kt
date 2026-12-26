@@ -7,7 +7,6 @@ import app.vela.core.nav.RouteProjection
 import app.vela.ui.place.RouteExtrasShown
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer

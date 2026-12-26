@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import app.vela.core.model.LatLng
 import app.vela.core.model.distanceTo
 import kotlinx.coroutines.delay
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory

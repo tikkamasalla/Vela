@@ -2,7 +2,7 @@ package app.vela.ui
 
 import app.vela.ui.map.ensureEmptyGeoJson
 import app.vela.ui.map.emptyKeepingGeoJson
-import org.maplibre.android.maps.Style
+import app.vela.ui.map.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillExtrusionLayer

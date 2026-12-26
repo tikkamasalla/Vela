@@ -16,7 +16,6 @@ import app.vela.ui.map.transit3d.Transit3d
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.maps.Style
 import org.maplibre.geojson.Point
 
 /** Runs [LiveVehicles] while its layer is on, the app is on screen and no drive is going, and shows the picked vehicle's card. */

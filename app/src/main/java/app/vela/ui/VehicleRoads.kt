@@ -118,7 +118,7 @@ internal object VehicleRoads {
      * Reads the loaded tiles' lines that come close to any of the [n] points
      * in [pts] (lat, lng pairs). Main thread. A style without the basemap's `transportation` layer keeps nothing.
      */
-    fun refresh(style: org.maplibre.android.maps.Style, pts: DoubleArray, n: Int, mpts: DoubleArray, mn: Int, nowMs: Long, needRoad: Boolean = true, needRail: Boolean = true) {
+    fun refresh(style: app.vela.ui.map.Style, pts: DoubleArray, n: Int, mpts: DoubleArray, mn: Int, nowMs: Long, needRoad: Boolean = true, needRail: Boolean = true) {
         lastMs = nowMs
         if (n == 0 && mn == 0) return
         if (styleKey !== style) {

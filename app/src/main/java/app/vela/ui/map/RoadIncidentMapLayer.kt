@@ -29,7 +29,6 @@ import app.vela.core.incident.IncidentKind
 import app.vela.core.incident.RoadIncident
 import app.vela.ui.VelaDialog
 import app.vela.ui.dpadHighlight
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer

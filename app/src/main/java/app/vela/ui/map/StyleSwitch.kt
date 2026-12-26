@@ -20,7 +20,6 @@ import android.widget.ImageView
 import java.lang.ref.WeakReference
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.TransitionOptions
 
 /**
@@ -75,7 +74,7 @@ internal object StyleSwitch {
         if (cover != null) { main.removeCallbacks(late); main.postDelayed(late, LONGEST_MS); return } // switched back and forth: the picture up is still the last good one
         if (!sameView(old, new)) return
         drive = if (nav) WeakReference(map) else null
-        parts = if (nav) runCatching { drawn(map, map.style!!, PARTS) }.getOrDefault(emptySet()) else emptySet()
+        parts = if (nav) runCatching { drawn(map, map.styleNow!!, PARTS) }.getOrDefault(emptySet()) else emptySet()
         runCatching {
             val from: View = mv.renderView ?: return
             if (from.width <= 0 || from.height <= 0) return

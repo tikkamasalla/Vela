@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.runtime.mutableStateOf
 import app.vela.core.model.LatLng
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property

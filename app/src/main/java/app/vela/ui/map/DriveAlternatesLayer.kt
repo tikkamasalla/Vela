@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -175,7 +174,7 @@ private fun walkLines(style: Style, shown: DriveAlternates.Shown?) {
 /** Whether a tap in [box] is on another route of the drive under way, which it then takes. */
 internal fun tapDriveAlternate(map: MapLibreMap, box: RectF): Boolean {
     if (DriveAlternates.shown.value?.others.isNullOrEmpty()) return false
-    val layers = listOf(RouteBubblesLayer.LAYER, MapLayerOrder.ALT_ROUTE, WALK_LAYER).filter { map.style?.getLayer(it) != null }
+    val layers = listOf(RouteBubblesLayer.LAYER, MapLayerOrder.ALT_ROUTE, WALK_LAYER).filter { map.styleNow?.getLayer(it) != null }
     val hit = map.queryRenderedFeatures(box, *layers.toTypedArray()).firstOrNull { it.hasProperty(ALT_INDEX_PROP) } ?: return false
     DriveAlternates.take?.invoke(hit.getNumberProperty(ALT_INDEX_PROP).toInt())
     return true

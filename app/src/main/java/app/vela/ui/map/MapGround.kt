@@ -1,7 +1,6 @@
 package app.vela.ui.map
 
 import android.graphics.Color
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.FillLayer

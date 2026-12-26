@@ -3,7 +3,6 @@ package app.vela.ui.map
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.vela.core.data.tiles.TopoMapTiles
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillExtrusionLayer
 import org.maplibre.android.style.layers.FillLayer

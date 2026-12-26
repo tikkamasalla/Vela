@@ -20,13 +20,13 @@ internal fun emptyKeepingSource(src: GeoJsonSource) = src.setGeoJson(FeatureColl
  */
 
 /** Adds an empty GeoJSON source [id] unless the style already has it (a kept source, see [emptyKeepingSource]). */
-internal fun org.maplibre.android.maps.Style.ensureEmptyGeoJson(id: String) {
+internal fun Style.ensureEmptyGeoJson(id: String) {
     if (!isFullyLoaded) return
     if (getSource(id) == null) addSource(GeoJsonSource(id, FeatureCollection.fromFeatures(emptyList<Feature>())))
 }
 
 /** Empties the GeoJSON source [id] when the style has one (see [emptyKeepingSource]); a stale style is left alone. */
-internal fun org.maplibre.android.maps.Style.emptyKeepingGeoJson(id: String) {
+internal fun Style.emptyKeepingGeoJson(id: String) {
     if (!isFullyLoaded) return
     (getSource(id) as? GeoJsonSource)?.let { emptyKeepingSource(it) }
 }

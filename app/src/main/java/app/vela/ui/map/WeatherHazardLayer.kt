@@ -25,7 +25,6 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng as MLLatLng
 import org.maplibre.android.geometry.LatLngBounds as MLLatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -86,7 +85,7 @@ internal fun WeatherHazardEffects(map: MapLibreMap?, style: Style?, dark: Boolea
 
 /** Opens the warning whose marker is under [p] (within [r] pixels). False when there is none. A tap elsewhere closes an open one. */
 internal fun tapWeatherHazard(map: MapLibreMap, p: PointF, r: Float): Boolean {
-    if (map.style?.getLayer(HAZARD_BADGE_LAYER) == null) return false
+    if (map.styleNow?.getLayer(HAZARD_BADGE_LAYER) == null) return false
     val hit = runCatching { map.queryRenderedFeatures(RectF(p.x - r, p.y - r, p.x + r, p.y + r), HAZARD_BADGE_LAYER) }.getOrDefault(emptyList())
         .filter { it.hasProperty("hid") }
         .minByOrNull { f -> (f.geometry() as? Point)?.let { val s = map.projection.toScreenLocation(MLLatLng(it.latitude(), it.longitude())); (s.x - p.x) * (s.x - p.x) + (s.y - p.y) * (s.y - p.y) } ?: Float.MAX_VALUE }
