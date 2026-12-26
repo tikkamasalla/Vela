@@ -206,7 +206,6 @@ import app.vela.ui.dpadHighlight
 import app.vela.ui.dpadLongClick
 import app.vela.ui.dpadFieldEscape
 import app.vela.ui.rememberDpadMode
-import app.vela.ui.theme.isAppInDarkTheme
 import app.vela.ui.theme.isAppInAmoled
 import app.vela.ui.rememberDpadFirstDevice
 import app.vela.ui.VelaMenu // D-pad-first menu (docs/dpad.md)
