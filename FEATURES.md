@@ -19,31 +19,12 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - The map's colors follow the zoom: streets are quiet in a wide view and stand out up close, fields
   and campuses have their own tint, and railways have cross ties. In a drive the ground is plainer and
   the roads stand out more, by day and by night.
-- "Detailed map from Google" draws land, parks, water, airports, parking lots and building shapes from
-  Google's map under Vela's own roads, and its places with their names, towns, waters and stations: about
-  90 kinds of place, each with its own sign and color. Close in, the best known places of the next zoom
-  are small dots. A tap opens the place by its Google id. Areas are kept for 30 days. Off, offline or without Google the
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, building shapes and, zoomed far out, forests, deserts and snow from
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, building shapes and, zoomed far out, forests, deserts, snow and the shading of the hills from
-=======
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders and building shapes from
-  Google's map under Vela's own roads, and its places with their names, towns, waters and stations: about
-  90 kinds of place, each with its own sign and color, in Google's order, each name on the side Google writes it. Close in, the best known places of the next zoom
-  are small dots. A tap opens the place by its Google id. Areas are kept for 30 days. Off, offline or without Google the
->>
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders, building shapes and, zoomed far out, forests, deserts and snow from
-=======
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders, building shapes and, zoomed far out, forests, deserts, snow and the shading of the hills from
->>>>>>> fork/pr/google-ground-hill-shading
-  Google's map under Vela's own roads. Areas are kept for 30 days. Off, offline or without Google the
-=======
-- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders, building shapes and, zoomed far out, forests, deserts and snow from
-  Google's map under Vela's own roads. Areas are kept for 30 days. Off, offline or without Google the
->>>>>>> fork/pr/google-ground-far-out
-  Google's map under Vela's own roads, and far out (zoom 9 to 15) the roads themselves. Areas are kept for 30 days. Off, offline or without Google the
-  Google's map under Vela's own roads, and traffic lights stand where Google's do. Areas are kept for 30 days. Off, offline or without Google the
-  Google's map under Vela's own roads, with the names of waters written along them. Areas are kept for 30 days. Off, offline or without Google the
-  Google's map under Vela's own roads, and writes the street names where Google writes them. Areas are kept for 30 days. Off, offline or without Google the
+- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders, building shapes and, zoomed far out, forests, deserts, snow and the
+  shading of the hills from Google's map under Vela's own roads, and far out (zoom 9 to 15) the roads themselves. Its places come with their names, towns,
+  waters and stations: about 90 kinds of place, each with its own sign and color, landmarks and station signs as Google's own pictures, in Google's order,
+  each name on the side Google writes it. Street names and the names of waters are written where Google writes them, and traffic lights stand where Google's
+  do. Close in, the best known places of the next zoom are small dots. A tap opens the place by its Google id. Areas are kept for 30 days. Off, offline or
+  without Google the
   map is OpenStreetMap's alone.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.
