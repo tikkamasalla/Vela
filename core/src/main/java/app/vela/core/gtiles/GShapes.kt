@@ -5,8 +5,8 @@ import kotlin.math.floor
 /** Shapes in the units of one tile of Google's ([z], [x], [y], [extent] units wide, y down), ready to go into tiles of the map
  *  ([GMapTile]). Never changed once made. */
 class GShapes(val z: Int, val x: Int, val y: Int, val extent: Int, val list: List<Shape>) {
-    /** [form]: 2 lines, 3 one polygon, its outer ring first. [kind]: the value of the property `c`; [more]: any others, such as the words along a line. */
-    class Shape(val kind: String, val form: Int, val parts: List<IntArray>, val more: List<Pair<String, String>> = emptyList()) {
+    /** [form]: 1 one point, 2 lines, 3 one polygon, its outer ring first. [kind]: the value of the property `c`; [more]: any others, a text or a whole number. */
+    class Shape(val kind: String, val form: Int, val parts: List<IntArray>, val more: List<Pair<String, Any>> = emptyList()) {
         val x0: Int; val y0: Int; val x1: Int; val y1: Int
         init {
             var a = Int.MAX_VALUE; var b = Int.MAX_VALUE; var c = Int.MIN_VALUE; var d = Int.MIN_VALUE
@@ -54,7 +54,7 @@ object GMapTile {
 
     /** The map tile [z]/[x]/[y]. Empty when nothing lies there. */
     fun make(z: Int, x: Int, y: Int, of: List<GShapes>): ByteArray {
-        val keys = linkedMapOf("c" to 0); val values = LinkedHashMap<String, Int>()
+        val keys = linkedMapOf("c" to 0); val values = LinkedHashMap<Any, Int>()
         val feats = Proto(); val geom = Proto(); val tags = Proto(); val feat = Proto()
         val pen = Pen(geom)
         for (g in of) {
@@ -64,7 +64,10 @@ object GMapTile {
                 if (!f.reaches(s.x0, s.y0, s.x1, s.y1)) continue
                 geom.size = 0; pen.x = 0; pen.y = 0
                 val all = f.holds(s.x0, s.y0, s.x1, s.y1)
-                for ((i, p) in s.parts.withIndex()) {
+                if (s.form == 1) { // a point belongs to the one tile it lies in
+                    val at = moved(s.parts[0], f)
+                    if (at[0] >= 0 && at[0] < UNITS && at[1] >= 0 && at[1] < UNITS) pen.point(at)
+                } else for ((i, p) in s.parts.withIndex()) {
                     if (s.form == 3) {
                         val q = moved(p, f)
                         if (!pen.ring(if (all) q else ring(q), outer = i == 0) && i == 0) break // no outer ring left: no holes either
@@ -87,7 +90,7 @@ object GMapTile {
         layer.raw(feats.buf, 0, feats.size)
         for (k in keys.keys) layer.text(3, k)
         val value = Proto()
-        for (v in values.keys) { value.size = 0; value.text(1, v); layer.field(4, value) }
+        for (v in values.keys) { value.size = 0; if (v is Int) { value.varint(6L shl 3); value.varint(((v shl 1) xor (v shr 31)).toLong() and 0xffffffffL) } else value.text(1, v.toString()); layer.field(4, value) }
         layer.varint(5L shl 3); layer.varint(UNITS.toLong())
         return Proto().apply { field(3, layer) }.bytes()
     }
@@ -125,6 +128,7 @@ object GMapTile {
             to.varint(((n / 2 - 1) shl 3 or 2).toLong())
             for (i in 2 until n step 2) go(pts[i], pts[i + 1])
         }
+        fun point(p: DoubleArray) { take(p); to.varint(9); go(pts[0], pts[1]) }
         fun line(p: DoubleArray) { take(p); if (n >= 4) put() }
         /**
          * False when nothing of the ring is left. The winding says what a ring is: [outer] ones are written with a positive area

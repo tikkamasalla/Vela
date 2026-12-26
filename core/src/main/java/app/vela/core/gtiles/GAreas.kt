@@ -147,6 +147,7 @@ object GAreaJson {
             }
         }
         for (name in GStreetNames.of(t)) w.named(GStreetNames.KIND, name.words, GStreetNames.CLASS, name.cls, name.path)
+        GStreets.write(t, w)
         return Pack(GShapes(t.z, t.x, t.y, t.extent, w.list), w.kinds)
     }
 
@@ -272,20 +273,30 @@ object GAreaJson {
         return out
     }
 
-    private class Out {
+    internal class Out {
         val list = ArrayList<GShapes.Shape>()
         val kinds = HashSet<String>()
+        private var more = emptyList<Pair<String, Any>>()
+
+        /** Further properties of the next shapes, a text or a whole number each; none for none. */
+        fun props(vararg p: Pair<String, Any>) { more = p.asList() }
 
         /** One polygon is one shape: MapLibre fills a feature by its rings, so two overlapping polygons in one would cut each other out. */
         fun polygon(kind: String, rings: List<IntArray>) {
             kinds += kind
-            list += GShapes.Shape(kind, 3, rings)
+            list += GShapes.Shape(kind, 3, rings, more)
         }
 
-        fun lines(kind: String, paths: List<IntArray>, more: List<Pair<String, String>> = emptyList()) {
+        fun lines(kind: String, paths: List<IntArray>, props: List<Pair<String, Any>> = more) {
             if (paths.isEmpty()) return
             kinds += kind
-            list += GShapes.Shape(kind, 2, paths, more)
+            list += GShapes.Shape(kind, 2, paths, props)
+        }
+
+        /** One point; [x], [y] as in the tile. */
+        fun spot(kind: String, x: Int, y: Int) {
+            kinds += kind
+            list += GShapes.Shape(kind, 1, listOf(intArrayOf(x, y)), more)
         }
 
         /** A line with the words written along it (`n`) and, with [key], one more property. */
