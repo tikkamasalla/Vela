@@ -512,6 +512,16 @@ class MapLayerOrderTest {
         "GoogleAreas.kt: LineLayer(id" to listOf("vela-garea-far-stream", "vela-garea-close-stream", "vela-garea-close-edge"),
         "GoogleAreas.kt: FillLayer(id" to listOf("vela-garea-far-base", "vela-garea-close-base", "vela-garea-close-house"),
         "GooglePlaceLayers.kt: SymbolLayer(id" to listOf("vela-gname-city", "vela-gname-town", "vela-gname-hood", "vela-gname-water", "vela-gname-area", "vela-gname-station", "vela-gname-terminal", "vela-gname-lot"),
+        // Google's roads far out and its streets up close, its railways, ferries and paths, its street names.
+        "GoogleRoads.kt: LineLayer(id" to listOf("bridge_vela-r-case", "bridge_vela-r-fill"),
+        "GoogleStreets.kt: FillLayer(id" to listOf("bridge_vela-g-pave-0", "bridge_vela-g-walk-1"),
+        "GoogleStreets.kt: LineLayer(id" to listOf("bridge_vela-g-edge-0", "bridge_vela-g-paint-0"),
+        "GoogleStreets.kt: SymbolLayer(id" to listOf("bridge_vela-g-way-0"),
+        "GoogleWays.kt: id(kind" to listOf("vela-gway-rail", "vela-gway-ferry", "vela-gway-trail"),
+        "GoogleWays.kt: stripes(kind" to listOf("vela-gway-rail_jp-d"),
+        "GoogleNames.kt: SymbolLayer(id" to listOf("vela-gstreet-name-far-minor", "vela-gstreet-name-primary"),
+        // The dots from the route's end to the door, and the short walk's.
+        "RouteDoor.kt: SymbolLayer(id" to listOf(MapLayerOrder.ROUTE_DOOR, MapLayerOrder.ROUTE_SHORT_WALK),
         // The picked vehicle's route.
         "LiveVehicleFocus.kt: LineLayer(id" to listOf("vela-live-focus-casing", "vela-live-focus-behind", "vela-live-focus-ahead", "vela-live-focus-trail"),
         "CyberFocusLayers.kt: LineLayer(id" to listOf("vela-live-cyber-ghost", "vela-live-cyber-glow", "vela-live-cyber-core", "vela-live-cyber-center"),

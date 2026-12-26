@@ -112,6 +112,9 @@ object MapLayerOrder {
      *  a capital's, a city's, a town's ([placeNames]). */
     val PLACE_NAMES = listOf("airport", "label_town", COUNTRY_LATE, "label_city", "label_city_capital", "label_country_3", "label_country_2", "label_country_1")
 
+    /** The names of waters from Google's tiles ([GoogleWays]). */
+    const val GOOGLE_WATER_NAME = "vela-gway-name"
+
     /** One-way arrows, under Liberty's ids and Bright's and Black's. A drive hides them all. */
     val ONE_WAY_ARROWS = setOf("road_one_way_arrow", "road_one_way_arrow_opposite", "road_oneway", "road_oneway_opposite")
 
@@ -155,17 +158,19 @@ object MapLayerOrder {
         Group("indoor plans", 10, prefixes = listOf("vela-indoor-"), highest = 66),
         // The areas of Google's tiles, over the basemap's own ground and under its tunnels, on the Vela look only.
         Group("Google's ground", 12, prefixes = listOf("vela-garea-")),
+        // Its railways, ferries and paths: under the first tunnel or road.
+        Group("Google's lines", 14, prefixes = listOf("vela-gway-"), highest = 30),
         // Above the land and water, under the roads. Its anchor is the first `road` layer, which
         // comes after the tunnels (and on some looks the airport and building fills).
         Group("terrain relief", 20, setOf(HILLSHADE), highest = 30),
         Group("tunnels and ferries", 30, setOf("ferry"), listOf("tunnel")),
         // Their building outlines: over the tunnels, under the first road.
-        Group("Google's buildings", 30, setOf("vela-garea-far-house", "vela-garea-far-edge", "vela-garea-close-house", "vela-garea-close-edge"), highest = 40),
+        Group("Google's buildings", 30, setOf("vela-garea-far-house", "vela-garea-far-edge", "vela-garea-close-house", "vela-garea-close-edge"), highest = 58), // over Google's streets on the ground, up close
         // Under the roads and the route, so a road or a bridge over a river covers its name
         // ([waterSink]). Black's `water_name` is under its airport and building fills. With
         // imagery on they draw above the photo, where the look puts them, or it covers them
         // ([waterLift]).
-        Group("water labels", 30, WATER_LABELS, highest = 35, withImagery = 63..120),
+        Group("water labels", 30, WATER_LABELS + GOOGLE_WATER_NAME, highest = 35, withImagery = 63..120),
         // Unseen boxes along the route in a drive, right above the water names, which keep off
         // them (`DriveWaterLabels`).
         Group("water label claim", 30, setOf(WATER_CLAIM), highest = 38),
@@ -230,6 +235,7 @@ object MapLayerOrder {
         Group(
             "road names", 110,
             setOf("highway-name-path", "highway-name-minor", "highway-name-major", "highway_name_other", "highway_name_motorway"),
+            listOf("vela-gstreet-name"), // where Google writes them ([GoogleNames])
         ),
         Group("shields", 115, BASEMAP_SHIELDS.toSet()),
         Group("exit numbers", 115, setOf(EXIT_SHIELD)),
