@@ -71,6 +71,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   until the live map has drawn it.
 - After a start the streets come before the rest: other lists and downloads wait a moment for them.
 - Close zooms draw lighter: only the streets near the view are laid out, so moving the map is smoother.
+- A part of the map that two views ask for at the same moment is downloaded once.
 - Tap a place, a house number or a building to open it. Long-press to drop a pin.
 - A tapped place, pin or house number opens in the layout it will keep: gray rows stand where the
   details land. A pin with no house at its point is titled with its coordinates.

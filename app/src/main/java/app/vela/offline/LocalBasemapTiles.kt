@@ -54,6 +54,7 @@ object LocalBasemapTiles : Interceptor {
                     .addInterceptor(KeptIsGood) // "still good?" for an address that never changes, answered here
                     .addInterceptor(this)
                     .addInterceptor(GlyphFallback.forApp { app.vela.core.config.VelaLinks.mapFonts() }) // the map's letters
+                    .addInterceptor(OneFetch()) // a tile asked for twice at once is downloaded once
                     .addInterceptor(StreamedPmtiles) // a streamed archive's tiles, read by Vela, not by MapLibre's PMTiles path
                     // After the local hooks: a tile answered from a file or an archive is not proof of a network.
                     .addInterceptor(app.vela.core.net.NetHealth.interceptor)
