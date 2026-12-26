@@ -16339,6 +16339,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `routeOutline` | 1 | switch, above 0 | remote+adb | `VelaMapView.kt` | route outlines; read at style load |
 | `searchPhotos` | 1 | switch | remote+adb | `GoogleMapsDataSource.kt` | 1 reads a place's photos and photo tabs from Google Search's photo browser (3.7); 0 leaves Maps' own pager |
 | `searchPopularTimes` | 1 | switch | remote+adb | `MapViewModel.kt`, `WebPopularTimesFetcher.kt` | 1 reads a place's missing week of popular times and its live value from Google Search's result page (`SearchPopularTimesParser`, 3.7); 0 keeps the Maps details retries and the details page |
+| `safetyDistricts` | 0 | switch | remote+adb | `SafetyLayer.kt` | 1 draws the bundled districts of the zoomed-out Safety layer under the city circles (5.10); off until seen on a phone |
 | `searchRefusalHoldS` | 60 (`SearchRefusal.HOLD_S`) | 0 to 600 | remote+adb | `SearchRefusal.kt` | seconds after Google refuses a search that no search request goes to Google and the open search answers (5.6); 0 asks again at the next search |
 | `searchRefusals` | 1 | switch | remote+adb | `SearchRefusal.kt` | a search, suggestion or next page Google refuses (`GoogleRefusal`) is not asked again, starts the hold, and the open search answers (5.6); 0 reads a refusal as a failed reply |
 | `searchRefusalSim` | 0 | 1 to 3 | adb-only | `SearchRefusalSim.kt` | answers Google's search and autocomplete on the phone as a refusal and sends nothing: 1 HTTP 429, 2 the sorry page, 3 the consent wall (5.6) |
