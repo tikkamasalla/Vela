@@ -11282,6 +11282,9 @@ the placement order, the tile's lines the label: the app's language, then the pl
   station wears the one mark of its type. Water and island names
   carry only a letter style number, which can move with the format; then the basemap's stay. Bus stops,
   countries, states, rivers, street names and house numbers stay Vela's.
+  carry only a letter style number, which can move with the format; then the basemap's stay. A station's
+  sign waits for the zoom its record names (8, Bus stops beside Google's tiles). Bus stops are drawn by
+  the stop layer; countries, states, rivers, street names and house numbers stay Vela's.
 - **Which places.** The first 260 by tile rank, stations counted apart (200): they rank over every museum,
   hospital and hotel, and in Paris at tile zoom 14 they were 330 of 484 names. The tiles one zoom finer,
   asked for anyway, add the places whose own start zoom is at or under the view's (`GPlaces.finer`: by id,
@@ -12549,6 +12552,15 @@ and the locate button rides on the page.
   (`MapStop.curbs`, `curbsOf`; copies within 3 m are one); a tap opens the board with the tapped side's lines first
   (`curbOf`). A station stays one mark: at its OSM point where a station table has it, else at its real stop nearest the
   middle (`oneOf`).
+- **Bus stops beside Google's tiles** (`GoogleStops`, dial `googleStops`, on). Where the tiles of 6.6 are
+  read, they mark each bus stop at its curb, with a number that says from which zoom Google shows it:
+  from the next whole zoom (`GPlaces.stopFrom`; half of the records carry 16384 more, one zoom earlier).
+  Short of map zoom 16 the stop layer then draws the stops Google lists, each from its zoom; from 16 every
+  stop. The feeds' stops stand on Google's marks (nearest first, one to one, 35 m), a second icon within
+  25 m of a mark is left out, and a stop only Google has joins: a tap opens the board of the feeds' stop
+  of that name within 80 m, else Google's place for the tile's id. A station's sign, Vela's or the
+  tiles', waits for its zoom too. Offline, with places off or where no tile is read, the layer is as
+  below.
 - One rule makes the map's icons, and every board path uses it (`Transitous.stopIcons`). Two
   stops of a `map/stops` reply are one icon when any of these holds, and groups chain:
   - they are children of one parent station (a multi-bay center);
@@ -16445,6 +16457,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleStepPoints` | 1 | switch | remote+adb | `DirectionsDials.kt` | Google's own short step list is placed step by step at each step's point on the line, between a start and an arrival (3.4); 0 places them by their share of the step meters, the last at the line's end |
 | `googleStreetNames` | 1 | switch | remote+adb | `GoogleNames.kt` | street names written where Google's tiles put them (6.5); 0 keeps the basemap's |
 | `googleStreets` | 1 | switch | remote+adb | `GoogleStreets.kt` | Google's streets up close out of its tiles (6.5); 0 keeps the basemap's roads and Vela's paint |
+| `googleStops` | 1 | switch | remote+adb | `GoogleStops.kt` | bus stops begin at the zoom Google's tiles name and stand on its marks (8); 0 leaves the stop layer as it was |
 | `googleTileFormat` | 807 (`GTileRequest.BUILT_IN`) | only a higher one counts | remote+adb | `GTileSource.kt` | the format number Google's vector tiles are asked with until the Maps page names a newer one (3.9) |
 | `googleTilePlaces` | 1 | switch | remote+adb | `GooglePlaces.kt` | places and names off Google's tiles (6.6); 0 leaves the place icons to "Place icons on the map" |
 | `googleTiles` | 1 | switch | remote+adb | `GTileSource.kt` | asks Google for vector tiles; 0 asks for none, and kept ones go on being drawn (3.9) |
