@@ -565,7 +565,8 @@ internal object GoogleAreas {
         if (roadsOff.isNotEmpty() || finger || drive || !GoogleRoads.enabled(amoled) || !GoogleRoads.stands(style) || SystemClock.uptimeMillis() < far.drawnAt) return
         val cam = map.cameraPosition
         roadsZoom = floor(cam.zoom).toInt()
-        if (!roadsFill(cam.zoom, screenOf(map, cam))) return
+        val screen = screenOf(map, cam)
+        if (screen == null || !roadsFill(cam.zoom, screen) || !far.made.whole(screen.grown(-0.05), cam.zoom)) return
         val off = roadsZoom + 0.001f
         for (l in style.layers) if (l is LineLayer && GoogleRoads.replaces(l.id) && l.minZoom <= cam.zoom && l.maxZoom > cam.zoom) {
             roadsOff[l.id] = l.maxZoom
@@ -594,7 +595,8 @@ internal object GoogleAreas {
         if (waysOff.isNotEmpty() || finger || drive || SystemClock.uptimeMillis() < far.drawnAt) return
         val cam = map.cameraPosition
         waysZoom = floor(cam.zoom).toInt()
-        if (!waysFill(cam.zoom, screenOf(map, cam))) return
+        val screen = screenOf(map, cam)
+        if (screen == null || !waysFill(cam.zoom, screen) || !far.made.whole(screen.grown(-0.05), cam.zoom)) return
         val off = waysZoom + 0.001f
         for (l in style.layers) if (GoogleWays.replaces(l.id)) {
             val own = when (l) { is LineLayer -> l.maxZoom; is SymbolLayer -> l.maxZoom; else -> continue }
@@ -630,7 +632,10 @@ internal object GoogleAreas {
         val cam = map.cameraPosition
         namesZoom = floor(cam.zoom).toInt()
         val now = SystemClock.uptimeMillis()
-        if (now < far.drawnAt || now < close.drawnAt || !namesFill(cam.zoom, screenOf(map, cam))) return
+        val screen = screenOf(map, cam)
+        if (now < far.drawnAt || now < close.drawnAt || screen == null || !namesFill(cam.zoom, screen)) return
+        val from = if ((GoogleAreasPlan.tileZoom(cam.zoom) ?: 0) >= GoogleAreasPlan.CLOSE_TILES) close else far
+        if (!from.made.whole(screen.grown(-0.05), cam.zoom)) return
         val off = namesZoom + 0.001f
         for (l in style.layers) if (l is SymbolLayer && GoogleNames.replaces(l.id) && l.maxZoom > cam.zoom) {
             namesOff[l.id] = l.maxZoom

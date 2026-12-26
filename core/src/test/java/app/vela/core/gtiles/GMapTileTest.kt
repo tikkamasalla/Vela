@@ -96,4 +96,16 @@ class GMapTileTest {
         assertEquals(8192, child.maxOf { it.first })
         assertEquals("far away: nothing", 0, GMapTile.make(16, 40, 40, listOf(wide)).size)
     }
+
+    @Test fun `the words along a line go with it, each with its own key`() {
+        val named = GShapes.Shape("NAME", 2, listOf(intArrayOf(0, 100, 900, 100)), listOf("n" to "F Street", "cls" to "main"))
+        val plain = GShapes.Shape("STREAM", 2, listOf(intArrayOf(0, 200, 900, 200)))
+        val layer = fields(fields(GMapTile.make(15, 10, 20, listOf(GShapes(15, 10, 20, 4096, listOf(named, plain))))).single().second as ByteArray)
+        val keys = layer.filter { it.first == 3 }.map { String(it.second as ByteArray) }
+        val values = layer.filter { it.first == 4 }.map { v -> String(fields(v.second as ByteArray).single().second as ByteArray) }
+        val said = layer.filter { it.first == 2 }.map { f ->
+            (fields(f.second as ByteArray).first { it.first == 2 }.second as ByteArray).toList().chunked(2).associate { (k, v) -> keys[k.toInt()] to values[v.toInt()] }
+        }
+        assertEquals(listOf(mapOf("c" to "NAME", "n" to "F Street", "cls" to "main"), mapOf("c" to "STREAM")), said)
+    }
 }

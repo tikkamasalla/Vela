@@ -103,7 +103,7 @@ class GAreasTest {
             .name(path = intArrayOf(0, 2000, 4096, 2100), first = listOf("Putah \"Creek\"" to 19550))
         val p = checkNotNull(GAreaJson.pack(t.tile()))
         assertTrue(GAreaJson.RAIL_JP in p.kinds && GAreaJson.WATER_NAME in p.kinds)
-        assertEquals("Putah \"Creek\"", features(p).single { kind(it) == GAreaJson.WATER_NAME }.getValue("properties").jsonObject.getValue("n").jsonPrimitive.content)
+        assertEquals("Putah \"Creek\"", features(p).single { it.kind == GAreaJson.WATER_NAME }.more.toMap()["n"])
         assertEquals(GAreaJson.RAIL, GAreaJson.way(intArrayOf(0, 1024, 1025))); assertNull(GAreaJson.way(intArrayOf(0, 1024, 1025, 1028)))
         assertEquals(GAreaJson.FERRY, GAreaJson.way(intArrayOf(0, 978))); assertEquals(GAreaJson.TRAIL, GAreaJson.way(intArrayOf(0, 957, 961)))
     }
