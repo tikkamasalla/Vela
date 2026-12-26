@@ -11125,6 +11125,13 @@ comes 0.08 zoom early, and up to tile zoom 12 the two coarser levels are fetched
 also carry hill shading (sunny and shaded sides) and reservations: thin veils over the land, cut at the
 tile's border so two tiles never show one twice, on the browse map only (`AreaInk.veil`). The hill shading goes on through tile zoom 13; Google's tiles of 14 hold none.
 
+**Roads far out** (`GoogleRoads`, dial `googleRoadsFar`, on). From map zoom 9 to 15.5 the same tiles
+carry the roads as lines, classed by their type chain (`GRoad`: freeway, three ranks of highway, major,
+main, lesser, local, private, tunnel). They are drawn in two layers, all outlines and then all surfaces,
+with Google's widths from its style table and Vela's colors for the same classes. At rest, when the far
+level fills the screen and is the one the zoom asks for, the basemap's road lines end just past the
+whole zoom in use (`maxzoom`); they come back on the camera step that leaves it. Paths, rails and
+one-way arrows stay the basemap's. Not in a drive, not on the black or the classic palette.
 **Which tiles** (`GoogleAreasPlan`). 450 ms after the camera rests, never under a finger, one request
 brings the tiles the view lacks, half a screen more on each side, the other level and the next zoom.
 It is sent only when the view itself lacks a tile. In a drive, or once the camera has followed
