@@ -121,6 +121,7 @@ class GAreasTest {
 
     @Test fun `hill shading comes far out only, cut at the tile's border`() {
         assertEquals(GAreaKind.SHADE, GAreaKind.of(intArrayOf(0, 49, 52), 6)); assertNull(GAreaKind.of(intArrayOf(0, 49, 52), 14))
+        assertEquals("still shaded at 12 and 13", GAreaKind.SHADE, GAreaKind.of(intArrayOf(0, 49, 52), 13))
         assertNull("a reservation from tile zoom 6 up", GAreaKind.of(intArrayOf(1783), 5)); assertEquals(GAreaKind.ZONE, GAreaKind.of(intArrayOf(1783), 6))
         assertTrue(GAreaKind.SHADE.veil && GAreaKind.ZONE.veil && !GAreaKind.WATER.veil)
         val e = 4096

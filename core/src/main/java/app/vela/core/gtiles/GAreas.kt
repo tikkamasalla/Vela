@@ -12,8 +12,7 @@ enum class GAreaKind {
     LAND,
     /** Land cover far out (tiles under [FAR_TILES]), where Google gives each its own green or purple; from there in they are [WOOD] and [DRY]. */
     STEPPE, FOREST, GRASS, SHRUB, SAND, BARREN, SNOW,
-    WOOD, DRY, TOWN, BUSINESS, CAMPUS, HOSPITAL, AIRPORT, /** A green inside another cover: far out a thicker wood, close in the middle of a junction. */ THICK,
-    /** Dry ground inside a nature park, over the park's green. */ BARE,
+    WOOD, DRY, TOWN, BUSINESS, CAMPUS, HOSPITAL, AIRPORT, /** A green inside another cover: far out a thicker wood, close in the middle of a junction. */ THICK, /** Dry ground inside a nature park, over the park's green. */ BARE,
     PARK, CEMETERY, PITCH, PARKING, PAVED,
     /** Far out, thin veils over all of it: a reservation or range, and the sunny and shaded sides of the hills. */
     ZONE, LIT, SHADE, DARK,
@@ -28,6 +27,9 @@ enum class GAreaKind {
         /** From this tile zoom the land covers share two colors and the hill shading is as good as gone. */
         const val FAR_TILES = 12
 
+        /** The finest tile zoom whose hill shading is drawn: Google goes on shading at its zoom 12 and 13 with the same veils, and its tiles of 14 hold none. */
+        const val SHADE_TO = 13
+
         /** Type number to kind, far out only; the first match counts (38 comes along with another). */
         private val FAR = listOf(39 to BARE, 38 to THICK, 20 to STEPPE, 22 to FOREST, 24 to GRASS, 26 to SHRUB, 28 to SAND, 34 to BARREN, 36 to SNOW,
             50 to LIT, 51 to LIT, 52 to SHADE, 53 to DARK, 1783 to ZONE)
@@ -37,6 +39,7 @@ enum class GAreaKind {
          */
         fun of(type: IntArray, z: Int = FAR_TILES): GAreaKind? {
             fun has(vararg t: Int) = t.any { it in type }
+            if (z in FAR_TILES..SHADE_TO && has(50, 51, 52, 53)) return FAR.first { it.first in type }.second
             if (z < FAR_TILES && has(19, 49, 1783)) return FAR.firstOrNull { it.first in type }?.second?.takeIf { it != ZONE || z > 5 } // at 3 to 5 the covers lie over it
             return when {
                 has(3508) -> if (has(3527)) PARK else null // the road family: only its planted verges
@@ -109,8 +112,10 @@ object GAreaJson {
         val allTown = byKind.any { it.first == GAreaKind.TOWN && it.second.full }
         for ((kind, a) in byKind) {
             if (if (solid) allTown && kind < GAreaKind.TOWN else kind < GAreaKind.PARK) continue
-            if (kind.veil) for (p in a.polygons) p.map { clip(it, e) }.filter { it.size >= 6 }.let { if (it.isNotEmpty()) w.polygon(kind.name, it) }
-            else for (q in a.polygons) for (p in unthread(q, e)) w.polygon(kind.name, p.map { spread(it, e) })
+            for (q in a.polygons) for (p in unthread(q, e)) {
+                val shape = if (kind.veil) p.map { clip(it, e) }.filter { it.size >= 6 } else p.map { spread(it, e) }
+                if (shape.isNotEmpty()) w.polygon(kind.name, shape)
+            }
         }
         for (kind in listOf(GAreaKind.HOME, GAreaKind.SHOP))
             w.lines(EDGE + kind.name, byKind.filter { it.first == kind }.flatMap { (_, a) -> a.polygons.flatMap { p -> p.flatMap { edges(it, e) } } })
