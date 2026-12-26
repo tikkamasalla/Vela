@@ -755,15 +755,10 @@ fun PlaceSheet(
                         ActionPill(actionIconFor(act.kind), act.shortLabel ?: act.label) { openPartnerAction(context, act, dark) }
                     }
                 }
-                if (!app.vela.ui.HideExternalLinks.on.value) place.actions.forEach { a ->
-                    val (icon, word) = partnerPill(a.kind, a.shortLabel ?: a.label)
-                    ActionPill(icon, word) { openWeb(context, a.directUrl ?: a.url) }
-                }
                 place.phone?.let { ph ->
                     ActionPill(Sym.Call, stringResource(R.string.place_call)) {
                         PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_CALLED)
                         dialNumber(context, ph)
-                        PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_CALLED)
                     }
                 }
                 // Save and Share are pills here and nowhere else, Google's layout (issue #830,
@@ -1362,7 +1357,6 @@ fun PlaceSheet(
                     PlaceInfoRow(Sym.Call, dark, Modifier.copyOnLongPress(ph, R.string.place_phone_copied) {
                         PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_CALLED)
                         dialNumber(context, ph)
-                        PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_CALLED)
                     }) { Text(ph, style = PlaceType.body, color = PlaceLook.rowInk(dark)) }
                 }
             }
@@ -3963,7 +3957,6 @@ private fun SharePill(place: Place, circle: Boolean = false) {
     fun share(text: String) {
         PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_SHARED)
         shareText(context, text)
-        PlaceActivityLog.record?.invoke(place, app.vela.core.data.PlaceActivityStore.KIND_SHARED)
         open = false
     }
 

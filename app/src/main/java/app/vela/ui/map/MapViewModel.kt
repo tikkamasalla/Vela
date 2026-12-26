@@ -13987,7 +13987,6 @@ class MapViewModel @Inject constructor(
             parts.open = rows
             if (rows != null) startBoardRefresh(placeholder.id, stop, placeholder.location, stop.name)
             fillBoardFromGoogle(parts, null, stop.stopId, stop.name, placeholder.location)
-            fillBoardFromGoogle(parts, null, stop.stopId, stop.name, placeholder.location)
         }
     }
 
