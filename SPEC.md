@@ -16373,8 +16373,8 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleLatinBeforeM` | 120 (`GoogleLatinNames.BEFORE_M`) | 20 to 300 | remote+adb | `NamingDials.kt` | meters before a step along the line that such a Google step may sit: Google puts a turn where its slip lane begins (4.2, LineNamer); also the end of the departure's stretch left out for the same reason |
 | `googleLatinDepartM` | 100 (`GoogleLatinNames.DEPART_M`) | 30 to 1000 | remote+adb | `NamingDials.kt` | meters of line the departure's street must share with a street Google names, by its departure or a step, to take that street's Latin name (4.2, LineNamer) |
 | `googleLatinNames` | 1 | switch | remote+adb | `NamingDials.kt` | a step onto a street the map names in a script other than Latin, and the departure's street, record Google's Latin name for it in `Route.roadNamesLatin`, which a reader who cannot read that script sees and hears (4.2, LineNamer; 9.2); 0 leaves the map's name |
-| `googleRailJp` | 1 | switch | remote+adb | `GoogleWays.kt` | Japan's railways as Google's tiles number them (6.5); 0 leaves them to the basemap |
 | `googlePictures` | 1 | switch | remote+adb | `GooglePictures.kt` | Google's pictures for landmarks and station signs (6.6); 0 shows pins and plain badges |
+| `googleRailJp` | 1 | switch | remote+adb | `GoogleWays.kt` | Japan's railways as Google's tiles number them (6.5); 0 leaves them to the basemap |
 | `googleReqLog` | 0 | switch | adb-only | `VelaApp.kt` | logs every Google request's kind and host/path under `VelaGoogleReq` (without query parameters); read at launch |
 | `googleRingNotExit` | 1 | switch | remote+adb | `DirectionsDials.kt` | a step of Google's that takes a numbered exit of a junction (a roundabout named for its place) or leaves a parking lot is no exit (4.2, LineNamer); 0 leaves out only a step that says "roundabout" |
 | `googleRoadsFar` | 1 | switch | remote+adb | `GoogleRoads.kt` | Google's own roads from zoom 9 to 15.5 out of its tiles (6.5); 0 keeps the basemap's |
@@ -16526,9 +16526,9 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `roadWidthScale` | 1 | 0 to 3 | remote+adb | `VelaMapView.kt` | scales road, route and alternate widths in meters; 0 leaves the base curves |
 | `routeIdDigits` | 5 (`ROUTE_ID_DIGITS`) | 0, or 5 to 12 | remote+adb | `RouteRef.kt` | a ref whose number runs to this many digits is a road's ID and no route: no shield, pill or spoken number (4.6); 0 turns the rule off |
 | `routeOutline` | 1 | switch, above 0 | remote+adb | `VelaMapView.kt` | route outlines; read at style load |
+| `safetyDistricts` | 0 | switch | remote+adb | `SafetyLayer.kt` | 1 draws the bundled districts of the zoomed-out Safety layer under the city circles (5.10); off until seen on a phone |
 | `searchPhotos` | 1 | switch | remote+adb | `GoogleMapsDataSource.kt` | 1 reads a place's photos and photo tabs from Google Search's photo browser (3.7); 0 leaves Maps' own pager |
 | `searchPopularTimes` | 1 | switch | remote+adb | `MapViewModel.kt`, `WebPopularTimesFetcher.kt` | 1 reads a place's missing week of popular times and its live value from Google Search's result page (`SearchPopularTimesParser`, 3.7); 0 keeps the Maps details retries and the details page |
-| `safetyDistricts` | 0 | switch | remote+adb | `SafetyLayer.kt` | 1 draws the bundled districts of the zoomed-out Safety layer under the city circles (5.10); off until seen on a phone |
 | `searchRefusalHoldS` | 60 (`SearchRefusal.HOLD_S`) | 0 to 600 | remote+adb | `SearchRefusal.kt` | seconds after Google refuses a search that no search request goes to Google and the open search answers (5.6); 0 asks again at the next search |
 | `searchRefusals` | 1 | switch | remote+adb | `SearchRefusal.kt` | a search, suggestion or next page Google refuses (`GoogleRefusal`) is not asked again, starts the hold, and the open search answers (5.6); 0 reads a refusal as a failed reply |
 | `searchRefusalSim` | 0 | 1 to 3 | adb-only | `SearchRefusalSim.kt` | answers Google's search and autocomplete on the phone as a refusal and sends nothing: 1 HTTP 429, 2 the sorry page, 3 the consent wall (5.6) |
@@ -16636,6 +16636,8 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `webProxyBlockLogs` | -1 | below 0 follows Settings | remote+adb | `WebProxy.kt` | 1 blocks a page's telemetry, 0 lets it through; below 0 the Privacy setting decides |
 | `webProxyPosts` | 1 | switch | remote+adb | `WebProxy.kt` | the proxy also takes a page's POSTs |
 | `xlabelFixed` | 0 | switch | adb-only | `VelaMapView.kt` | cross-street bubbles at fixed meters at every zoom, for A/B |
+| `zfSubMax` | 17 | 15 to 18 | adb-only | `BasemapSubTiles.kt` | the deepest zoom the streamed basemap is cut to (6.1); read at each style load |
+| `zfSubtiles` | 1 | switch | adb-only | `BasemapSubTiles.kt` | cuts z15 to z17 basemap tiles out of their z14 parent on the phone (6.1); 0 leaves the basemap at z14; read at each style load |
 | `zoomHold` | 1 | switch | adb-only | `ZoomHold.kt` | while fingers zoom in, tiles stay those of the zoom the move began at (13); 0 turns it off |
 
 ## 12. Degoogled constraints
