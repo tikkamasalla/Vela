@@ -75,7 +75,8 @@ internal class MaricopaSource(private val http: InspectionHttp, private val cloc
 
     private suspend fun session(force: Boolean): String = lock.withLock {
         token?.let { if (!force && clock() - it.second < SESSION_MS) return@withLock it.first }
-        val page = http.get(PAGE_URL) ?: throw InspectionFetchException("no search page")
+        // the county needs 4 to 10 s for this page (three times on 2026-12-25), more than a usual request may take
+        val page = (if (http is InspectionLargeGet) http.getLarge(PAGE_URL, CAP) else http.get(PAGE_URL)) ?: throw InspectionFetchException("no search page")
         val tag = TOKEN_TAG.find(page)?.value ?: throw InspectionFetchException("no token")
         val t = TOKEN_VALUE.find(tag)?.groupValues?.get(1) ?: throw InspectionFetchException("no token")
         t.also { token = it to clock() }

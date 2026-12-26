@@ -59,6 +59,16 @@ class InspectMaricopaTest {
         assertEquals("XMLHttpRequest", f.headers[0]["X-Requested-With"])
     }
 
+    /** The search page takes 4 to 10 s, a usual request ends after 6: it goes the way of the large replies, which may take 25. */
+    @Test fun theSlowSearchPageIsGivenItsTime() {
+        val inner = fake()
+        val slow = object : InspectionHttp by inner, InspectionForm by inner, InspectionLargeGet {
+            override suspend fun get(url: String): String? = if (url == MaricopaSource.PAGE_URL) throw InspectionFetchException("io") else inner.get(url)
+            override suspend fun getLarge(url: String, maxBytes: Long): String? = inner.get(url)
+        }
+        assertEquals(1, runBlocking { MaricopaSource(slow).lookup("Saguaro Smoke BBQ", "3200 N Central Ave, Phoenix, AZ 85012", 33.48, -112.07) }?.history?.size?.coerceAtMost(1))
+    }
+
     @Test fun theSessionIsKeptForTheNextPlace() {
         val f = fake()
         val s = MaricopaSource(f)
