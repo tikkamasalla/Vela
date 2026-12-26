@@ -124,6 +124,8 @@ internal object GoogleAreas {
         fun clear() { z = 0; tiles = emptySet(); box = null }
     }
 
+    /** Counts up when tiles came: what is read out of them may know more now ([GoogleLights]). */
+    val tilesCame = MutableStateFlow(0)
     private val far = Side("far")
     private val close = Side("close")
     private val main = Handler(Looper.getMainLooper())
@@ -272,6 +274,12 @@ internal object GoogleAreas {
         }
     }
 
+    /** The language the tiles are asked and kept in. */
+    fun tileLang(): String {
+        val l = app.vela.ui.AppLocale.effective()
+        return if (l.country.isNotEmpty() && l.language in setOf("zh", "pt")) "${l.language}-${l.country}" else l.language
+    }
+
     /** The part of the world on the screen; a tilted view ends one and a half screens from its middle, not at the horizon. */
     private fun view(map: MapLibreMap, cam: CameraPosition): GoogleAreasPlan.Box? {
         val at = cam.target ?: return null
@@ -313,6 +321,7 @@ internal object GoogleAreas {
         if (keys.isEmpty()) return
         val t0 = SystemClock.elapsedRealtime()
         val came = tiles.fetch(keys, lang, country)
+        if (came) tilesCame.update { it + 1 }
         Log.i(TAG, "asked ${keys.size} tiles z${keys.first().z}: ${if (came) "answered" else "nothing"}, ${SystemClock.elapsedRealtime() - t0} ms")
     }
 
