@@ -472,6 +472,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   350 ft".
 - The steps of a walk or ride show Street View pictures looking the way you go. A tap opens Street View
   there. They follow the photo settings.
+- The route sheet shows the destination with its Street View picture, looking at the place and marking it with a
+  red dot. A tap on the picture opens Street View there.
 - Walking uses the open foot router, its sidewalks named after their streets from the map, and a
   crossing between two sidewalks is no turn. The dots already walked or ridden past turn gray. A walk started a corner or two along says nothing of
   the corners behind. The map keeps one distance on foot and does not swing with the sidewalk's jogs, and you are a dot, not a car's arrow.

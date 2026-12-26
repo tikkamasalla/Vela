@@ -849,6 +849,10 @@ car, the drive is planned from where you stand.
 
 When a drive ends a little way from the door, the arrival card offers to guide you the rest on foot.
 
+Above the steps the route sheet has a card for the destination: its name and the street in front of it
+(`DestinationPicture`). The picture is cut from the panorama nearest the route's end. When the place is within
+150 m of that end it looks from the panorama straight at the place, with a red dot where the entrance should be;
+else it looks the way the route arrives. It follows the same settings as the step pictures.
 ### Bikes
 
 With Settings > Navigation > "Bike routes prefer bike lanes and quiet streets" on (the

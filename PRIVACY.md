@@ -103,6 +103,7 @@ logged-out browser's. They are not tied to an account.
 | **cdn.jsdelivr.net**, **latest.currency-api.pages.dev** (exchange rates) | a photo has a price in a currency the European Central Bank does not list, at most once a day | your IP. The answer is one file with every rate |
 | **bing.com**, **translate.googleapis.com** (translation) | you open a menu, or a place whose description, owner's text or posts are in another language than the app (two switches in Settings > Places turn that off), or tap Translate there or on an Order or Reserve page; Google's only when Bing's does not answer, and never with "Use Vela without Google" | your IP and the text to translate. Not what you type into a page |
 | **google.com / googleapis.com** (Street View) | opening Street View, walking between panoramas, going back in time; with photos loading by themselves, the Street View picture above a Google listing's place card | your IP, the place's coordinate or a panorama id, then image tile coordinates. For the picture above the card, the panorama Google's reply named, or, when it named none, the listing's coordinate to find the nearest one |
+| **google.com / googleapis.com** (Street View) | opening Street View, walking between panoramas, going back in time; with photos loading by themselves, the picture on each step of a walk or ride whose list you open (the step's point), the picture of the destination in the route sheet (the route's end), and the Street View picture above a Google listing's place card | your IP, the place's coordinate or a panorama id, then image tile coordinates. For the picture above the card, the panorama Google's reply named, or, when it named none, the listing's coordinate to find the nearest one |
 | **google.com/maps/vt** (traffic layer) | "Live traffic overlay" on (Settings > Map, off by default) | your IP, the tile coordinates in view |
 | **Bing** (Microsoft, `t0` to `t3-traffic.tiles.virtualearth.net`) | "Live traffic overlay" and "Use Vela without Google" both on, unless "Traffic colors from Bing" (Settings > Privacy, on by default) is off | your IP, the tile coordinates in view |
 | **google.com/maps/vt/proto** (land, water and buildings) | looking at a part of the map the phone has not kept in the last 30 days, with "Detailed map from Google" on (Settings > Map, on by default); in a drive at most one request every 20 seconds; never offline, under Low data or with "Use Vela without Google" | your IP, the squares of the map on and just around the screen, the app's language and the country of the phone's language setting. No cookie, and not your position as such |
@@ -392,6 +393,8 @@ the phone's step sensor while a walk is guided and shows the count on the screen
 later ask for the "Physical activity" permission when you switch it on. The count stays in the
 phone's memory until the next walk and is not saved or sent.
 
+**The destination's picture in the route sheet.** With the route sheet open to its steps, the end of the
+route goes to Google, which answers with the Street View picture there. The same settings stop it.
 **Google's install verifier.** Vela checks whether the phone has Google's developer verifier,
 to decide whether to show the "Keep Vela updating" notice. The answer stays on the phone.
 

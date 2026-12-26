@@ -1991,6 +1991,7 @@ fun MapScreen(
                     onStep = vm::previewStep,
                     destName = destLabel,
                     destAddress = state.selected?.address,
+                    destLocation = state.selected?.location,
                     legStarts = remember(state.activeRoute, state.directionsWaypoints) {
                         val r = state.activeRoute
                         if (r == null || state.directionsWaypoints.isEmpty()) emptyList()
