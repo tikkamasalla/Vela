@@ -284,6 +284,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   states' own lists add Pennsylvania, Arkansas, Iowa, Vermont, Maine, Oklahoma, Alabama, Wisconsin, the
   Dakotas, Wyoming and Alaska; county and city portals add Houston,
   Tucson, San Bernardino, Alameda, El Paso, Kansas City, Columbus, Ventura and Michigan's large counties.
+  Places > "Health inspections" turns it off. In Quebec a place shows its food safety convictions of the last
+  two years, from the province's open data.
 
 ## Search
 
