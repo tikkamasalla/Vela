@@ -12238,6 +12238,9 @@ area it was given for), so a city does not flash up in plain color before its ow
 a kind the source has none of, offline, after three lost answers, under Low data and zoomed out
 past the colored lines. Both hide while a non-transit route
 is on screen (`nonTransitRouteUp` in `MapSurface`): orange and red lines read as traffic.
+The highlight is one layer a kind (`vela-transit` for heavy rail, `vela-transit-metro`), and a kind
+is switched by its opacity, not by a filter: MapLibre lays every street tile out again for a new
+filter, which made the streets start over as the colored lines came in.
 
 - A box the service refuses for its size (HTTP 422 "too many routes": central London's zoom-12
   cell) is asked again as four quarters, twice at most, the one nearest the middle of the view

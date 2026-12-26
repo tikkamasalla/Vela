@@ -191,7 +191,7 @@ object MapLayerOrder {
         // A bridge's own paint, and a drive's, which has no levels.
         Group("street paint on bridges", 52, prefixes = listOf("vela-paint-")),
         // With imagery on they sit on it, or it buries them.
-        Group("transit lines", 54, setOf("vela-transit", "vela-transit-lines-casing", "vela-transit-lines"), highest = 64),
+        Group("transit lines", 54, setOf("vela-transit", "vela-transit-metro", "vela-transit-lines-casing", "vela-transit-lines"), highest = 64),
         Group("3D buildings", 60, setOf("building-3d")),
         Group("satellite imagery", 62, setOf(SATELLITE, "vela-sat-deep", SATELLITE_ROADS, TOPO)),
         // Added with the first open place, so over the buildings and any imagery and at times under
@@ -528,7 +528,7 @@ object MapLayerOrder {
             ?: Slot.Top
 
     fun transitLines(stack: LayerStack): Slot =
-        stack.firstOf("vela-transit")?.let { Slot.Above(it) } ?: transit(stack)
+        (stack.firstOf("vela-transit-metro") ?: stack.firstOf("vela-transit"))?.let { Slot.Above(it) } ?: transit(stack)
 
     /** The open stop's lines: above the roads, the transit highlight and the traffic, under the place dots, the route and every label. */
     fun stopLines(stack: LayerStack): Slot =
