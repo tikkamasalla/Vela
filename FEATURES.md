@@ -195,6 +195,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   printed, names are shortened rather than cut off, and a tap on a text shows the original and the whole translation.
 - A menu in another language shows in yours, and About and updates have a Translate button.
 - Convert prices in the photo viewer shows the prices of a menu in your own currency, with the day of the rates.
+  "Translated list" shows every dish with its price as a list.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
