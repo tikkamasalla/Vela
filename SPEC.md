@@ -11063,8 +11063,12 @@ Gate state is composable-scoped, because `getMapAsync` can register listeners tw
 
 `ui/map/GoogleAreas` ("Detailed map from Google", 3.9) draws the areas of Google's vector tiles
 under Vela's own roads from zoom 2: far out the land covers (forest, grass, shrub,
+under Vela's own roads from zoom 2, and Google's borders: far out the land covers (forest, grass, shrub,
 steppe, sand, bare rock, snow), from zoom 11 in woods and fields, dry ground, built-up ground, shop streets,
 under Vela's own roads from zoom 9, and Google's borders: woods and fields, dry ground, built-up ground, shop streets,
+>>
+=======
+>>>>>>> fork/pr/google-ground-far-out
 campus, hospital, airport ground and runways, parks, sports ground, parking lots, paved squares,
 water and brooks, and from zoom 16 the building outlines, shops apart from homes. Roads, rails and
 street names stay OpenStreetMap's. Levels of a station (type 3429) are left out, because a quarter of

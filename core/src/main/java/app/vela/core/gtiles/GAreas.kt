@@ -29,7 +29,7 @@ enum class GAreaKind {
         const val FAR_TILES = 12
 
         /** Type number to kind, far out only; the first match counts (38 comes along with another). */
-        private val FAR = listOf(38 to THICK, 20 to STEPPE, 22 to FOREST, 24 to GRASS, 26 to SHRUB, 28 to SAND, 34 to BARREN, 36 to SNOW,
+        private val FAR = listOf(39 to BARE, 38 to THICK, 20 to STEPPE, 22 to FOREST, 24 to GRASS, 26 to SHRUB, 28 to SAND, 34 to BARREN, 36 to SNOW,
             50 to LIT, 51 to LIT, 52 to SHADE, 53 to DARK, 1783 to ZONE)
 
         /**
@@ -48,7 +48,7 @@ enum class GAreaKind {
                 has(543) -> LAND
                 has(19) -> if (has(39)) BARE else if (has(38)) PARK else if (has(20, 28, 30)) DRY else if (has(34, 36)) null else WOOD
                 has(18) -> WOOD
-                has(40) -> THICK // the green inside a junction, over its dry ground
+                z >= FAR_TILES && has(40) -> THICK // the green inside a junction, over its dry ground
                 has(3442) -> if (has(3449)) PAVED else if (has(3446)) PITCH else null
                 has(3060) -> if (has(3065)) DRY else if (has(3074, 3076)) PITCH else PARK
                 has(3086) -> HOSPITAL
