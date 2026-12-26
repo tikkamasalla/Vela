@@ -15,6 +15,7 @@ class StoreGateTest {
         assertTrue(streets("https://tiles.openfreemap.org/planet"))
         assertTrue(streets("https://tiles.openfreemap.org/planet/20261220_080001_pt/14/2651/6287.pbf"))
         assertTrue(streets("$fonts/Noto%20Sans%20Regular/0-255.pbf"))
+        assertTrue("the car's file tiles", streets("https://vela-basemap.invalid/1a/2b/14/2651/6287.pbf"))
         assertFalse(streets("https://tiles.openfreemap.org/natural_earth/ne2sr/5/5/12.png"))
         assertFalse(streets("https://github.com/x/y/releases/download/building-overlays/california.pmtiles?rev=662"))
     }

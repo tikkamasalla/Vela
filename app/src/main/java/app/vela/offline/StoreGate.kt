@@ -26,10 +26,12 @@ internal object StoreGate : Interceptor {
     /** Each one waiting holds one of MapLibre's 20 places: some stay free for a street tile that is not on the phone. */
     private val places = Semaphore(12)
 
-    /** What the streets themselves need: their tiles, the list that names them, letters and signs. */
-    internal fun forStreets(url: HttpUrl, fontsBase: String): Boolean =
-        if (url.host == "tiles.openfreemap.org") !url.encodedPath.startsWith("/natural_earth/")
-        else url.toString().startsWith("$fontsBase/")
+    /** What the streets themselves need (their tiles, the list that names them, letters and signs), and what never reaches the network. */
+    internal fun forStreets(url: HttpUrl, fontsBase: String): Boolean = when {
+        url.host == "tiles.openfreemap.org" -> !url.encodedPath.startsWith("/natural_earth/")
+        url.host.endsWith(".invalid") -> true // answered from a file on the phone (the car's tiles)
+        else -> url.toString().startsWith("$fontsBase/")
+    }
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request()
