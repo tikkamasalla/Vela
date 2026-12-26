@@ -5994,6 +5994,7 @@ fun VelaMapView(
                     osmFillHandler.postDelayed(fill, 500)
                 }
                 map.addOnCameraMoveListener {
+                    SignsLast.moved(map)
                     lastCameraMoveMs[0] = android.os.SystemClock.uptimeMillis()
                     map.cameraPosition.target?.let { app.vela.ui.TransitLayer.moved(it.latitude, it.longitude) }
                     ovlRenderSettled[0] = false
@@ -6553,6 +6554,7 @@ fun VelaMapView(
                 if (satelliteOn || topoMapOn) applySatelliteLabels(style) else sinkWaterLabels(style)
                 emphasizeShields(context, style, driveLive && navDriveMode, darkTheme || amoled)
                 applyData(map, style, context, darkTheme, ambientCoversView, routePolyline, routeColor, routeDashed, routeTrafficSpans, alternates, altColor, markers, ambientPois, trafficControls, flockCameras, speedCameras, transitStops, mePaint, meBearing, myAccuracyM, locationStale, previewTarget, routeProgress, navMode, navDriveMode, driveLive, parkingSpot, savedPins, poisEnabled, svPose)
+                SignsLast.begin(map, style)
                 ensureSatellite(style, satelliteOn)
                 if (topoMapOn) runCatching { TopoMap.install(style, basemapSrc(style)) }
                 ensureNavRoadLabels(style, driveLive, darkTheme, context.resources.displayMetrics.density, navLabelExclude, drive3d)

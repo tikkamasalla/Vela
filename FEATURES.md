@@ -128,6 +128,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   one for its free docks. The counts come from Transitous and refresh every minute.
 - Traffic lights and stop signs show at close zoom; railway crossings and speed humps in a drive.
 - Traffic lights, stop signs, railway crossings and speed humps show at close zoom. A drive shows the next three traffic lights.
+- Signs and camera badges come once the map under them is drawn, not before it.
 - "House numbers" sets how far out numbers show. "Fill missing buildings" draws buildings the map
   lacks.
 - A blue dot with a heading cone, or a wide circle when the fix is approximate.
