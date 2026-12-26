@@ -353,6 +353,10 @@ Stored locally and never transmitted:
 - The place or search that was open when Android ended Vela in the background, for 30 minutes, so it can
   open again
   searches, parking history, the parking timer and its note
+- **The opening view**: one picture of the map as it opens at your location, without your dot,
+  so the next start shows a whole map at once. It is in the app's cache, is replaced by a later
+  start (at most every half hour), is not used after a day, and is deleted by "Clear recents",
+  Settings > Privacy > "Clear history" and Android's Clear cache
 - Settings
 - Downloaded regions and areas
 - Places you opened while online, kept so they open offline ("Keep viewed places for offline")

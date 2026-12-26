@@ -48,6 +48,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   sooner.
 - A part of the map the map engine left unfinished, empty or in the other theme's colors, is noticed and
   drawn again.
+- The app opens with the map already whole: a start on your own location shows a picture of that view
+  until the live map has drawn it.
 - Tap a place, a house number or a building to open it. Long-press to drop a pin.
 - A tapped place, pin or house number opens in the layout it will keep: gray rows stand where the
   details land. A pin with no house at its point is titled with its coordinates.
