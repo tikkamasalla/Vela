@@ -71,6 +71,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Tap, then touch again and drag to zoom with one finger: down zooms in. It and a pinch keep zooming
   after a quick flick, and a touch stops them.
 - A flick on the map throws it on and slows like a list. "Smooth zoom" off goes back to the older gestures.
+- Zooming in and flying to a place load the tiles of where you end up, not of every zoom on the way.
 - "Keep north up" stops the map turning: no two-finger rotation, and the map stays north-up while
   you drive, with or without a route, on the phone and in Android Auto.
 - A layers button opens a panel of picture tiles: the map type (the Vela, Bright, Positron, Fiord

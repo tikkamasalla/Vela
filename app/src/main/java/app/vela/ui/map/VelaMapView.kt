@@ -939,9 +939,17 @@ private fun StopOfferMapEffects(
     }
 }
 
-private fun flightCb() = object : org.maplibre.android.maps.MapLibreMap.CancelableCallback {
-    override fun onFinish() { if (flightDepth[0] > 0) flightDepth[0]-- }
-    override fun onCancel() { if (flightDepth[0] > 0) flightDepth[0]-- }
+/** [goalZoom]: where the flight ends, when that is known: the tiles of the zooms on the way are then not asked for ([ZoomHold]). */
+private fun flightCb(goalZoom: Double? = null): org.maplibre.android.maps.MapLibreMap.CancelableCallback {
+    val flight = goalZoom?.let { ZoomHold.flightTo(it) } ?: 0
+    fun over() {
+        if (flightDepth[0] > 0) flightDepth[0]--
+        ZoomHold.landed(flight)
+    }
+    return object : org.maplibre.android.maps.MapLibreMap.CancelableCallback {
+        override fun onFinish() = over()
+        override fun onCancel() = over()
+    }
 }
 
 /** The [flyCamera] flight in the air: one at a time. */
@@ -1008,6 +1016,7 @@ private fun flyCamera(map: MapLibreMap, plan: CameraFlight.Plan, toDot: Boolean,
         val first = CameraFlight.poseAt(from, aim, plan.curve(8.0 / plan.ms), floor)
         CameraFlight.Drift(it, CameraFlight.speed(from, first, 8.0), minOf(REAIM_DRIFT_MS, plan.ms.toDouble()))
     }
+    var hold = 0
     val anim = android.animation.ValueAnimator.ofFloat(0f, 1f)
     anim.duration = 60_000L // the clock below ends it
     anim.addUpdateListener { a ->
@@ -1040,10 +1049,12 @@ private fun flyCamera(map: MapLibreMap, plan: CameraFlight.Plan, toDot: Boolean,
             if (cameraFlight[0] !== anim) return
             cameraFlight[0] = null
             if (flightDepth[0] > 0) flightDepth[0]--
+            ZoomHold.landed(hold)
             onEnd()
         }
     })
     flightDepth[0]++
+    hold = ZoomHold.flightTo(aim.zoom) // the tiles of the zooms on the way are not asked for
     cameraFlight[0] = anim
     anim.start()
 }
@@ -1789,6 +1800,7 @@ fun VelaMapView(
             }.also { map.addOnScaleListener(it) }
             mapView.setOnTouchListener { _, ev ->
                 if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) flightTouched(navModeHolder.value)
+                ZoomHold.touch(ev)
                 val dots = drawDotsHolder.value
                 twoDown[0] = when (ev.actionMasked) {
                     android.view.MotionEvent.ACTION_POINTER_DOWN, android.view.MotionEvent.ACTION_MOVE -> ev.pointerCount >= 2
@@ -5703,6 +5715,7 @@ fun VelaMapView(
                 StuckTiles.watch(mv, map) { flightDepth[0] > 0 }
                 StartPicture.watch(mv, map)
                 MapCores.attach(mv, map) // while the map moves, its drawing thread gets the fast cores
+                ZoomHold.watch(map) { navModeHolder.value } // zooming in, no tiles for zooms only passed
                 dpadHolder.value?.onMoveEnd = { onCameraRest() }
                 idleWork[0] = {
                     idleWorkAt[0] = android.os.SystemClock.elapsedRealtime()
