@@ -127,6 +127,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Bike share" in Layers shows bike-share stations with their free bikes from street zoom. Tap
   one for its free docks. The counts come from Transitous and refresh every minute.
 - Traffic lights and stop signs show at close zoom; railway crossings and speed humps in a drive.
+- Traffic lights, stop signs, railway crossings and speed humps show at close zoom. A drive shows the next three traffic lights.
 - "House numbers" sets how far out numbers show. "Fill missing buildings" draws buildings the map
   lacks.
 - A blue dot with a heading cone, or a wide circle when the fix is approximate.
