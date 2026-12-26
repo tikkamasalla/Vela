@@ -26,6 +26,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   do. Close in, the best known places of the next zoom are small dots. A tap opens the place by its Google id. Areas are kept for 30 days. Off, offline or
   without Google the
   Google's map under Vela's own roads, and up close the streets themselves, with their sidewalks, crosswalks and lane paint. Areas are kept for 30 days. Off, offline or without Google the
+  Google's map under Vela's own roads, far out (zoom 9 to 15) the roads themselves, up close the streets with their sidewalks, crosswalks and lane paint, the names of waters written along them, street names where Google writes them, traffic lights where Google's stand, and its places with their names, towns, waters and stations: about
   map is OpenStreetMap's alone.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.

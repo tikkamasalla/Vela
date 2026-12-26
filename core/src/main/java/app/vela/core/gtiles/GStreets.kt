@@ -74,7 +74,7 @@ enum class GStreetKind {
 }
 
 /**
- * A close tile's streets as features of [GAreaJson]: `c` a [GStreetKind] name, `v` its level (0 on the ground, 1 and up on bridges), `o` the order in one level,
+ * A close tile's streets as shapes of [GAreaJson]: `c` a [GStreetKind] name, `v` its level (0 on the ground, 1 and up on bridges), `o` the order in one level,
  * `a` an arrow's direction. SPEC 6.5.
  */
 object GStreets {

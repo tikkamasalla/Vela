@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import app.vela.core.gtiles.GAreaJson
 import app.vela.core.gtiles.GRoad
 import app.vela.core.gtiles.GStreetNames
-import app.vela.core.gtiles.GMapTile
 import app.vela.core.gtiles.GShapes
 import app.vela.core.gtiles.GStreets
 import app.vela.core.gtiles.GTileDecoder
@@ -419,8 +418,7 @@ internal object GoogleAreas {
             var layer = style.getLayer(id)
             if (layer == null) {
                 if (g.kinds.none { it in up.kinds }) continue
-                layer = if (g == Group.STREAM || g == Group.EDGE || g in Group.WARD..Group.BORDER) LineLayer(id, up.side.made.id).apply { sourceLayer = GMapTile.LAYER }
-                    else FillLayer(id, up.side.made.id).apply { sourceLayer = GMapTile.LAYER }
+                layer = if (g == Group.STREAM || g == Group.EDGE || g in Group.WARD..Group.BORDER) LineLayer(id, up.side.made.id).ofMade() else FillLayer(id, up.side.made.id).ofMade()
                 val c = Expression.get("c")
                 val filter = Expression.any(*g.kinds.map { Expression.eq(c, Expression.literal(it)) }.toTypedArray())
                 if (layer is FillLayer) layer.setFilter(filter) else (layer as LineLayer).setFilter(filter)

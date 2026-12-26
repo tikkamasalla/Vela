@@ -1,10 +1,6 @@
 package app.vela.core.gtiles
 
-import kotlin.math.PI
-import kotlin.math.atan
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
-import kotlin.math.sinh
 
 /** What an area of a [GTile] is on Vela's map, in the order they are painted. Road surfaces, curbs, station levels and hill shading are none of them. */
 enum class GAreaKind {
@@ -66,7 +62,7 @@ enum class GAreaKind {
 }
 
 /**
- * A tile's areas as GeoJSON features, the form MapLibre takes. Every feature has one property `c`: a [GAreaKind] name, [BASE] (the tile's square, painted
+ * A tile's areas as shapes for the made tiles ([GShapes]). Every shape has one property `c`: a [GAreaKind] name, [BASE] (the tile's square, painted
  * in the land color, so whatever lies under a delivered tile is covered and nothing shows double), [STREAM] (a line), one of [BORDERS] or a [GRoad] key (lines) or [EDGE] and
  * the kind (a building's outline as lines, without the cuts at the tile border, which would draw across a house that lies on it).
  */
@@ -276,31 +272,29 @@ object GAreaJson {
     internal class Out {
         val list = ArrayList<GShapes.Shape>()
         val kinds = HashSet<String>()
-        private var more = emptyList<Pair<String, Any>>()
 
-        /** Further properties of the next shapes, a text or a whole number each; none for none. */
-        fun props(vararg p: Pair<String, Any>) { more = p.asList() }
+        private var more: Array<out Pair<String, Any>> = emptyArray()
 
-        /** One polygon is one shape: MapLibre fills a feature by its rings, so two overlapping polygons in one would cut each other out. */
-        fun polygon(kind: String, rings: List<IntArray>) {
-            kinds += kind
-            list += GShapes.Shape(kind, 3, rings, more)
-        }
-
-        fun lines(kind: String, paths: List<IntArray>, props: List<Pair<String, Any>> = more) {
-            if (paths.isEmpty()) return
-            kinds += kind
-            list += GShapes.Shape(kind, 2, paths, props)
-        }
+        /** Further properties of the next features (`"v" to 0`); none for none. */
+        fun props(vararg p: Pair<String, Any>) { more = p }
 
         /** One point; [x], [y] as in the tile. */
-        fun spot(kind: String, x: Int, y: Int) {
+        fun spot(kind: String, x: Int, y: Int) = add(kind, 1, listOf(intArrayOf(x, y)))
+
+        /** A line with the property `n`, the words written along it. It is never cut ([GShapes.Shape.whole]). */
+        fun named(kind: String, words: String, path: IntArray) = add(kind, 2, listOf(path), listOf("n" to words), whole = true)
+
+        /** A line with the words written along it (`n`) and one more property. */
+        fun named(kind: String, words: String, key: String, value: String, path: IntArray) = add(kind, 2, listOf(path), listOf("n" to words, key to value), whole = true)
+
+        private fun add(kind: String, form: Int, parts: List<IntArray>, tags: List<Pair<String, Any>> = more.toList(), whole: Boolean = false) {
             kinds += kind
-            list += GShapes.Shape(kind, 1, listOf(intArrayOf(x, y)), more)
+            list += GShapes.Shape(kind, form, parts, tags, whole)
         }
 
-        /** A line with the words written along it (`n`) and, with [key], one more property. */
-        fun named(kind: String, words: String, path: IntArray) = lines(kind, listOf(path), listOf("n" to words))
-        fun named(kind: String, words: String, key: String, value: String, path: IntArray) = lines(kind, listOf(path), listOf("n" to words, key to value))
+        /** One polygon is one shape: MapLibre fills a feature by its rings, so two overlapping polygons in one would cut each other out. */
+        fun polygon(kind: String, rings: List<IntArray>) = add(kind, 3, rings)
+
+        fun lines(kind: String, paths: List<IntArray>) { if (paths.isNotEmpty()) add(kind, 2, paths) }
     }
 }

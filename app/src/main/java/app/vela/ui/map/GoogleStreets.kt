@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import app.vela.core.gtiles.GMapTile
 import app.vela.core.gtiles.GStreetKind
 import app.vela.core.gtiles.GStreets
 import app.vela.ui.AppTune
@@ -133,8 +132,7 @@ internal object GoogleStreets {
 
     private fun layer(id: String, p: Part, src: String): Layer {
         val shown = zoomed(FROM_ZOOM, FULL_ZOOM)
-        val l: Layer = if (p.area) FillLayer(id, src).apply { sourceLayer = GMapTile.LAYER }
-            else if (p == Part.WAY) SymbolLayer(id, src).apply { sourceLayer = GMapTile.LAYER } else LineLayer(id, src).apply { sourceLayer = GMapTile.LAYER }
+        val l: Layer = (if (p.area) FillLayer(id, src) else if (p == Part.WAY) SymbolLayer(id, src) else LineLayer(id, src)).ofMade()
         l.minZoom = FROM_ZOOM
         if (l is FillLayer) l.setProperties(PropertyFactory.fillSortKey(Expression.get("o")), PropertyFactory.fillAntialias(false))
         when (p) {

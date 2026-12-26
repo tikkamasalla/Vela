@@ -69,6 +69,7 @@ class GMapTileTest {
                     ring.add(x to y)
                 }
             }
+            if (ring.isNotEmpty()) out += ring // a line or a point is not closed
             out
         }
     }
@@ -97,15 +98,24 @@ class GMapTileTest {
         assertEquals("far away: nothing", 0, GMapTile.make(16, 40, 40, listOf(wide)).size)
     }
 
-    @Test fun `the words along a line go with it, each with its own key`() {
-        val named = GShapes.Shape("NAME", 2, listOf(intArrayOf(0, 100, 900, 100)), listOf("n" to "F Street", "cls" to "main"))
-        val plain = GShapes.Shape("STREAM", 2, listOf(intArrayOf(0, 200, 900, 200)))
-        val layer = fields(fields(GMapTile.make(15, 10, 20, listOf(GShapes(15, 10, 20, 4096, listOf(named, plain))))).single().second as ByteArray)
+    /** The names of a feature's properties and their values, out of the layer's two tables. */
+    private fun props(tile: ByteArray): List<Map<String, Any>> {
+        val layer = fields(fields(tile).single().second as ByteArray)
         val keys = layer.filter { it.first == 3 }.map { String(it.second as ByteArray) }
-        val values = layer.filter { it.first == 4 }.map { v -> String(fields(v.second as ByteArray).single().second as ByteArray) }
-        val said = layer.filter { it.first == 2 }.map { f ->
-            (fields(f.second as ByteArray).first { it.first == 2 }.second as ByteArray).toList().chunked(2).associate { (k, v) -> keys[k.toInt()] to values[v.toInt()] }
+        val values = layer.filter { it.first == 4 }.map { v -> fields(v.second as ByteArray).single().let { if (it.first == 1) String(it.second as ByteArray) else (it.second as Long).toInt() } }
+        return layer.filter { it.first == 2 }.map { f ->
+            val tags = (fields(f.second as ByteArray).first { it.first == 2 }.second as ByteArray).map { it.toInt() } // under 128 here
+            tags.chunked(2).associate { (k, v) -> keys[k] to values[v] }
         }
-        assertEquals(listOf(mapOf("c" to "NAME", "n" to "F Street", "cls" to "main"), mapOf("c" to "STREAM")), said)
+    }
+
+    @Test fun `a feature keeps its texts and numbers, and a name or a point stands in one tile only`() {
+        val name = GShapes.Shape("STREET", 2, listOf(intArrayOf(1000, 1000, 2100, 1000)), listOf("n" to "B St", "s" to "minor"), whole = true)
+        val arrow = GShapes.Shape("WAY", 1, listOf(intArrayOf(3000, 1000)), listOf("v" to 1, "a" to 270))
+        val of = listOf(GShapes(15, 10, 20, 4096, listOf(name, arrow)))
+        assertEquals(listOf(mapOf<String, Any>("c" to "STREET", "n" to "B St", "s" to "minor"), mapOf<String, Any>("c" to "WAY", "v" to 1, "a" to 270)), props(GMapTile.make(15, 10, 20, of)))
+        // The path's middle (1550 of 4096) lies left of the child tiles' border: all of it goes there, uncut, and none to the right.
+        assertEquals(listOf(listOf(listOf(4000 to 4000, 8400 to 4000))), rings(GMapTile.make(16, 20, 40, of)))
+        assertEquals(listOf("WAY"), props(GMapTile.make(16, 21, 40, of)).map { it["c"] })
     }
 }

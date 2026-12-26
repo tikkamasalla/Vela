@@ -5,8 +5,11 @@ import kotlin.math.floor
 /** Shapes in the units of one tile of Google's ([z], [x], [y], [extent] units wide, y down), ready to go into tiles of the map
  *  ([GMapTile]). Never changed once made. */
 class GShapes(val z: Int, val x: Int, val y: Int, val extent: Int, val list: List<Shape>) {
-    /** [form]: 1 one point, 2 lines, 3 one polygon, its outer ring first. [kind]: the value of the property `c`; [more]: any others, a text or a whole number. */
-    class Shape(val kind: String, val form: Int, val parts: List<IntArray>, val more: List<Pair<String, Any>> = emptyList()) {
+    /**
+     * [form]: 1 a point, 2 lines, 3 one polygon, its outer ring first. [kind]: the value of the property `c`. [tags]: further properties, texts and whole
+     * numbers from 0. [whole]: a line that is never cut, the path a name is written along.
+     */
+    class Shape(val kind: String, val form: Int, val parts: List<IntArray>, val tags: List<Pair<String, Any>> = emptyList(), val whole: Boolean = false) {
         val x0: Int; val y0: Int; val x1: Int; val y1: Int
         init {
             var a = Int.MAX_VALUE; var b = Int.MAX_VALUE; var c = Int.MIN_VALUE; var d = Int.MIN_VALUE
@@ -20,9 +23,9 @@ class GShapes(val z: Int, val x: Int, val y: Int, val extent: Int, val list: Lis
     private val x1 = list.maxOfOrNull { it.x1 } ?: 0
     private val y1 = list.maxOfOrNull { it.y1 } ?: 0
     /** About as long as the same shapes are as GeoJSON text: what is kept and drawn at a time is counted in it. */
-    val size: Int = list.sumOf { s -> 100 + s.parts.sumOf { it.size } * 13 }
+    val size: Int = list.sumOf { s -> 100 + 20 * s.tags.size + s.parts.sumOf { it.size } * 13 }
     /** The same for the same shapes, whenever they were read. */
-    val sum: Int = list.fold(31 * (31 * z + x) + y) { h, s -> 31 * (31 * (31 * h + s.kind.hashCode()) + s.more.hashCode()) + s.parts.fold(1) { a, p -> 31 * a + p.contentHashCode() } }
+    val sum: Int = list.fold(31 * (31 * z + x) + y) { h, s -> 31 * (31 * (31 * h + s.kind.hashCode()) + s.tags.hashCode()) + s.parts.fold(1) { a, p -> 31 * a + p.contentHashCode() } }
 
     /** Whether something of it reaches the map tile [tz]/[tx]/[ty] or its rim. */
     fun near(tz: Int, tx: Int, ty: Int): Boolean = list.isNotEmpty() && Frame(this, tz, tx, ty).reaches(x0, y0, x1, y1)
@@ -42,8 +45,9 @@ class GShapes(val z: Int, val x: Int, val y: Int, val extent: Int, val list: Lis
 
 /**
  * Writes a tile of the map (a Mapbox Vector Tile) out of [GShapes], so the engine reads each piece of ground once and never again
- * while it stays the same. What lies across a tile's edge goes into both tiles and is cut [RIM] beyond the edge, out of sight.
- * All shapes go into the layer [LAYER], each with its kind as the property `c` and what else it has to say ([GShapes.Shape.more]).
+ * while it stays the same. What lies across a tile's edge goes into both tiles and is cut [RIM] beyond the edge, out of sight;
+ * a point stands in one tile only, and so does a name's path, uncut: in the tile that holds its middle, where the name is written.
+ * All shapes go into the layer [LAYER], each with its kind as the property `c` and its [GShapes.Shape.tags].
  */
 object GMapTile {
     /** A tile's width: the engine's own unit. */
@@ -54,7 +58,7 @@ object GMapTile {
 
     /** The map tile [z]/[x]/[y]. Empty when nothing lies there. */
     fun make(z: Int, x: Int, y: Int, of: List<GShapes>): ByteArray {
-        val keys = linkedMapOf("c" to 0); val values = LinkedHashMap<Any, Int>()
+        val keys = LinkedHashMap<String, Int>(); val values = LinkedHashMap<Any, Int>()
         val feats = Proto(); val geom = Proto(); val tags = Proto(); val feat = Proto()
         val pen = Pen(geom)
         for (g in of) {
@@ -64,20 +68,24 @@ object GMapTile {
                 if (!f.reaches(s.x0, s.y0, s.x1, s.y1)) continue
                 geom.size = 0; pen.x = 0; pen.y = 0
                 val all = f.holds(s.x0, s.y0, s.x1, s.y1)
-                if (s.form == 1) { // a point belongs to the one tile it lies in
-                    val at = moved(s.parts[0], f)
-                    if (at[0] >= 0 && at[0] < UNITS && at[1] >= 0 && at[1] < UNITS) pen.point(at)
-                } else for ((i, p) in s.parts.withIndex()) {
+                for ((i, p) in s.parts.withIndex()) {
                     if (s.form == 3) {
                         val q = moved(p, f)
                         if (!pen.ring(if (all) q else ring(q), outer = i == 0) && i == 0) break // no outer ring left: no holes either
+                    } else if (s.form == 1) {
+                        val at = moved(p, f)
+                        if (home(at[0], at[1])) pen.point(round(at[0]), round(at[1]))
+                    } else if (s.whole) {
+                        val m = GStreets.middle(p)
+                        if (home(f.dx + f.scale * m[0], f.dy + f.scale * m[1])) pen.line(moved(p, f))
                     } else if (all) pen.line(moved(p, f))
                     else lines(moved(p, f)) { pen.line(it) }
                 }
                 if (geom.size == 0) continue
                 tags.size = 0
-                tags.varint(0L); tags.varint(values.getOrPut(s.kind) { values.size }.toLong())
-                for ((k, v) in s.more) { tags.varint(keys.getOrPut(k) { keys.size }.toLong()); tags.varint(values.getOrPut(v) { values.size }.toLong()) }
+                fun tag(key: String, value: Any) { tags.varint(keys.getOrPut(key) { keys.size }.toLong()); tags.varint(values.getOrPut(value) { values.size }.toLong()) }
+                tag("c", s.kind)
+                for ((key, value) in s.tags) tag(key, value)
                 feat.size = 0
                 feat.field(2, tags); feat.varint(3L shl 3); feat.varint(s.form.toLong()); feat.field(4, geom)
                 feats.field(2, feat)
@@ -90,11 +98,16 @@ object GMapTile {
         layer.raw(feats.buf, 0, feats.size)
         for (k in keys.keys) layer.text(3, k)
         val value = Proto()
-        for (v in values.keys) { value.size = 0; if (v is Int) { value.varint(6L shl 3); value.varint(((v shl 1) xor (v shr 31)).toLong() and 0xffffffffL) } else value.text(1, v.toString()); layer.field(4, value) }
+        for (v in values.keys) {
+            value.size = 0
+            if (v is Int) { value.varint(5L shl 3); value.varint(v.toLong()) } else value.text(1, v.toString())
+            layer.field(4, value)
+        }
         layer.varint(5L shl 3); layer.varint(UNITS.toLong())
         return Proto().apply { field(3, layer) }.bytes()
     }
 
+    private fun home(x: Double, y: Double) = x >= 0 && x < UNITS && y >= 0 && y < UNITS
     private fun round(v: Double) = floor(v + 0.5).toInt()
     private fun moved(p: IntArray, f: GShapes.Frame) = DoubleArray(p.size and 1.inv()) { if (it % 2 == 0) f.dx + f.scale * p[it] else f.dy + f.scale * p[it] }
 
@@ -128,7 +141,7 @@ object GMapTile {
             to.varint(((n / 2 - 1) shl 3 or 2).toLong())
             for (i in 2 until n step 2) go(pts[i], pts[i + 1])
         }
-        fun point(p: DoubleArray) { take(p); to.varint(9); go(pts[0], pts[1]) }
+        fun point(a: Int, b: Int) { to.varint(9); go(a, b) }
         fun line(p: DoubleArray) { take(p); if (n >= 4) put() }
         /**
          * False when nothing of the ring is left. The winding says what a ring is: [outer] ones are written with a positive area

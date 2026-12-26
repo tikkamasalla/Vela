@@ -1,6 +1,5 @@
 package app.vela.ui.map
 
-import app.vela.core.gtiles.GMapTile
 import app.vela.core.gtiles.GRoad
 import app.vela.ui.AppTune
 import org.maplibre.android.style.expressions.Expression
@@ -34,7 +33,7 @@ internal object GoogleRoads {
     fun install(style: Style, src: String, dark: Boolean, amoled: Boolean, drive: Boolean) {
         if (style.getLayer(ANCHOR) == null || !enabled(amoled)) return
         for ((id, under) in listOf(CASE to ANCHOR, FILL to CASE)) if (style.getLayer(id) == null) {
-            val l = LineLayer(id, src).apply { sourceLayer = GMapTile.LAYER }
+            val l = LineLayer(id, src).ofMade()
             l.setFilter(Expression.any(*GRoad.entries.map { Expression.eq(Expression.get("c"), Expression.literal(it.key)) }.toTypedArray()))
             l.minZoom = FROM; l.maxZoom = UNTIL
             l.setProperties(PropertyFactory.lineCap(Property.LINE_CAP_ROUND), PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND), PropertyFactory.lineSortKey(each { Expression.literal(it.ordinal) }),

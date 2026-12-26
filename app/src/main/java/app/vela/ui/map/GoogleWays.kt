@@ -1,6 +1,5 @@
 package app.vela.ui.map
 
-import app.vela.core.gtiles.GMapTile
 import app.vela.core.gtiles.GAreaJson
 import app.vela.ui.AppTune
 import org.maplibre.android.style.expressions.Expression
@@ -28,7 +27,7 @@ internal object GoogleWays {
 
     private const val PFX = "vela-gway-"
     private const val TIE = "vela-gway-tie"
-    private const val NAME = MapLayerOrder.GOOGLE_WATER_NAME
+    private const val NAME = "vela-gway-name"
     private const val BASE_NAME = "waterway_line_label"
     private val STRIPED = listOf(GAreaJson.RAIL_JP, GAreaJson.RAIL_FAST)
     private val LINES = listOf(GAreaJson.RAIL, GAreaJson.RAIL_THIN, GAreaJson.RAIL_JP, GAreaJson.RAIL_FAST, GAreaJson.FERRY, GAreaJson.TRAIL, GAreaJson.PATH, GAreaJson.WALK, GAreaJson.WALK_CLOSE)
@@ -61,7 +60,7 @@ internal object GoogleWays {
         came = kinds
         val anchor = style.layers.firstOrNull { it.id.startsWith("tunnel_") || it.id.startsWith("road_") }?.id ?: return
         for (kind in LINES) if (draws(kind) && kind in kinds && style.getLayer(id(kind)) == null) {
-            val l = LineLayer(id(kind), source).apply { sourceLayer = GMapTile.LAYER }
+            val l = LineLayer(id(kind), source).ofMade()
             l.setFilter(of(kind))
             l.minZoom = from(kind)
             l.setProperties(PropertyFactory.lineWidth(width(kind)), PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND))
@@ -72,7 +71,7 @@ internal object GoogleWays {
         }
         // Japan's two main kinds: a line with light stripes over it.
         for (kind in STRIPED) if (draws(kind) && style.getLayer(id(kind)) != null && style.getLayer(stripes(kind)) == null) {
-            val l = LineLayer(stripes(kind), source).apply { sourceLayer = GMapTile.LAYER }
+            val l = LineLayer(stripes(kind), source).ofMade()
             l.setFilter(of(kind))
             l.minZoom = from(kind)
             l.setProperties(PropertyFactory.lineWidth(steps(0f to 1.5f, 13f to 2f)), PropertyFactory.lineDasharray(arrayOf(2.5f, 2.5f)))
@@ -80,14 +79,14 @@ internal object GoogleWays {
         }
         // The cross ties of a railway from Google's zoom 14.
         if (lines() && style.getLayer(id(GAreaJson.RAIL)) != null && style.getLayer(TIE) == null) {
-            val l = LineLayer(TIE, source).apply { sourceLayer = GMapTile.LAYER }
+            val l = LineLayer(TIE, source).ofMade()
             l.setFilter(of(GAreaJson.RAIL))
             l.minZoom = 13f
             l.setProperties(PropertyFactory.lineWidth(4f), PropertyFactory.lineDasharray(arrayOf(0.26f, 3.77f)))
             style.addLayerBelow(l, id(GAreaJson.RAIL))
         }
         if (names() && GAreaJson.WATER_NAME in kinds && style.getLayer(NAME) == null) {
-            val l = SymbolLayer(NAME, source).apply { sourceLayer = GMapTile.LAYER }
+            val l = SymbolLayer(NAME, source).ofMade()
             l.setFilter(of(GAreaJson.WATER_NAME))
             l.minZoom = 9f
             l.setProperties(PropertyFactory.textField(Expression.get("n")), PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),

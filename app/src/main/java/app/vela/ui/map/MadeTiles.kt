@@ -12,6 +12,10 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.Layer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.CustomVectorSource
 import org.maplibre.android.style.sources.CustomVectorTileProvider
 import org.maplibre.android.style.sources.TileData
@@ -227,6 +231,7 @@ internal class MadeTiles(private val name: String) : CustomVectorTileProvider {
         when (l) {
             is org.maplibre.android.style.layers.FillLayer -> l.sourceId
             is org.maplibre.android.style.layers.LineLayer -> l.sourceId
+            is org.maplibre.android.style.layers.SymbolLayer -> l.sourceId
             else -> null
         } == id
     }
@@ -278,5 +283,14 @@ internal class MadeTiles(private val name: String) : CustomVectorTileProvider {
         /** By then a given tile is laid out. */
         const val LAID_MS = 300L
         private const val MOST_TRIES = 3
+    }
+}
+
+/** A layer of a made source reads the one layer its tiles have ([GMapTile.LAYER]). */
+internal fun <L : Layer> L.ofMade(): L = also { l ->
+    when (l) {
+        is FillLayer -> l.sourceLayer = GMapTile.LAYER
+        is LineLayer -> l.sourceLayer = GMapTile.LAYER
+        is SymbolLayer -> l.sourceLayer = GMapTile.LAYER
     }
 }
