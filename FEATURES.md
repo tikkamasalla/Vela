@@ -42,6 +42,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 >>>>>>> fork/pr/google-ground-far-out
   Google's map under Vela's own roads, and far out (zoom 9 to 15) the roads themselves. Areas are kept for 30 days. Off, offline or without Google the
   Google's map under Vela's own roads, and traffic lights stand where Google's do. Areas are kept for 30 days. Off, offline or without Google the
+  Google's map under Vela's own roads, with the names of waters written along them. Areas are kept for 30 days. Off, offline or without Google the
   map is OpenStreetMap's alone.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.

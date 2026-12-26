@@ -11151,6 +11151,14 @@ without words or type in one letter style (17164). Where the phone holds such a 
 lights stand at Google's points instead of at the middle of OpenStreetMap's nodes, which at a junction
 of three streets can be the grass inside it; elsewhere, and in a drive, the mapped ones stay. No request
 of its own.
+**Names of waters, and lines that are no roads** (`GoogleWays`). The tiles under zoom 17 carry the
+names of waters as words along a path (no type, a water's letter style). They are written along the
+water in the face, ink and halo of the basemap's own water names, which go off while the far level fills
+the screen (`maxzoom` just past the whole zoom). Japan's railways, which its tiles number on their own
+(1028 with 1029: private and city lines, JR with 1031, Shinkansen with 1032), are drawn in Google's look
+and the basemap's rails go where they came. Other railways, ferries and footpaths are read but stay the
+basemap's: Google's screen leaves some out that its tiles hold, and the tiles lack some it shows. Dials
+`googleWaterNames` (on), `googleRailJp` (on), `googleWays` (off).
 **Which tiles** (`GoogleAreasPlan`). 450 ms after the camera rests, never under a finger, one request
 brings the tiles the view lacks, half a screen more on each side, the other level and the next zoom.
 It is sent only when the view itself lacks a tile. In a drive, or once the camera has followed
