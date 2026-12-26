@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import app.vela.core.gtiles.GAreaJson
 import app.vela.core.gtiles.GRoad
+import app.vela.core.gtiles.GRoadNumbers
 import app.vela.core.gtiles.GStreetNames
 import app.vela.core.gtiles.GShapes
 import app.vela.core.gtiles.GStreets
@@ -72,7 +73,8 @@ internal fun GoogleAreasEffect(map: MapLibreMap?, style: Style?, dark: Boolean, 
 /**
  * Google's AREAS under Vela's own roads (SPEC 6.5): land, water, green, shop streets, campus, airport and building outlines from the vector tiles Google's
  * web map draws from, and their borders. Up close the streets are Google's ([GoogleStreets]). Rails and paint stay Vela's; the roads are Google's too from zoom 9 to 15.5 ([GoogleRoads]), and so are the names of
- * waters ([GoogleWays]). Street names are written where Google writes them ([GoogleNames]). The places and names of the same tiles go to [GooglePlaces].
+ * waters ([GoogleWays]). Street names are written where Google writes them ([GoogleNames]), and road numbers stand where it puts them
+ * ([GoogleNumbers]). The places and names of the same tiles go to [GooglePlaces].
  *
  * It covers, it never hides: each delivered tile brings its own square of ground color, so the map's own ground shows wherever no tile lies, and a missing
  * tile, a refusal or an offline phone costs nothing but the difference. Two levels, one source each: `far` (tiles to zoom 16) above the basemap's
@@ -124,7 +126,9 @@ internal object GoogleAreas {
         /** What this level hides, layer to its own lowest zoom, while it is switched off; [zoom]: the whole zoom that was done at. */
         val under = HashMap<String, Float>()
         var zoom = 0
-        fun clear() { z = 0; tiles = emptySet(); box = null }
+        /** Its tiles bring road numbers. */
+        var numbers = false
+        fun clear() { z = 0; tiles = emptySet(); box = null; numbers = false }
     }
 
     /** Counts up when tiles came: what is read out of them may know more now ([GoogleLights]). */
@@ -206,6 +210,7 @@ internal object GoogleAreas {
         GoogleNames.paint(style, drive)
         if (drive || !GoogleStreets.enabled(amoled)) { uncoverStreets(); GoogleStreets.lower(style, houseLayers()) }
         GoogleStreets.paint(style, dark, amoled, drive)
+        GoogleNumbers.paint(style, drive)
     }
 
     /** The switch, "Use Vela without Google" or the network changed. */
@@ -360,7 +365,7 @@ internal object GoogleAreas {
 
     private fun pack(k: GTileKey, lang: String): GAreaJson.Pack? {
         packs.get(k)?.let { return it }
-        val p = GTileDecoder.decode(tiles.tile(lang, k) ?: return null)?.let { GAreaJson.pack(it) }
+        val p = GTileDecoder.decode(tiles.tile(lang, k) ?: return null)?.let { GAreaJson.pack(it, GoogleNumbers.namer(it)) }
         if (p != null) packs.put(k, p) else tiles.unreadable(lang, k) // not understood: asked again later, and not for ever
         return p
     }
@@ -380,6 +385,8 @@ internal object GoogleAreas {
             lined = GStreets.LINED in up.kinds
             GoogleStreets.install(style, close.made.id, up.kinds, houseLayers(), dark, amoled, drive)
         }
+        side.numbers = GRoadNumbers.KIND in up.kinds
+        if (side.numbers) GoogleNumbers.install(style, up.side.made.id, near = up.side === close, drive = drive)
         uncover(side, further = false) // until the new tiles are drawn
         side.made.show(up.shapes)
         side.z = up.level.z; side.tiles = up.tiles
@@ -619,15 +626,15 @@ internal object GoogleAreas {
         waysOff.clear()
     }
 
-    // ---- the basemap's street names that Google's stand in for (main thread) -----------------------------------------------------------
+    // ---- the basemap's street names and road numbers that Google's stand in for (main thread) ------------------------------------------
 
-    /** The basemap's name layers that are switched off, each to its own highest zoom, and the whole zoom that was done at. */
+    /** The basemap's name and number layers that are switched off, each to its own highest zoom, and the whole zoom that was done at. */
     private val namesOff = HashMap<String, Float>()
     private var namesZoom = 0
 
     /** The level this zoom draws its names from is the one it asks for and has no gap on the screen. */
     private fun namesFill(zoom: Double, screen: GoogleAreasPlan.Box?): Boolean {
-        if (screen == null || zoom < GoogleNames.FROM || floor(zoom).toInt() != namesZoom) return false
+        if (screen == null || floor(zoom).toInt() != namesZoom) return false
         val z = GoogleAreasPlan.tileZoom(zoom) ?: return false
         val side = if (z >= GoogleAreasPlan.CLOSE_TILES) close else far
         return side.z == z && side.box?.contains(screen) == true
@@ -635,8 +642,13 @@ internal object GoogleAreas {
 
     /** At rest, once Google's are drawn: the basemap's end just past the whole zoom in use. */
     private fun coverNames(map: MapLibreMap, style: Style) {
-        if (namesOff.isNotEmpty() || finger || drive || !GoogleNames.enabled()) return
+        if (namesOff.isNotEmpty() || finger || drive) return
         val cam = map.cameraPosition
+        val z = GoogleAreasPlan.tileZoom(cam.zoom) ?: return
+        // Google's names are written from further in than its numbers.
+        val names = GoogleNames.enabled() && cam.zoom >= GoogleNames.FROM
+        val numbers = GoogleNumbers.enabled() && (if (z >= GoogleAreasPlan.CLOSE_TILES) close else far).numbers
+        if (!names && !numbers) return
         namesZoom = floor(cam.zoom).toInt()
         val now = SystemClock.uptimeMillis()
         val screen = screenOf(map, cam)
@@ -644,7 +656,7 @@ internal object GoogleAreas {
         val from = if ((GoogleAreasPlan.tileZoom(cam.zoom) ?: 0) >= GoogleAreasPlan.CLOSE_TILES) close else far
         if (!from.made.whole(screen.grown(-0.05), cam.zoom)) return
         val off = namesZoom + 0.001f
-        for (l in style.layers) if (l is SymbolLayer && GoogleNames.replaces(l.id) && l.maxZoom > cam.zoom) {
+        for (l in style.layers) if (l is SymbolLayer && (names && GoogleNames.replaces(l.id) || numbers && GoogleNumbers.replaces(l.id)) && l.maxZoom > cam.zoom) {
             namesOff[l.id] = l.maxZoom
             l.maxZoom = off
         }
@@ -709,6 +721,7 @@ internal object GoogleAreas {
         GoogleNames.drop(style)
         GoogleStreets.lower(style, houseLayers())
         GoogleStreets.drop(style)
+        GoogleNumbers.drop(style)
         far.clear(); close.clear()
         val layers = style.layers
         val roads = layers.indexOfFirst { it.id.startsWith("tunnel_") || it.id.startsWith("road_") }

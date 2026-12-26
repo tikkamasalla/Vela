@@ -237,7 +237,7 @@ object MapLayerOrder {
             setOf("highway-name-path", "highway-name-minor", "highway-name-major", "highway_name_other", "highway_name_motorway"),
             listOf("vela-gstreet-name"), // where Google writes them ([GoogleNames])
         ),
-        Group("shields", 115, BASEMAP_SHIELDS.toSet()),
+        Group("shields", 115, BASEMAP_SHIELDS.toSet(), listOf("vela-gstreet-badge")),
         Group("exit numbers", 115, setOf(EXIT_SHIELD)),
         Group("place labels", 120, setOf(TOWN_AHEAD, REGION_EARLY, "vela-county-labels"), listOf("label_", "place_", "vela-airport-wait-", "vela-neighborhood-")),
         // The Vela look raises them over its place icons, right under the search results ([placeNames]); the other
@@ -260,6 +260,8 @@ object MapLayerOrder {
         // Over the places and under the search results; the picked one's route and stops lie under the vehicles.
         Group("moving vehicles", 167, prefixes = listOf("vela-live-")),
         // Over the places: someone who turned the cameras on wants to see them.
+        // Boards of interchanges and station exits, from Google's tiles: they take their room before the places.
+        Group("Google's exit boards", 168, prefixes = listOf("vela-gboard")),
         Group("search results", 170, setOf(MARKERS, "$MARKERS-rating", "$MARKERS-fuel", "vela-stopnums", "vela-stop-preview-a", "vela-gpx-start")),
         Group("pins", 175, setOf("vela-parking", "vela-saved", "vela-sv")),
         Group("drawing labels and points", 175, setOf("vela-shapes-label", "vela-shapes-area-label", "vela-shapes-dots")),
@@ -577,6 +579,9 @@ object MapLayerOrder {
 
     /** The first layer of the paint on bridges and of a drive's: above the roads and bridges, each next one above the last. */
     fun bridgePaint(stack: LayerStack): Slot = stack.topIn(ROADS + PAINT)?.let { Slot.Above(it) } ?: Slot.Top
+
+    /** Google's exit boards: above the places and the basemap's road numbers. */
+    fun googleBoards(stack: LayerStack): Slot = stack.topIn(setOf("shields", "exit numbers", "ambient places", "open places"))?.let { Slot.Above(it) } ?: Slot.Top
 
     /** Exit numbers: above the basemap's road shields, else its road names. */
     fun exitShields(stack: LayerStack): Slot = stack.topIn(setOf("shields", "road names"))?.let { Slot.Above(it) } ?: Slot.Top

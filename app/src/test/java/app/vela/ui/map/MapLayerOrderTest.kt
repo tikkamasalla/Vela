@@ -508,6 +508,8 @@ class MapLayerOrderTest {
         "MapNameLayers.kt: CountyLabels.LAYER" to listOf("vela-county-labels"),
         // The 3D drive view's raised bridges.
         "Overpasses3d.kt: FillExtrusionLayer(id" to listOf("vela-overpass", "vela-overpass-near"),
+        // Google's road numbers and exit boards, a layer a level.
+        "GoogleNumbers.kt: SymbolLayer(id" to listOf("vela-gstreet-badge", "vela-gstreet-badge-far", "vela-gboard", "vela-gboard-far"),
         // The groups of Google's ground.
         "GoogleAreas.kt: LineLayer(id" to listOf("vela-garea-far-stream", "vela-garea-close-stream", "vela-garea-close-edge"),
         "GoogleAreas.kt: FillLayer(id" to listOf("vela-garea-far-base", "vela-garea-close-base", "vela-garea-close-house"),

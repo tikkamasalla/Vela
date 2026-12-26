@@ -11224,6 +11224,17 @@ ground and under raised ones. At rest, when the close level fills the screen and
 streets as mere lines, the basemap's road layers and Vela's paint and pavement end just past the whole
 zoom in use (`maxzoom`), and come back on the camera step that leaves it. Not in a drive, not on the
 black or the classic palette. No request of its own.
+basemap's street name layers end while the level in use fills the screen. Not in a drive.
+**Road numbers** (`GRoadNumbers`, `GoogleNumbers`, dial `googleRoadNumbers`, on). The tiles also mark
+each place a road's number may stand, with the zoom the record begins at and the kind of road Google's
+style groups it by. That kind is its rank: a highway's number stands one zoom after its own, a small
+road's up to tile zoom 13 at its own, any other at its own (read off Google's screens of nine cities and
+regions). Of one number a tile gives one per 150 dp, per 100 dp short of tile zoom 17, the better known
+first. Each wears the road's own sign (6.3), by the letter style of the record where that says more than
+the road's class does, larger from map zoom 17 and again from 18. A freeway's exit numbers and the boards
+of interchanges and station exits come with them, the boards from the next whole zoom and over the
+places. They are drawn from map zoom 9, where the ground begins. The basemap's numbers and exit numbers
+end while the level in use brings Google's and fills the screen. Not in a drive.
 **Which tiles** (`GoogleAreasPlan`). 450 ms after the camera rests, never under a finger, one request
 brings the tiles the view lacks, half a screen more on each side, the other level and the next zoom.
 It is sent only when the view itself lacks a tile. In a drive, or once the camera has followed
@@ -16427,6 +16438,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleRailJp` | 1 | switch | remote+adb | `GoogleWays.kt` | Japan's railways as Google's tiles number them (6.5); 0 leaves them to the basemap |
 | `googleReqLog` | 0 | switch | adb-only | `VelaApp.kt` | logs every Google request's kind and host/path under `VelaGoogleReq` (without query parameters); read at launch |
 | `googleRingNotExit` | 1 | switch | remote+adb | `DirectionsDials.kt` | a step of Google's that takes a numbered exit of a junction (a roundabout named for its place) or leaves a parking lot is no exit (4.2, LineNamer); 0 leaves out only a step that says "roundabout" |
+| `googleRoadNumbers` | 1 | switch | remote+adb | `GoogleNumbers.kt` | road numbers where Google's tiles put them, by the road's rank (6.5); 0 keeps the basemap's |
 | `googleRoadsFar` | 1 | switch | remote+adb | `GoogleRoads.kt` | Google's own roads from zoom 9 to 15.5 out of its tiles (6.5); 0 keeps the basemap's |
 | `googleStepPoints` | 1 | switch | remote+adb | `DirectionsDials.kt` | Google's own short step list is placed step by step at each step's point on the line, between a start and an arrival (3.4); 0 places them by their share of the step meters, the last at the line's end |
 | `googleStreetNames` | 1 | switch | remote+adb | `GoogleNames.kt` | street names written where Google's tiles put them (6.5); 0 keeps the basemap's |

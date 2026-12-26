@@ -108,7 +108,7 @@ object GAreaJson {
      * Null when the tile has no [GAreaKind.LAND]: all 636 tiles looked at carry it, sea and city alike, so one without it means Google has renumbered
      * its types, and painting it would lay bare ground over the map.
      */
-    fun pack(t: GTile): Pack? {
+    fun pack(t: GTile, badge: ((GBadge) -> String?)? = null): Pack? {
         val kinds = t.areas.map { GAreaKind.of(it.type, t.z) }
         if (GAreaKind.LAND !in kinds) return null
         val w = Out()
@@ -143,6 +143,7 @@ object GAreaJson {
             }
         }
         for (name in GStreetNames.of(t)) w.named(GStreetNames.KIND, name.words, GStreetNames.CLASS, name.cls, name.path)
+        if (badge != null) for (mark in GRoadNumbers.of(t, badge)) w.badge(mark)
         GStreets.write(t, w)
         return Pack(GShapes(t.z, t.x, t.y, t.extent, w.list), w.kinds)
     }
@@ -286,6 +287,10 @@ object GAreaJson {
 
         /** A line with the words written along it (`n`) and one more property. */
         fun named(kind: String, words: String, key: String, value: String, path: IntArray) = add(kind, 2, listOf(path), listOf("n" to words, key to value), whole = true)
+
+        /** A road number as a point: its picture and the zoom it is shown from. */
+        fun badge(mark: GRoadNumbers.Mark) =
+            add(GRoadNumbers.KIND, 1, listOf(intArrayOf(mark.x, mark.y)), listOf("b" to mark.picture, GRoadNumbers.FROM to mark.from) + if (mark.board) listOf(GRoadNumbers.BOARD to 1) else emptyList())
 
         private fun add(kind: String, form: Int, parts: List<IntArray>, tags: List<Pair<String, Any>> = more.toList(), whole: Boolean = false) {
             kinds += kind
