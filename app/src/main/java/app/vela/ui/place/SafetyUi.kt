@@ -72,6 +72,8 @@ import app.vela.core.safety.CityAlertSource
 import app.vela.core.safety.CrimeCategoryFigure
 import app.vela.core.safety.CrimeClassification
 import app.vela.core.safety.CrimeLabel
+import app.vela.core.safety.FileSafetyStore
+import app.vela.core.safety.MemorySafetyStore
 import app.vela.core.safety.OverpassExposure
 import app.vela.core.safety.RecentIncident
 import app.vela.core.safety.SafetyAssessment
