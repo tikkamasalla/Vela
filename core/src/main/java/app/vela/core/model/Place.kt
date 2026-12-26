@@ -49,6 +49,9 @@ data class Place(
     val hotelStarClass: String? = null,
     val hotelCheckIn: String? = null,
     val hotelCheckOut: String? = null,
+    /** The sign Google's map draws for this search result ([app.vela.core.data.google.parse.ResultMark]); null when the reply names
+     *  none and for places from other sources. */
+    val mapIcon: String? = null,
     /** The place's country as Google gives it in the search reply ("GB", "FR"), null elsewhere. */
     val countryCode: String? = null,
     /** A hotel's rates by booking site for the stay Google chose; not kept with a saved place. */

@@ -8301,6 +8301,10 @@ when the feature ids match. Two requests at most.
   (`shareAddressText`), and the link is the sheet's Copy link (`sharePlaceUrl`). The address shows
   only when the name repeats, the place is unrated, or there is no photo strip. No extra request
   is made per result. A closed place reads in plain red on dark surfaces (`themedStatusColor`).
+- A result's pin carries the sign Google's map draws for it, read from the reply (`ResultMark`: the type in `[1][88]`,
+  and pin number 188 for the plain dot): a doctor's practice a case with a cross, a clinic a dot, a museum, a castle, a
+  venue or a tree among the sights. Without a sign the category decides, and the practices and clinics Google has none
+  for are dots, not hospitals (`PoiIcons.resultIconKey`).
 - The results sheet (`ui/map/ResultsList.kt`) opens with its top a quarter down the screen, goes up to
   the status bar, and down to its title and chips. The header is the search's text (a category's own name
   for its chip) or the list's name, and an X that leaves the search. The rows run under the navigation
@@ -16270,9 +16274,6 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `bridgeRejoinM` | 300 (`RouteBridge.REJOIN_M`) | 50 to 1000 | remote+adb | `RouteBridge.kt` | the open router's route must run back onto the route the car left within this much travel; the join may lie up to twice this past where the car left it |
 | `bridgeReroute` | 0 | switch | remote+adb | `RouteBridge.kt` | a slow reroute whose open-router route soon runs back onto the route the car left drives that route to the join and the old route from there, with no Google request (4.6, Rerouting); 0 is the full reroute |
 | `bridgeWaitMs` | 3000 (`RouteBridge.WAIT_MS`) | 500 to 6000 | remote+adb | `RouteBridge.kt` | how long the bridge waits for the open router before the full reroute is asked |
-| `browseZoom` | 15.5 | 12 to 18 | remote+adb | `VelaMapView.kt` | zoom of the launch fly-to, of Re-center with nothing open, and of a fly to a place with its sheet up |
-| `browseZoomFocus` | 16.5 | 12 to 18 | remote+adb | `VelaMapView.kt` | zoom of Re-center with a sheet or side panel up |
-=======
 | `browseZoom` | 15.5 | 12 to 18 | remote+adb | `VelaMapView.kt` | zoom of the launch fly-to and of a fly to a place with its sheet up |
 | `browseZoomWide` | 14.5 | 12 to 18 | remote+adb | `VelaMapView.kt` | zoom of a fly to a target with no sheet up |
 | `camLeadS` | 0.4 | 0 to 2 | remote+adb | `VelaMapView.kt` | seconds ahead of the arrow the drive camera aims; 0 aims at the arrow. Read every 2 s |

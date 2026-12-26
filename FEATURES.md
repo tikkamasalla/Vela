@@ -185,20 +185,15 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   tap, swipe and zoom through, with who took a photo and when. Save one to the phone or share it.
 - Popular times by day and hour.
 - Translate in the photo viewer puts a menu or a sign into your language, in place. It runs on the phone, with no
-  signal too, once the language is downloaded in Settings > Offline maps.
-- A menu in another language shows in yours, and About and updates have a Translate button.
+  signal too, once the language is downloaded in Settings > Offline maps. A menu keeps its layout: prices stay as
+  printed, names are shortened rather than cut off, and a tap on a text shows the original and the whole translation.
+  "Translated list" shows every dish with its price as a list.
 - Convert prices in the photo viewer shows the prices of a menu in your own currency, with the day of the rates.
 - A menu in another language shows in yours, and so do a place's description, the owner's text and posts, with a
-  line that brings the original back. Settings > Places turns either off.
+  line that brings the original back. Settings > Places turns either off. About and updates have a Translate button.
 - A hotel's price per night from each booking site, for the dates and guests you pick.
 - A foreign name or address can be listened to, and stands in its own script too, to show to a driver.
 - "Find a table", customer parking, a hotel's amenities and similar hotels nearby.
-=======
-  signal too, once the language is downloaded in Settings > Offline maps. A menu keeps its layout: prices stay as
-  printed, names are shortened rather than cut off, and a tap on a text shows the original and the whole translation.
-- A menu in another language shows in yours, and About and updates have a Translate button.
-- Convert prices in the photo viewer shows the prices of a menu in your own currency, with the day of the rates.
-  "Translated list" shows every dish with its price as a list.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
