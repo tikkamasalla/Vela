@@ -677,6 +677,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   buses only.
 - The board comes from open transit data at once, and Google fills what that lacks: missing lines, live
   times, crowding and line colors.
+- Tap a stop on the map for its departure board, with a countdown and a Live mark.
+- A line on the board opens its own page over the map: its next runs as tabs, every stop with its
+  time, delay and platform, and the line drawn along its track or streets.
 - A station served by several transit feeds, or listed one platform per direction, is one icon
   whose board has every line, and a train two feeds both list shows once. A bus or tram stop in
   the street beside it keeps its own icon and its own departures.

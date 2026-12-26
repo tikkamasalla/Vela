@@ -221,7 +221,7 @@ object MapLayerOrder {
             "tracks and transit preview", 74,
                 setOf(
                     ROUTE_SHORT_WALK, "vela-gpx-track-casing", "vela-gpx-track", "vela-transit-prev-walk", "vela-transit-prev-edge", "vela-transit-prev-ride",
-                    "vela-transit-prev-stops", "vela-transit-prev-end",
+                    "vela-transit-prev-stops", "vela-transit-prev-end", "vela-line-page", "vela-line-page-stops",
                 ),
                 listOf("vela-transit-go-"),
         ),
@@ -267,7 +267,7 @@ object MapLayerOrder {
         Group("stations", 180, setOf("vela-osm-stations", "vela-bikeshare", TRANSIT_STOPS)),
         Group("transit alerts", 182, setOf("vela-transit-alerts")),
         Group("location", 185, setOf("vela-me-accuracy", "vela-me-accuracy-edge", "vela-me-accuracy-ring", "vela-me-glow", "vela-me-arrow", "vela-me")),
-        Group("on top", 190, setOf("vela-preview", "vela-stop-callouts", "vela-transit-prev-badge", "vela-transit-prev-label", "vela-route-bubbles", "vela-nav-exit", NAV_TURN, NAV_TURN_CARD, "vela-nav-roadlabels-fade")),
+        Group("on top", 190, setOf("vela-preview", "vela-line-page-names", "vela-stop-callouts", "vela-transit-prev-badge", "vela-transit-prev-label", "vela-route-bubbles", "vela-nav-exit", NAV_TURN, NAV_TURN_CARD, "vela-nav-roadlabels-fade")),
         Group("car map marks", 190, CAR_MARKS.toSet()),
         // The timeline's day map (`TimelineMap`), a map of its own: over everything, in the order it adds them.
         Group("timeline day map", 195, setOf("tl-pin-layer", "tl-pin-sel-layer"), listOf("tl-line-")),

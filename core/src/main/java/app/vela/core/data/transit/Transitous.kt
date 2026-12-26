@@ -1664,6 +1664,7 @@ object Transitous {
         val routeColor: String? = null,
         val routeTextColor: String? = null,
         val agencyName: String? = null,
+        val agencyUrl: String? = null,
         val realTime: Boolean = false,
         val cancelled: Boolean = false,
     )
@@ -1681,6 +1682,7 @@ object Transitous {
         val cancelled: Boolean = false,
         val tz: String? = null,
         val stopCode: String? = null,
+        val track: String? = null, // the platform, where the feed names it
     )
 
     /**
@@ -1695,7 +1697,8 @@ object Transitous {
     fun tripStops(http: OkHttpClient, tripId: String, atLat: Double, atLng: Double, atEpochSec: Long? = null): TransitStep? {
         val body = get(http, "${base()}/api/v1/trip?tripId=${URLEncoder.encode(tripId, "UTF-8")}") ?: return null
         val leg = runCatching { json.decodeFromString<TripResp>(body).legs.firstOrNull() }.getOrNull() ?: return null
-        return buildTripStep(leg, atLat, atLng, atEpochSec)
+        val path = runCatching { org.json.JSONObject(body).getJSONArray("legs").getJSONObject(0) }.getOrNull()?.let(::legPath)
+        return buildTripStep(leg, atLat, atLng, atEpochSec)?.copy(path = path)
     }
 
     /** The path of one GTFS run, or null (SPEC 8, Lines of a stop). */
@@ -1750,6 +1753,8 @@ object Transitous {
             departText = mapped.first().timeText,
             arriveText = mapped.last().timeText,
             priorStops = prior,
+            agency = leg.agencyName?.takeIf { it.isNotBlank() },
+            agencyUrl = leg.agencyUrl?.takeIf { it.startsWith("http") },
         )
     }
 
@@ -1770,6 +1775,7 @@ object Transitous {
             // Signed minutes off the timetable (negative = early) so the row can color a late
             // call differently from an early one - the feed carries both (verified live).
             delayMin = if (moved) (((shownEpoch!! - schedEpoch!!) / 60).toInt()) else null,
+            platform = st.track?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 
