@@ -272,6 +272,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Khyber Pakhtunkhwa, Ecuador, Guam and Surabaya. Tapping the row opens the
   earlier inspections, a strip of past results and the link to the authority's report. Settings >
   Places > "Health inspections" turns it off.
+- The health inspection and the crime summary are asked while a search's list is read and at the tap on a
+  place, so both rows are usually there when the page opens instead of pushing it down.
 - Safety notes: place sheets and route cards show a police-recorded crime summary (Low, Moderate or
   High crime, or a relative comparison when a district differs from its country's baseline) backed
   by worldwide official open datasets (England/Wales/NI street-level, Scotland councils, 31-country
