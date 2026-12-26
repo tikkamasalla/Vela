@@ -6440,13 +6440,13 @@ fun VelaMapView(
             // the Liberty asset stands in for a look with no cache and is painted as the Vela look.
             val painted = offline?.painted ?: look.painted
             val builder = if (offline != null) {
-                StyleBuilder().fromJson(RoadShields.bare(withLocalBasemap(context, offline.json, basemapArchive)))
+                StyleBuilder().fromJson(app.vela.offline.BasemapSubTiles.withMaxZoom(RoadShields.bare(withLocalBasemap(context, offline.json, basemapArchive))))
             } else if (styleUri.startsWith("asset://")) {
                 // Bundled style JSON (Liberty re-pointed at Roboto glyphs). Its
                 // tile/sprite/glyph URLs are absolute, so it still loads keyless.
                 val json = context.assets.open(styleUri.removePrefix("asset://"))
                     .bufferedReader().use { it.readText() }
-                StyleBuilder().fromJson(RoadShields.bare(withLocalBasemap(context, json, basemapArchive)))
+                StyleBuilder().fromJson(app.vela.offline.BasemapSubTiles.withMaxZoom(RoadShields.bare(withLocalBasemap(context, json, basemapArchive))))
             } else if (styleUri.startsWith("file://")) {
                 // MapFonts' patched Liberty (live style re-pointed at the Roboto
                 // glyph host). Read + fromJson rather than trusting native file://
@@ -6454,7 +6454,7 @@ fun VelaMapView(
                 val f = java.io.File(styleUri.removePrefix("file://"))
                 val json = runCatching { f.readText() }.getOrNull()
                 if (json.isNullOrBlank()) StyleBuilder().fromUri(look.uri)
-                else StyleBuilder().fromJson(RoadShields.bare(if (painted) app.vela.offline.HoodTiles.withSource(json) else json))
+                else StyleBuilder().fromJson(app.vela.offline.BasemapSubTiles.withMaxZoom(RoadShields.bare(if (painted) app.vela.offline.HoodTiles.withSource(json) else json)))
             } else {
                 StyleBuilder().fromUri(styleUri)
             }

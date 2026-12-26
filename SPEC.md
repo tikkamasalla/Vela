@@ -9951,6 +9951,17 @@ The basemap is an OpenFreeMap style loaded from its live URL so tile paths follo
 current snapshot. Vela's zoom reads about one level lower than Google's for the same visible area
 (512-pixel tiles). Compare against Google by visible area, never by zoom number.
 
+**Tiles below zoom 14** (`offline/BasemapSubTiles`, `core/tiles/MvtCutter`). The basemap's tiles stop at z14, and above it
+MapLibre lays out the whole z14 tile again at every whole zoom and draws the letters of all its street names, 2.4 km of them,
+anew in every frame of a move. So the streamed source declares maxzoom 17 (`withMaxZoom`: the TileJSON URL gets the query
+`vela_sub`, an inline source its `maxzoom`), and `LocalBasemapTiles` answers z15 to z17 by cutting the child out of its z14
+parent: points outside are dropped, lines cut, rings clipped, with a 128 unit buffer (640 for street names, which stand across
+edges), and each child carries only the keys and values it uses. The parent comes from a downloaded region file, from memory
+(12 MB), from `cache/basemap-z14` (64 MB), or from OpenFreeMap; cut children are kept in memory (24 MB) and by MapLibre's own
+cache. A parent over 8 MB or one that does not parse is answered with an error, and MapLibre goes on drawing the z14 tile.
+"Clear map cache" empties the folder. Dials `debug.vela.tune.zfSubtiles` 0 (off) and `zfSubMax` (15 to 18). A mounted offline
+region and the car map keep z14.
+
 Settings > Appearance > Map look (`MapLook.style`, pref `map_look`, default `liberty`) picks the
 style (`MapStyle`): Liberty is the Vela look, and Bright, Positron, Fiord and Black load as
 OpenFreeMap serves them (Black is OpenFreeMap's Dark style, named so in the app so it is not

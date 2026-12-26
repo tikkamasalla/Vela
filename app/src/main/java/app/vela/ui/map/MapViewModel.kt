@@ -12658,6 +12658,7 @@ class MapViewModel @Inject constructor(
         kotlinx.coroutines.withContext(Dispatchers.IO) {
             clearPinAddresses()
             runCatching { webPopularTimes.clearCache() }
+            app.vela.offline.BasemapSubTiles.clear() // the z14 tiles kept for cutting finer ones
         }
         kotlinx.coroutines.suspendCancellableCoroutine { cont ->
             runCatching {
