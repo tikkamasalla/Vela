@@ -2,6 +2,7 @@ package app.vela.ui.place
 
 import androidx.compose.ui.graphics.toArgb
 import app.vela.ui.icons.OwnIcons
+import app.vela.core.util.rx
 import app.vela.ui.icons.Sym
 import app.vela.ui.motion.VelaMotion
 import app.vela.ui.icons.SymOutlined
@@ -1013,7 +1014,7 @@ fun PlaceSheet(
             statusLine?.takeIf { !place.permanentlyClosed && !place.temporarilyClosed }?.let { status ->
                 // Google colors the status word (Open/Closed) and keeps the time
                 // in the normal ink color: "**Open** · Closes 9 PM".
-                val parts = status.split(Regex("\\s*[·⋅]\\s*"), limit = 2)
+                val parts = status.split(rx("\\s*[·⋅]\\s*"), limit = 2)
                 val statusInk = app.vela.ui.themedStatusColor(status, demoStatus?.second ?: place.openNow)
                 val annotated = buildAnnotatedString {
                     withStyle(SpanStyle(color = statusInk)) {
@@ -3588,7 +3589,7 @@ internal fun HeaderCircleButton(
 }
 
 /** Re-size a Google FIFE photo URL (…=w500-h350) to a target width for full view. */
-internal fun String.atWidth(w: Int): String = replace(Regex("=w\\d+(-h\\d+)?.*$"), "=w$w")
+internal fun String.atWidth(w: Int): String = replace(rx("=w\\d+(-h\\d+)?.*$"), "=w$w")
 
 /** Native search / sort / topic chips for the live reviews panel — Vela's own UI driving the
  *  panel's hidden Google controls (the originals are carved out once the chips arrive). Search
@@ -4340,7 +4341,7 @@ internal fun DepartmentsSection(departments: List<app.vela.core.model.Department
                     dep.statusText?.let { status ->
                         // Same treatment as the headline status: the Open/Closed word colored,
                         // the time detail in the muted ink.
-                        val parts = status.split(Regex("\\s*[·⋅]\\s*"), limit = 2)
+                        val parts = status.split(rx("\\s*[·⋅]\\s*"), limit = 2)
                         val depInk = app.vela.ui.themedStatusColor(status, dep.openNow)
                         Text(
                             buildAnnotatedString {
@@ -4488,7 +4489,7 @@ private fun UpdatesSection(
                     )
                 }
                 Text(
-                    shown.text.let { t -> remember(t) { t.replace(Regex("\\n\\s*\\n+"), "\n") } }, style = MaterialTheme.typography.bodyMedium, color = ink,
+                    shown.text.let { t -> remember(t) { t.replace(rx("\\n\\s*\\n+"), "\n") } }, style = MaterialTheme.typography.bodyMedium, color = ink,
                     maxLines = if (open) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.dpadHighlight(RoundedCornerShape(4.dp)).clickable { open = !open },
                 )
