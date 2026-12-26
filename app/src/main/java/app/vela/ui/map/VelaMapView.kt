@@ -5695,6 +5695,7 @@ fun VelaMapView(
                 // A tile the engine never finishes is found and made anew.
                 StuckTiles.watch(mv, map) { flightDepth[0] > 0 }
                 StartPicture.watch(mv, map)
+                MapCores.attach(mv, map) // while the map moves, its drawing thread gets the fast cores
                 dpadHolder.value?.onMoveEnd = { onCameraRest() }
                 idleWork[0] = {
                     idleWorkAt[0] = android.os.SystemClock.elapsedRealtime()
