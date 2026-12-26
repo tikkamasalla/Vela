@@ -13229,6 +13229,13 @@ Regressing one of these blocks a release.
 
 ## 13. Performance model
 
+**The fast cores while the map moves** (`ui/map/MapCores`). On a phone with at least six cores of two kinds, every step of the
+camera keeps MapLibre's drawing thread to the cores that are no slow ones, and keeps its tile workers, the shared coroutine pools
+and the collector off the two fastest; 350 ms after the last step every thread is free again. The affinity call is
+`cpp/velacores.c`, which `scripts/build-map-cores.sh` builds into `jniLibs` (no built library is committed, and the APK build does
+not run the script); without the library nothing changes. Where the kernel refuses, the workers get background priority for the
+move. Dial `debug.vela.tune.cores 0`.
+
 MapLibre's render thread serializes symbol placement, every `setGeoJson` and `setProperties`,
 and drawing. The main thread hosts the camera tickers, all JNI style calls and Compose
 recomposition. Neither can be parallelized, so the rules send each less work.
