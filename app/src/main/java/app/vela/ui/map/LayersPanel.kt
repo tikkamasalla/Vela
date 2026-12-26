@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -680,21 +681,28 @@ private fun LayerTile(tile: Tile, modifier: Modifier) {
             fontWeight = if (tile.on) FontWeight.Medium else FontWeight.Normal,
             color = ink,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = labelLines(tile.label),
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = { if (labelSp > 9f && splitsWord(it, tile.label)) labelSp -= 0.5f },
+            onTextLayout = { r ->
+                val cut = r.isLineEllipsized(r.lineCount - 1) || splitsWord(List(r.lineCount) { r.getLineEnd(it) }, tile.label)
+                if (cut && labelSp > MIN_LABEL_SP) labelSp -= 0.5f
+            },
             modifier = Modifier.widthIn(max = 84.dp), // "Raised buildings" takes two lines
         )
     }
 }
 
-/** True when a line of [r] ends inside a word of [label] (a break with no space on either side). */
-private fun splitsWord(r: TextLayoutResult, label: String): Boolean {
-    for (i in 0 until r.lineCount - 1) {
-        val e = r.getLineEnd(i)
-        if (e in 1 until label.length && !label[e - 1].isWhitespace() && !label[e].isWhitespace()) return true
-    }
-    return false
+private const val MIN_LABEL_SP = 8f
+
+/** Writing that wraps between any two letters. */
+private fun Char.wrapsAnywhere() = code >= 0x2E80
+
+/** One word has one line, so that it shrinks and is never split. */
+internal fun labelLines(label: String): Int = if (label.any { it == ' ' || it.wrapsAnywhere() }) 2 else 1
+
+/** Whether a line of [label] ends inside a word: [lineEnds] are the ends of its lines. */
+internal fun splitsWord(lineEnds: List<Int>, label: String): Boolean = lineEnds.dropLast(1).any { e ->
+    e in 1 until label.length && !label[e - 1].isWhitespace() && !label[e].isWhitespace() && !label[e].wrapsAnywhere()
 }
 
 /** The one row that stays a switch: a privacy mode, not a thing drawn on the map. The row is the
