@@ -35,6 +35,14 @@ class InspectStateListsTest {
         override suspend fun landing(url: String): String = url + "(S(abc))/default.aspx"
     }
 
+    /** The map writes a branch behind a dash or in brackets, a list never does: such a word finds nothing ("district", Oklahoma City, 2026-12-26). */
+    @Test fun aSearchIsMadeWithTheNameNotWithItsBranch() {
+        for ((name, word) in listOf(
+            "Burger Punk - Paseo Arts District" to "punk", "Starbucks (Bricktown Canal)" to "starbucks", "Chick-fil-A \u2013 Memorial Road" to "chick", "A&W - Interstate" to "a&w",
+            "McDonald's" to "mcdonald", "The Saint John Alehouse" to "alehouse", "Pizza - Grill" to "pizza",
+        )) assertEquals(name, word, nameWord(name))
+    }
+
     @Test fun pennsylvaniaSaysInComplianceAndArkansasCountsObservations() = runBlocking {
         val pa = FormFake(form, listOf(page("pa")))
         val r = stateFormSources(pa).first { it.id == "us-pa-pda" }.lookup("Mama's Famous Pizza", "69 East Penn Avenue, Wernersville, PA 19565", 40.33, -76.08)!!
@@ -101,6 +109,14 @@ class InspectStateListsTest {
         assertEquals("2026-11-10", r.lastDate)
         assertEquals("https://foodscores.state.al.us/(S(abc))/default.aspx", http.posts[0].first)
         assertTrue("txtCity=Huntsville" in http.posts[0].second)
+    }
+
+    /** A reply that is no list is a failure, which is asked again, and never "not on the list", which is kept for a day. */
+    @Test fun wisconsinsRefusalIsNoMiss() = runBlocking {
+        for (reply in listOf("{\"error\":\"busy\"}", "<html>Forbidden</html>")) {
+            val r = runCatching { WisconsinSource(InspectionHttp { reply }).lookup("Qdoba", "1150 N Water St, Milwaukee, WI 53202", 43.0450, -87.9110) }
+            assertTrue(reply, r.exceptionOrNull() is InspectionFetchException)
+        }
     }
 
     @Test fun wisconsinAsksTheDepartmentOfTheCityAndStopsAtAHumanCheck() = runBlocking {

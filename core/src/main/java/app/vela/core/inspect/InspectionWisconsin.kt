@@ -68,7 +68,14 @@ internal class WisconsinSource(private val http: InspectionHttp, private val clo
         return SITES.filter { s -> fips in s.counties && (s.cities.isEmpty() || s.cities.any { c -> Regex(",\\s*" + Regex.escape(c) + "\\s*(?:,|$)").containsMatchIn(a) }) }.take(2)
     }
 
-    internal fun premises(reply: String): List<Premises> = (Json.parseToJsonElement(reply) as? JsonArray).orEmpty().mapNotNull { e ->
+    /** Anything but a list is a refusal, never an empty search. */
+    private fun list(reply: String): JsonArray = try {
+        Json.parseToJsonElement(reply) as? JsonArray
+    } catch (e: IllegalArgumentException) {
+        null
+    } ?: throw InspectionFetchException("no list")
+
+    internal fun premises(reply: String): List<Premises> = list(reply).mapNotNull { e ->
         val o = e as? JsonObject ?: return@mapNotNull null
         val address = o.at("Address").prim().orEmpty() + ", " + listOfNotNull(o.at("City").prim(), o.at("PostalCode").prim()).joinToString(" ")
         Premises(o.at("name").prim() ?: return@mapNotNull null, address, Double.NaN, Double.NaN, o.at("unid").prim() ?: return@mapNotNull null)
