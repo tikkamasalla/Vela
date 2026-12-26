@@ -50,6 +50,15 @@ class InspectIndicTest {
         assertEquals(InspectionStatus.PASS, r.status)
     }
 
+    /** Seen on 2026-12-26: the list writes "party center" without its r, which is no name, and the house stands 3 km outside the outline of its town. */
+    @Test fun aHouseJustOutsideItsTownIsFoundByItsWholeName() = runBlocking {
+        val bd = indicSources().first { it.id == "bd-bfsa" }
+        val name = "\u09b0\u09c1\u099a\u09bf \u09ac\u09bf\u09b2\u09be\u09b8 \u099a\u09be\u0987\u09a8\u09bf\u099c \u098f\u09a8\u09cd\u09a1 \u09aa\u09be\u09b0\u09cd\u099f\u09bf \u09b8\u09c7\u09a8\u09cd\u099f\u09be\u09b0"
+        assertEquals("B", bd.lookup(name, "9XHQ+7Q5, Jhalam, Bangladesh", 23.3782, 90.9894)?.grade)
+        assertNull(bd.lookup(name, "Bangladesh", 23.3782, 90.90)) // 12 km
+        assertNull(bd.lookup("\u09b0\u09c1\u099a\u09bf \u099a\u09be\u0987\u09a8\u09bf\u099c", "Bangladesh", 23.3782, 90.9894)) // one word of it only
+    }
+
     @Test fun theSameNameElsewhereOrAnotherHouseShowsNothing() {
         // Dhaka, far from the listed ones
         assertNull(bangladesh.ask("Hotel Zaman", 23.75, 90.38))

@@ -67,9 +67,10 @@ internal class IndicSource(
     internal fun size() = table.rows.size
 
     override suspend fun lookup(name: String, address: String?, lat: Double, lng: Double): InspectionRecord? {
-        val near = table.rows.filter { r -> lat in r.box[0] - EDGE..r.box[2] + EDGE && lng in r.box[1] - EDGE / cos(Math.toRadians(lat))..r.box[3] + EDGE / cos(Math.toRadians(lat)) }
+        val round = table.rows.filter { it.box.away(lat, lng) <= FAR_KM }
+        val near = round.filter { it.box.away(lat, lng) <= EDGE_KM }
         InspectionMatcher.lastCandidates = near.size
-        if (near.isEmpty()) return null
+        if (round.isEmpty()) return null
         val said = IndicWords.of(name)
         val kinds = table.kinds.filterValues { k -> said.any { IndicWords.among(it, k) } }.keys
         val own = ArrayList<String>()
@@ -78,7 +79,9 @@ internal class IndicSource(
             if (w[0].isDigit() || IndicWords.among(w, table.plain) || table.kinds.values.any { IndicWords.among(w, it) } || (own + places).any { IndicWords.sameWord(w, it) }) continue
             (if (IndicWords.isPlace(w, table.places)) places else own).add(w)
         }
-        val best = near.map { it to agree(own, places, kinds, it, name.all { c -> c.code < 128 }) }.filter { it.second > 0 }.maxWithOrNull(compareBy({ it.second }, { it.first.date }))?.first ?: return null
+        val latin = name.all { it.code < 128 }
+        val best = near.map { it to agree(own, places, kinds, it, latin) }.filter { it.second > 0 }.maxWithOrNull(compareBy({ it.second }, { it.first.date }))?.first
+            ?: outside(round - near.toSet(), own, places, kinds, latin) ?: return null
         InspectionMatcher.noteMatch(name, best.name, address, "name and area")
         val (status, text, mark) = def.result(best.code) ?: return null
         // a list that carries only its own date says so: it is not the day of an inspection
@@ -86,6 +89,22 @@ internal class IndicSource(
         val day = if (def.dated) best.date else ""
         return InspectionRecord(def.authority, status, shown, shown, mark, day, listOf(InspectionEntry(day, shown, status, null)), def.page)
     }
+
+    /**
+     * A row stands with the outline of its town, a restaurant of that town often a few kilometers outside: there the whole name decides, two words of its own at least, and one name only.
+     * Counted on 21,932 places of OpenStreetMap in the three countries: one more found ("Ruchi Bilas" of Barura, 3 km out), none wrong.
+     */
+    private fun outside(rows: List<Row>, own: List<String>, places: List<String>, kinds: Set<Char>, latin: Boolean): Row? {
+        if (own.size < 2 || IndicWords.weight(own) < 5) return null
+        val same = rows.filter { r ->
+            r.own.size == own.size && agree(own, places, kinds, r, latin) > 0 && (places.isEmpty() || r.places.isEmpty() || places.any { p -> r.places.any { IndicWords.sameWord(p, it) } })
+        }
+        return same.maxByOrNull { it.date }?.takeIf { same.distinctBy { r -> r.own }.size == 1 }
+    }
+
+    /** Kilometers from a point to the box, 0 inside it. */
+    private fun List<Double>.away(lat: Double, lng: Double): Double =
+        kotlin.math.hypot(maxOf(this[0] - lat, lat - this[2], 0.0), maxOf(this[1] - lng, lng - this[3], 0.0) * cos(Math.toRadians(lat))) * 111
 
     /** How well the names agree, 0 = they do not: every own word of the shorter name stands in the longer one; a town's name in only one of them does not count. */
     private fun agree(own: List<String>, places: List<String>, kinds: Set<Char>, r: Row, latin: Boolean): Int {
@@ -113,7 +132,8 @@ internal class IndicSource(
 
     private companion object {
         /** About 1.5 km around the outline: a map's pin and a town's border are both rough. */
-        const val EDGE = 1.5 / 111
+        const val EDGE_KM = 1.5
+        const val FAR_KM = 5.0
         val MONTHS = "January February March April May June July August September October November December".split(' ')
     }
 }

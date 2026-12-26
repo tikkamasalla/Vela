@@ -67,6 +67,21 @@ class InspectListedTest {
         for (n in listOf("VICTORINO'S", "EMBUTIDOS LA ANDALUZA DELI", "MCDONALD'S MACHALA")) assertTrue(n, names.any { it[0] == n })
     }
 
+    /** Seen on 2026-12-26: a place in Bangladesh was asked of India's register first. A capital asks its own country's sources only. */
+    @Test fun aCountryIsAskedOfItsOwnSourcesOnly() {
+        val all = FoodInspections.catalog(app.vela.core.safety.SafetyFetcher(app.vela.core.safety.OkHttpSafetyHttp()), InspectionHttp { null })
+        fun at(lat: Double, lng: Double) = all.filter { it.covers(lat, lng, null) }.map { it.id }
+        assertEquals(listOf("bd-bfsa"), at(23.7806, 90.4070)) // Dhaka
+        assertEquals(listOf("bd-bfsa"), at(24.8949, 91.8687)) // Sylhet
+        assertEquals(listOf("np-dftqc"), at(27.7089, 85.3206)) // Kathmandu
+        assertEquals(listOf("pk-kpfsa-star", "pk-pfa-star"), at(34.0080, 71.5785)) // Peshawar, by the line to Punjab
+        assertEquals(emptyList<String>(), at(6.9271, 79.8612)) // Colombo
+        assertTrue("in-fssai-hygiene" !in at(31.5204, 74.3587)) // Lahore
+        for ((lat, lng) in listOf(28.6139 to 77.2090, 22.5726 to 88.3639, 25.5788 to 91.8933)) assertEquals(listOf("in-fssai-hygiene"), at(lat, lng)) // New Delhi, Kolkata, Shillong
+        assertEquals(listOf("ec-arcsa"), at(-0.2202, -78.5123))
+        assertEquals(listOf("gu-dph"), at(13.4882, 144.7815)) // Tamuning
+    }
+
     @Test fun theListAnswersForItsCountryOnly() {
         assertTrue(ecuador.covers(-0.2202, -78.5123, null)) // Quito
         assertTrue(ecuador.covers(-0.7432, -90.3138, null)) // Puerto Ayora, Galapagos
