@@ -9972,6 +9972,9 @@ region and the car map keep z14.
 
 A basemap tile asked for twice at once (two sources over the same tiles, the car's map beside the phone's) is downloaded once:
 `offline/OneFetch`, an interceptor of MapLibre's HTTP client, has the second wait up to 6 s and hands it a copy of a 200.
+While a street tile is on its way, what else MapLibre asks the network for (place overlays, building overlays, imagery) waits:
+`offline/StreetsBeforeNames`, an interceptor of MapLibre's HTTP client, 2 s at most and 6 at a time. Letters and sprites do not
+wait, since a tile is drawn only once its names have theirs.
 Settings > Appearance > Map look (`MapLook.style`, pref `map_look`, default `liberty`) picks the
 style (`MapStyle`): Liberty is the Vela look, and Bright, Positron, Fiord and Black load as
 OpenFreeMap serves them (Black is OpenFreeMap's Dark style, named so in the app so it is not

@@ -52,6 +52,7 @@ object LocalBasemapTiles : Interceptor {
                     .addInterceptor(HoodTiles) // first: the tiles it merges come through the hooks below
                     .addInterceptor(StoreGate) // the streets of a start before everything else the map asks the network for
                     .addInterceptor(KeptIsGood) // "still good?" for an address that never changes, answered here
+                    .addInterceptor(StreetsBeforeNames()) // street tiles on their way go before names and overlays
                     .addInterceptor(this)
                     .addInterceptor(GlyphFallback.forApp { app.vela.core.config.VelaLinks.mapFonts() }) // the map's letters
                     .addInterceptor(OneFetch()) // a tile asked for twice at once is downloaded once
