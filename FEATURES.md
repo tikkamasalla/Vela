@@ -277,6 +277,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Places > "Safety notes" turns it off. The opt-in **Safety** map layer in Layers shades crime
   levels by zoom (country, city/municipality, US local agency, or street-level heat/cells) with
   category filter chips (`All`, `Violence`, `Theft`, `Car break-ins`) and tap-to-inspect.
+  Places > "Health inspections" turns it off. In the United States, department portals add Virginia, Tennessee,
+  Hawaii, Montana, Louisiana, Rhode Island, Cleveland, Toledo, Fort Worth, Charleston and more.
 
 ## Search
 
