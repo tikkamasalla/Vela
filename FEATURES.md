@@ -25,6 +25,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   are small dots. A tap opens the place by its Google id. Areas are kept for 30 days. Off, offline or without Google the
 - "Detailed map from Google" draws land, parks, water, airports, parking lots, building shapes and, zoomed far out, forests, deserts and snow from
 - "Detailed map from Google" draws land, parks, water, airports, parking lots, building shapes and, zoomed far out, forests, deserts, snow and the shading of the hills from
+- "Detailed map from Google" draws land, parks, water, airports, parking lots, borders and building shapes from
   map is OpenStreetMap's alone.
 - Roads draw at Google's widths: lines when zoomed out, near their real width from street zoom,
   with main roads wider than residential streets.
