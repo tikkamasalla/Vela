@@ -99,8 +99,8 @@ internal object GoogleAreas {
     /** One level's shapes, counted as their GeoJSON text would be ([GShapes.size]): about 4,000 outlines. */
     private const val MAX_CHARS = 1_600_000
     private const val PACKS_CHARS = 4_000_000
-    /** When, after new shapes, the map is looked at again: tiles stand within the first of these on a fast phone, and Vela's own streets, to be hidden, by the last. */
-    private val LOOKS_MS = longArrayOf(400L, 1_000L, 2_050L, 5_000L)
+    /** When, after new shapes, the map is looked at again: tiles stand within the first of these on a fast phone. */
+    private val LOOKS_MS = longArrayOf(400L, 1_000L, 2_050L)
 
     /** The layers of a level, bottom first: kinds in one layer never overlap, or lie in the right order in the tile. */
     private enum class Group(val kinds: List<String>) {
@@ -683,14 +683,13 @@ internal object GoogleAreas {
 
     /** At rest, once Google's are drawn: what lies under them ends just past the whole zoom in use. */
     private fun coverStreets(map: MapLibreMap, style: Style) {
-        if (finger || drive || !GoogleStreets.enabled(amoled) || SystemClock.uptimeMillis() < close.drawnAt) return
+        if (streetsOff.isNotEmpty() || finger || drive || !GoogleStreets.enabled(amoled) || SystemClock.uptimeMillis() < close.drawnAt) return
         val cam = map.cameraPosition
         val screen = screenOf(map, cam)
         if (screen == null || !streetsFill(cam.zoom, screen) || !close.made.whole(screen.grown(-0.05), cam.zoom) || !GoogleStreets.stands(style)) return
         val off = floor(cam.zoom).toFloat() + 0.001f
-        // At every rest, not once: Vela's own pavement and paint come in later than these streets on a new style (after satellite), and lay over them for good.
         for (l in style.layers) if (GoogleStreets.hides(l.id) && l.maxZoom > cam.zoom) {
-            streetsOff[l.id] = maxOf(streetsOff[l.id] ?: 0f, l.maxZoom)
+            streetsOff[l.id] = l.maxZoom
             l.maxZoom = off
         }
     }
