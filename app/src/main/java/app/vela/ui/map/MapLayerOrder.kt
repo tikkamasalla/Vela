@@ -260,7 +260,7 @@ object MapLayerOrder {
         // Over the places and under the search results; the picked one's route and stops lie under the vehicles.
         Group("moving vehicles", 167, prefixes = listOf("vela-live-")),
         // Over the places: someone who turned the cameras on wants to see them.
-        Group("search results", 170, setOf(MARKERS, "vela-stopnums", "vela-stop-preview-a", "vela-gpx-start")),
+        Group("search results", 170, setOf(MARKERS, "$MARKERS-rating", "$MARKERS-fuel", "vela-stopnums", "vela-stop-preview-a", "vela-gpx-start")),
         Group("pins", 175, setOf("vela-parking", "vela-saved", "vela-sv")),
         Group("drawing labels and points", 175, setOf("vela-shapes-label", "vela-shapes-area-label", "vela-shapes-dots")),
         Group("safety names", 175, SAFETY_NAMES.toSet()),
