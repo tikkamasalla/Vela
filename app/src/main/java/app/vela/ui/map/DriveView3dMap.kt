@@ -44,6 +44,9 @@ internal object Drive3dState {
     /** Meters along the drawn route, NaN when the maneuver is not on it. */
     @JvmField @Volatile var atM = Double.NaN
     @JvmField @Volatile var kind = DriveCamera3d.Kind.NONE
+    /** The posted limit of the road under the car (the view model writes it), and whether that road lets the view pull back. */
+    @JvmField @Volatile var limitKmh: Double? = null
+    private val openRoad = OpenRoad()
     /** How much of the 3D camera's aim is in, eased by the ticker, so the view neither jumps in nor out. */
     @JvmField var share = 0.0
 
@@ -66,7 +69,8 @@ internal object Drive3dState {
     }
 
     fun zoom(speed: Double, progressM: Double): Double =
-        if (walking.value) DriveCamera3d.walkZoom(atM - progressM) else DriveCamera3d.laneZoom(DriveCamera3d.zoom(speed, atM - progressM, kind), speed, lanes)
+        if (walking.value) DriveCamera3d.walkZoom(atM - progressM)
+        else DriveCamera3d.laneZoom(DriveCamera3d.zoom(speed, atM - progressM, kind, openRoad.update(speed, limitKmh)), speed, lanes)
 
     fun tilt(speed: Double, progressM: Double): Double =
         if (walking.value) DriveCamera3d.WALK_TILT else DriveCamera3d.tilt(DriveCamera3d.nearShare(speed, atM - progressM, kind) * (1 - lanes))
@@ -99,7 +103,8 @@ internal fun DriveView3dMap(style: Style?, sourceId: () -> String?, on: Boolean,
         runCatching { if (on) DriveLook3d.apply(st, dark, recolor) else DriveLook3d.clear(st) }.onFailure { android.util.Log.w("VelaDrive3d", "look: ${it.message}") }
     }
     LaunchedEffect(on, style, dark, route) {
-        val st = style ?: return@LaunchedEffect
+        // A switch of the map's look ends a style at once, before this effect restarts with the new one, and any call on the old one throws.
+        val st = style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
         if (!on || route.size < 2) { if (st.getSource(Overpasses3d.SRC) != null) Overpasses3d.remove(st); return@LaunchedEffect }
         runCatching { Overpasses3d.ensure(st, dark) }.onFailure { return@LaunchedEffect }
         val cum = withContext(Dispatchers.Default) { RouteProjection.cumulative(route) }
