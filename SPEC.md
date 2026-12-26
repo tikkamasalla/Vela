@@ -16355,6 +16355,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleLatinBeforeM` | 120 (`GoogleLatinNames.BEFORE_M`) | 20 to 300 | remote+adb | `NamingDials.kt` | meters before a step along the line that such a Google step may sit: Google puts a turn where its slip lane begins (4.2, LineNamer); also the end of the departure's stretch left out for the same reason |
 | `googleLatinDepartM` | 100 (`GoogleLatinNames.DEPART_M`) | 30 to 1000 | remote+adb | `NamingDials.kt` | meters of line the departure's street must share with a street Google names, by its departure or a step, to take that street's Latin name (4.2, LineNamer) |
 | `googleLatinNames` | 1 | switch | remote+adb | `NamingDials.kt` | a step onto a street the map names in a script other than Latin, and the departure's street, record Google's Latin name for it in `Route.roadNamesLatin`, which a reader who cannot read that script sees and hears (4.2, LineNamer; 9.2); 0 leaves the map's name |
+| `googleRailJp` | 1 | switch | remote+adb | `GoogleWays.kt` | Japan's railways as Google's tiles number them (6.5); 0 leaves them to the basemap |
 | `googleReqLog` | 0 | switch | adb-only | `VelaApp.kt` | logs every Google request's kind and host/path under `VelaGoogleReq` (without query parameters); read at launch |
 | `googleRingNotExit` | 1 | switch | remote+adb | `DirectionsDials.kt` | a step of Google's that takes a numbered exit of a junction (a roundabout named for its place) or leaves a parking lot is no exit (4.2, LineNamer); 0 leaves out only a step that says "roundabout" |
 | `googleRoadsFar` | 1 | switch | remote+adb | `GoogleRoads.kt` | Google's own roads from zoom 9 to 15.5 out of its tiles (6.5); 0 keeps the basemap's |
@@ -16363,6 +16364,8 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `googleTilePlaces` | 1 | switch | remote+adb | `GooglePlaces.kt` | places and names off Google's tiles (6.6); 0 leaves the place icons to "Place icons on the map" |
 | `googleTiles` | 1 | switch | remote+adb | `GTileSource.kt` | asks Google for vector tiles; 0 asks for none, and kept ones go on being drawn (3.9) |
 | `googleTilesPerAsk` | 96 (`GTileRequest.MAX_TILES`) | 1 to 96 | remote+adb | `GTileSource.kt` | tiles in one request at most (3.9) |
+| `googleWaterNames` | 1 | switch | remote+adb | `GoogleWays.kt` | names of waters along their course out of Google's tiles (6.5); 0 leaves them to the basemap |
+| `googleWays` | 0 | switch | remote+adb | `GoogleWays.kt` | 1 draws the railways, ferries and footpaths of Google's tiles in place of the basemap's (6.5) |
 | `gpsBrake` | 1 | switch | remote+adb | `VelaMapView.kt` | the drive arrow slows at the GPS speed's own trend when that brakes harder; 0 off |
 | `gpsBrakeBelow` | 20 | 0 to 40 | remote+adb | `VelaMapView.kt` | m/s under which `gpsBrake` acts |
 | `guideGaultMillau` | 1 | switch | remote+adb | `GuideAwardUi.kt` | restaurants show their Gault&Millau score (5.6, Restaurant guide awards); 0 asks nothing |
