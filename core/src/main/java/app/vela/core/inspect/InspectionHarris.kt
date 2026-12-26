@@ -69,7 +69,7 @@ internal class HarrisCountySource(private val http: InspectionHttp) : FoodInspec
     private suspend fun underAnotherZip(form: InspectionForm, word: String, name: String, address: String, at: LatLng): Premises? {
         val number = InspectionMatcher.addressKey(address)?.first?.takeWhile { it.isDigit() }?.takeIf { it.isNotEmpty() } ?: return null
         val same = premises(establishments(form.post(SEARCH_URL, numberBody(word, number), "application/json") ?: return null))
-            .filter { p -> InspectionMatcher.sameAddress(address, p.address) && p.address.split(", ").getOrNull(1)?.let { address.contains(it, ignoreCase = true) } == true }
+            .filter { p -> InspectionMatcher.sameAddress(address, p.address) && p.address?.split(", ")?.getOrNull(1)?.let { address.contains(it, ignoreCase = true) } == true }
         return InspectionMatcher.match(name, address, at, same)?.takeIf { same.count { o -> InspectionMatcher.sameBusiness(name, o.name) } == 1 }
     }
 
