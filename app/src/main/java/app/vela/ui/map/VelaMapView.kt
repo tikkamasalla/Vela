@@ -10415,6 +10415,7 @@ private fun ambientPins(id: String, overlap: Expression, vararg place: org.mapli
                 Expression.linear(), Expression.get("prominence"),
                 Expression.stop(0.0, 11f), Expression.stop(8.0, 14f),
             ),
+        ),
         // Google-style label placement. PREFER just to the LEFT of the icon; when that would
         // collide with a neighbor, FALL BACK to sitting UNDER the icon — text-variable-anchor
         // picks the first anchor (right = text left of point, top = text below point) that fits,

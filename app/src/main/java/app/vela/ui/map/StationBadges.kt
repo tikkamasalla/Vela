@@ -76,8 +76,6 @@ internal object StationBadges {
     }
 
     fun image(): Expression = byZoom { Expression.concat(Expression.literal(PREFIX), Expression.get("st"), Expression.literal("@$it")) }
-    /** The picture of [look] at the step in use from zoom 14 on. */
-    fun image(look: String) = "$PREFIX$look@2"
     fun gap(): Expression = byZoom { Expression.toNumber(Expression.get("g$it")) }
     /** The image of [look] at the closest step: what a sign's place holds until Google's picture is there. */
     fun closest(look: String): String = "$PREFIX$look@3"
