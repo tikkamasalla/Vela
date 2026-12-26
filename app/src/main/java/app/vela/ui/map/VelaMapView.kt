@@ -5676,6 +5676,8 @@ fun VelaMapView(
                     TouchGate.whenFree(mv, idleTrail) { idleWork[0]?.invoke() }
                 }
                 map.addOnCameraIdleListener { onCameraRest() }
+                // A tile the engine never finishes is found and made anew.
+                StuckTiles.watch(mv, map) { flightDepth[0] > 0 }
                 dpadHolder.value?.onMoveEnd = { onCameraRest() }
                 idleWork[0] = {
                     idleWorkAt[0] = android.os.SystemClock.elapsedRealtime()
@@ -6406,13 +6408,13 @@ fun VelaMapView(
             // the Liberty asset stands in for a look with no cache and is painted as the Vela look.
             val painted = offline?.painted ?: look.painted
             val builder = if (offline != null) {
-                StyleBuilder().fromJson(withLocalBasemap(context, offline.json, basemapArchive))
+                StyleBuilder().fromJson(RoadShields.bare(withLocalBasemap(context, offline.json, basemapArchive)))
             } else if (styleUri.startsWith("asset://")) {
                 // Bundled style JSON (Liberty re-pointed at Roboto glyphs). Its
                 // tile/sprite/glyph URLs are absolute, so it still loads keyless.
                 val json = context.assets.open(styleUri.removePrefix("asset://"))
                     .bufferedReader().use { it.readText() }
-                StyleBuilder().fromJson(withLocalBasemap(context, json, basemapArchive))
+                StyleBuilder().fromJson(RoadShields.bare(withLocalBasemap(context, json, basemapArchive)))
             } else if (styleUri.startsWith("file://")) {
                 // MapFonts' patched Liberty (live style re-pointed at the Roboto
                 // glyph host). Read + fromJson rather than trusting native file://
@@ -6420,7 +6422,7 @@ fun VelaMapView(
                 val f = java.io.File(styleUri.removePrefix("file://"))
                 val json = runCatching { f.readText() }.getOrNull()
                 if (json.isNullOrBlank()) StyleBuilder().fromUri(look.uri)
-                else StyleBuilder().fromJson(if (painted) app.vela.offline.HoodTiles.withSource(json) else json)
+                else StyleBuilder().fromJson(RoadShields.bare(if (painted) app.vela.offline.HoodTiles.withSource(json) else json))
             } else {
                 StyleBuilder().fromUri(styleUri)
             }
@@ -6430,6 +6432,7 @@ fun VelaMapView(
             map.loadStyle(builder) { style ->
                 styleRef = style
                 StyleSwitch.loaded(style)
+                StuckTiles.begin()
                 if (app.vela.offline.BasemapPick.mounts(basemapArchive)) {
                     // The local source goes in AFTER the style has loaded and the layers using it
                     // are re-attached, the order the places archives use; a source declared in the

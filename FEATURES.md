@@ -46,6 +46,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   what is drawn.
 - "Place names" (Default, More, Most) brings place names and icons in one or two zoom levels
   sooner.
+- A part of the map the map engine left unfinished, empty or in the other theme's colors, is noticed and
+  drawn again.
 - Tap a place, a house number or a building to open it. Long-press to drop a pin.
 - A tapped place, pin or house number opens in the layout it will keep: gray rows stand where the
   details land. A pin with no house at its point is titled with its coordinates.

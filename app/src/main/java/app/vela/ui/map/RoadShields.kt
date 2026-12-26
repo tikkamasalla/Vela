@@ -38,6 +38,21 @@ internal object RoadShields {
 
     private const val INTERSTATE_LAYER = "highway-shield-us-interstate"
     private val LAYERS = listOf("highway-shield-non-us", INTERSTATE_LAYER, MapLayerOrder.ROAD_SHIELD_US)
+
+    /**
+     * The style text without its own badge pictures, which [install] replaces under other names: a tile laid out with the style's
+     * own would still be asking for one the sprite lacks when it is laid out again, and never be finished ([StuckTiles]).
+     */
+    internal fun bare(json: String): String = runCatching {
+        val root = org.json.JSONObject(json)
+        val layers = root.getJSONArray("layers")
+        for (i in 0 until layers.length()) {
+            val layer = layers.getJSONObject(i)
+            if (layer.optString("id") in LAYERS) layer.optJSONObject("layout")?.remove("icon-image")
+        }
+        root.toString()
+    }.getOrDefault(json)
+
     /** Which roads each layer has: the style's own split, which places the three in order (US and state routes, interstates, the rest). */
     private val NETWORK = mapOf(
         "highway-shield-non-us" to """["match", ["get", "network"], ["us-highway", "us-interstate", "us-state"], false, true]""",
