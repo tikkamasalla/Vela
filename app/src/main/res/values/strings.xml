@@ -2309,6 +2309,7 @@
     <string name="source_registerca_hint">A hint when a shop there may have closed.</string>
     <!-- "May have closed · San Francisco business register": the register that says so -->
     <string name="place_maybe_closed">May have closed · %1$s</string>
+    <string name="settings_map_data_menu_words">Translated menus use food words from Open Food Facts (Open Database License), from JMdict by the Electronic Dictionary Research and Development Group and from CC-CEDICT (both CC BY-SA 4.0).</string>
     <string name="place_fuel_updated_today">Updated today</string>
     <string name="place_fuel_updated_yesterday">Updated yesterday</string>
     <plurals name="place_fuel_updated_days">
