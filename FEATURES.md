@@ -185,6 +185,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - A hotel's price per night from each booking site, for the dates and guests you pick.
 - A foreign name or address can be listened to, and stands in its own script too, to show to a driver.
 - "Find a table", customer parking, a hotel's amenities and similar hotels nearby.
+  signal too, once the language is downloaded in Settings > Offline maps. A menu keeps its layout: prices stay as
+  printed, names are shortened rather than cut off, and a tap on a text shows the original and the whole translation.
 - Buttons for Directions, Start, Call, Website, Save and Share, plus Order or Reserve where offered.
   The Order or Reserve page opens inside Vela, a partner on it in a browser tab, and closing it is back
   at the place. A page in another language can be translated where it stands.
