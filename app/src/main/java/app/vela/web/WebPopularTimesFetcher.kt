@@ -87,7 +87,7 @@ class WebPopularTimesFetcher @Inject constructor(
         val searchOn = searchOn()
         if (searchOn && !PageResourceRules.popularPageWanted(place)) return null
         val query = specificQuery(place)
-        val search = if (searchOn) {
+        val search = if (searchOn && !place.featureId.isNullOrBlank()) {
             searchWithRetry(query, shortSearchQuery(place)) { q, retry -> fetchSearchPage(place, q, wantLive, skipCache = retry) }
         } else SearchAnswer()
         val fromSearch = search.details
