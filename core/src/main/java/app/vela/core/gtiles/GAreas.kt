@@ -98,8 +98,8 @@ object GAreaJson {
     const val WARD = "L_WARD"
     val BORDERS = listOf(WARD, PROVINCE, PROVINCE_LONG, BORDER_OPEN, BORDER)
 
-    /** [json]: features joined by commas, empty when there is nothing to draw. [kinds]: the `c` values in it. */
-    class Pack(val json: String, val kinds: Set<String>) {
+    /** [shapes]: what there is to draw, possibly nothing. [kinds]: the `c` values in it. */
+    class Pack(val shapes: GShapes, val kinds: Set<String>) {
         /** It brings its own ground and covers whatever lies under it. */
         val solid: Boolean get() = BASE in kinds
     }
@@ -115,7 +115,7 @@ object GAreaJson {
     fun pack(t: GTile): Pack? {
         val kinds = t.areas.map { GAreaKind.of(it.type, t.z) }
         if (GAreaKind.LAND !in kinds) return null
-        val w = Out(t)
+        val w = Out()
         val e = t.extent
         // Close in, a tile that is all town without one building brings no ground: Google may have no houses in that country, and it would cover the map's own.
         // A smaller one ([YARD_TILES] up), where a yard without a house is nothing odd, does when it is not all town: the coarse level under it calls the whole place
@@ -147,7 +147,7 @@ object GAreaJson {
             }
         }
         for (name in GStreetNames.of(t)) w.named(GStreetNames.KIND, name.words, GStreetNames.CLASS, name.cls, name.path)
-        return Pack(w.sb.toString(), w.kinds)
+        return Pack(GShapes(t.z, t.x, t.y, t.extent, w.list), w.kinds)
     }
 
     /** A line of Google's that is no road: railway, ferry, footpath. Null: none of them, or one Google draws otherwise (a path with pavement of its own). */
@@ -166,9 +166,6 @@ object GAreaJson {
             else -> null
         }
     }
-
-    fun collection(packs: List<Pack>): String =
-        packs.filter { it.json.isNotEmpty() }.joinToString(",", "{\"type\":\"FeatureCollection\",\"features\":[", "]}") { it.json }
 
     /** A ring cut to the tile's square, one side after the other; empty when nothing is left. */
     internal fun clip(ring: IntArray, e: Int): IntArray {
@@ -275,68 +272,24 @@ object GAreaJson {
         return out
     }
 
-    private class Out(val t: GTile) {
-        val sb = StringBuilder(8 * 1024)
+    private class Out {
+        val list = ArrayList<GShapes.Shape>()
         val kinds = HashSet<String>()
-        private val n = (1L shl t.z).toDouble()
-        /** Decimals of a degree: 11 cm is a third of a unit at zoom 17, closer in it takes the centimeter; far out 11 m are a seventh of one. */
-        private val decimals = if (t.z <= 9) 4 else if (t.z <= 17) 6 else 7
-        private val scale = if (t.z <= 9) 10_000L else if (t.z <= 17) 1_000_000L else 10_000_000L
-        private var more = ""
+
+        /** One polygon is one shape: MapLibre fills a feature by its rings, so two overlapping polygons in one would cut each other out. */
+        fun polygon(kind: String, rings: List<IntArray>) {
+            kinds += kind
+            list += GShapes.Shape(kind, 3, rings)
+        }
+
+        fun lines(kind: String, paths: List<IntArray>, more: List<Pair<String, String>> = emptyList()) {
+            if (paths.isEmpty()) return
+            kinds += kind
+            list += GShapes.Shape(kind, 2, paths, more)
+        }
 
         /** A line with the words written along it (`n`) and, with [key], one more property. */
-        fun named(kind: String, words: String, path: IntArray) = named(kind, words, "", "", path)
-
-        fun named(kind: String, words: String, key: String, value: String, path: IntArray) {
-            val clean = buildString { for (c in words) when { c == '"' || c == '\\' -> append('\\').append(c); c < ' ' -> append(' '); else -> append(c) } }
-            more = ",\"n\":\"$clean\"" + if (key.isEmpty()) "" else ",\"$key\":\"$value\""
-            lines(kind, listOf(path))
-            more = ""
-        }
-
-        private fun open(kind: String, form: String) {
-            if (sb.isNotEmpty()) sb.append(',')
-            kinds += kind
-            sb.append("{\"type\":\"Feature\",\"properties\":{\"c\":\"").append(kind).append('"').append(more).append("},\"geometry\":{\"type\":\"").append(form).append("\",\"coordinates\":[")
-        }
-
-        /** One polygon is one feature: MapLibre fills a feature even-odd, so two overlapping polygons in one would cut each other out. */
-        fun polygon(kind: String, rings: List<IntArray>) {
-            open(kind, "Polygon")
-            rings.forEachIndexed { i, r -> if (i > 0) sb.append(','); path(r, close = true) }
-            sb.append("]}}")
-        }
-
-        fun lines(kind: String, paths: List<IntArray>) {
-            if (paths.isEmpty()) return
-            open(kind, "MultiLineString")
-            paths.forEachIndexed { i, r -> if (i > 0) sb.append(','); path(r, close = false) }
-            sb.append("]}}")
-        }
-
-        private fun path(r: IntArray, close: Boolean) {
-            sb.append('[')
-            for (i in r.indices step 2) { if (i > 0) sb.append(','); point(r[i], r[i + 1]) }
-            if (close) { sb.append(','); point(r[0], r[1]) }
-            sb.append(']')
-        }
-
-        private fun point(px: Int, py: Int) {
-            sb.append('[')
-            number((t.x + px / t.extent.toDouble()) / n * 360 - 180)
-            sb.append(',')
-            number(Math.toDegrees(atan(sinh(PI * (1 - 2 * (t.y + py / t.extent.toDouble()) / n)))))
-            sb.append(']')
-        }
-
-        /** Written by hand: a double's own text is slow and long. */
-        private fun number(v: Double) {
-            var k = (v * scale).roundToLong()
-            if (k < 0) { sb.append('-'); k = -k }
-            sb.append(k / scale).append('.')
-            val f = (k % scale).toString()
-            repeat(decimals - f.length) { sb.append('0') }
-            sb.append(f)
-        }
+        fun named(kind: String, words: String, path: IntArray) = lines(kind, listOf(path), listOf("n" to words))
+        fun named(kind: String, words: String, key: String, value: String, path: IntArray) = lines(kind, listOf(path), listOf("n" to words, key to value))
     }
 }

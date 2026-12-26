@@ -5024,6 +5024,8 @@ fun VelaMapView(
         }
         if (!mapInitRequested && mapRef == null) {
             mapInitRequested = true
+            // Which of the ground's made tiles are on the map (MadeTiles).
+            mv.addOnTileActionListener { op, x, y, z, _, _, source -> MadeTiles.heard(op, source, z, x, y) }
             mv.getMapAsync { map ->
                 // A road's badge is an image the style asks for by name, drawn here on demand for the country the map shows.
                 val signDensity = context.resources.displayMetrics.density
