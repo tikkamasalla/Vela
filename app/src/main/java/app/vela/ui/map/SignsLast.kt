@@ -6,7 +6,6 @@ import android.os.Looper
 import android.os.SystemClock
 import java.lang.ref.WeakReference
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.Layer
@@ -41,14 +40,14 @@ internal object SignsLast {
      *  a short flight and a way back to a place still on the map hold nothing. Main thread. */
     fun moved(map: MapLibreMap) {
         if (!flight.landed(map.cameraPosition.zoom) || held.isNotEmpty()) return
-        val style = map.style?.takeIf { it.isFullyLoaded } ?: return
+        val style = map.styleNow?.takeIf { it.isFullyLoaded } ?: return
         if (!drawn(map, style)) begin(map, style)
     }
 
     private val tick = object : Runnable {
         override fun run() {
             val map = on?.get() ?: return
-            val style = of?.get()?.takeIf { it.isFullyLoaded && it === map.style } ?: return
+            val style = of?.get()?.takeIf { it.isFullyLoaded && it === map.styleNow } ?: return
             if (over(SystemClock.uptimeMillis() - at) { drawn(map, style) }) { release(style); return }
             for (l in style.layers) if (sourceOf(l) in SOURCES && l.minZoom < OFF_ZOOM) { held[l.id] = l.minZoom; l.minZoom = OFF_ZOOM }
             main.postDelayed(this, TICK_MS)
