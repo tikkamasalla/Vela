@@ -1156,7 +1156,7 @@ fun VelaMapView(
     myBearing: Float?,
     myAccuracyM: Float? = null,
     mySpeed: Float? = null,
-    myFixRaw: LatLng? = null, // last accepted raw fix (pre low-pass), for the follow's dot
+    myFixRaw: LatLng? = null, // last accepted raw fix (pre low-pass), for the free-drive follow estimator
     mySpeedRaw: Float? = null, // THIS fix's own measurement (null = fix had none) — Kalman feed
     // Trip-replay time scale (1 = live). The recorded fixes arrive speedup× faster than real time
     // but carry REAL speeds, so all the puck's wall-clock physics (dead-reckon integration, blind
@@ -3403,8 +3403,8 @@ fun VelaMapView(
 
     // Free-drive follow (no route open, driveFollowing on): a per-frame ticker that does for
     // browsing what the nav ticker does for navigating - it OWNS the location source so the
-    // heading beam eases smoothly (killing the per-recomposition compass jitter) and holds the
-    // camera on the gliding dot, at the zoom, turn and tilt it finds (Google's TRACKING). Keyed on
+    // heading beam eases smoothly (killing the per-recomposition compass jitter) and glides the
+    // camera onto the live fix north-up (the user's own zoom, no tilt/rotation). Keyed on
     // driveFollowing so it only spins while the user is actually being followed; a pan drops the
     // flag and this relaunches into the reset branch, handing the source back to applyData.
     // Heading follow (the locate button's second tap): it lives inside the follow, and its sensor runs only while the app is on screen.
