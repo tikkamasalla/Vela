@@ -327,6 +327,7 @@ fun PlaceSheet(
     // (issue #792). The star's menu is declared here so the pill can reach the chooser beside it.
     val marked = isSaved || inAnyList
     var saveMenu by remember(sheetKey) { mutableStateOf(false) }
+    var saveFromPill by remember(sheetKey) { mutableStateOf(false) } // the menu opens at the button that was pressed: the header's or the pill
     // The listing's details fade in when a tap resolves, instead of popping in all at once.
     // While the tap is looked up, whatever the map's own data already knows shows at once (the
     // open-data category, address, phone, website and hours; user 2026-09-22) and Google's
@@ -629,7 +630,7 @@ fun PlaceSheet(
     // The save menu: the quick save, the lists, the note, the icon, the name, Home and Work; a drawn shape adds edit and
     // delete. D-pad-first via VelaMenu (docs/dpad.md).
     val saveItems: @Composable () -> Unit = {
-                    VelaMenu(expanded = saveMenu, onDismissRequest = { saveMenu = false }) {
+                    VelaMenu(expanded = saveMenu && !saveFromPill, onDismissRequest = { saveMenu = false }) {
                         // A drawn or imported line/area: it can be deleted from its list here.
                         if (place.id.startsWith("shape:")) item(stringResource(R.string.draw_edit)) { saveMenu = false; app.vela.ui.ShapeActions.edit?.invoke() }
                         if (place.id.startsWith("shape:")) item(stringResource(R.string.draw_delete)) { saveMenu = false; app.vela.ui.ShapeActions.delete?.invoke() }
@@ -714,7 +715,7 @@ fun PlaceSheet(
                 title = if (resolving) place.name else pinSheetTitle(place, stringResource(R.string.mapvm_dropped_pin)),
                 place = place, sheetKey = sheetKey, parked = isParking, ink = ink, dark = dark,
                 oneLine = expandedState.value && !landscapeSheet && tabKeys.size > 1 && tabRowY < bodyY,
-                marked = marked, onSave = if (app.vela.core.search.UnlocatedPlaces.has(place)) null else { { saveMenu = true } }, saveMenu = saveItems,
+                marked = marked, onSave = if (app.vela.core.search.UnlocatedPlaces.has(place)) null else { { saveFromPill = false; saveMenu = true } }, saveMenu = saveItems,
                 share = { SharePill(place, circle = true) }, onClose = onClose, full = landscapeSheet || expandedState.value,
                 modifier = Modifier.pointerInput(singleDetent) {
                     if (!singleDetent) sheetDragGestures(dragBy = { dragSheetBy(it) }, settle = { settleFromVelocity(it) })
@@ -774,8 +775,8 @@ fun PlaceSheet(
                     ActionPill(
                         if (marked) Sym.Bookmark else Sym.BookmarkBorder,
                         stringResource(if (marked) R.string.place_saved else R.string.place_save),
-                    ) { saveMenu = true }
-                    VelaMenu(expanded = saveMenu, onDismissRequest = { saveMenu = false }) {
+                    ) { saveFromPill = true; saveMenu = true }
+                    VelaMenu(expanded = saveMenu && saveFromPill, onDismissRequest = { saveMenu = false }) {
                         // A drawn or imported line/area: it can be deleted from its list here.
                         if (place.id.startsWith("shape:")) item(stringResource(R.string.draw_edit)) { saveMenu = false; app.vela.ui.ShapeActions.edit?.invoke() }
                         if (place.id.startsWith("shape:")) item(stringResource(R.string.draw_delete)) { saveMenu = false; app.vela.ui.ShapeActions.delete?.invoke() }
