@@ -455,7 +455,8 @@ private fun ViewerChromeLayer(
         }
         if (showList && listHint) ViewerCreditPill(
             stringResource(R.string.place_photo_list_hint),
-            Modifier.align(Alignment.BottomCenter).padding(bottom = if (caption != null) 148.dp else 100.dp, start = 24.dp, end = 72.dp).clickable(onClick = onList),
+            Modifier.align(Alignment.BottomCenter).padding(bottom = if (caption != null) 148.dp else 100.dp, start = 24.dp, end = 72.dp)
+                .dpadHighlight(CircleShape).clickable(onClick = onList),
         )
         OfflineAddonPrompt(onDismiss, Modifier.align(Alignment.BottomCenter).padding(bottom = 112.dp))
         // The credit: "Name · age" where a review has the photo, else its date, or the source of a photo not from Google.
