@@ -1162,7 +1162,8 @@ fun VelaMapView(
     routePolyline: List<LatLng>,
     routeColor: String,
     routeDashed: Boolean = false, // draw the route dashed (walking / biking), Google-style
-    doorTo: LatLng? = null, // a planned walk's or ride's destination: rings run to it from the route's end
+    doorTo: LatLng? = null, // a planned trip's destination: rings run to it from the route's end
+    doorFrom: LatLng? = null, // and its start: rings run from it to the route's beginning
     // The transit itinerary whose drill-down is open in the chooser (issue #233): its ride legs
     // draw as agency-colored lines through the stops with white stop dots, walk legs as dotted
     // links. Null = nothing drawn. The caller gates it to the open, non-navigating chooser — or
@@ -2547,10 +2548,10 @@ fun VelaMapView(
     // busier neighbor. The tile minzoom (bake) already leaves the long tail out of the z13-z16
     // tiles, so this is a cheap second cut on what the tile carries.
     RouteLightsPreviewEffect(styleRef, routePolyline, navMode)
-    RouteDoorEffect(styleRef, routePolyline, doorTo)
     // The picked line the bubbles stand on: the route, or the transit list's trip.
     val shapesNow = TransitShapes.version.intValue
     val bubbleLine = if (routePolyline.size >= 2 || transitPreview == null) routePolyline else remember(transitPreview, shapesNow) { TransitOverview.line(transitPreview) }
+    RouteDoorEffect(styleRef, routePolyline, doorTo, doorFrom)
     // Their own effect rather than applyData: they change with the route set, the selection, the
     // cards over the map and a camera at rest, never per recomposition.
     RouteBubblesEffect(
@@ -6765,6 +6766,8 @@ fun VelaMapView(
                     val covered = routeFrame.insetFor((routePolyline.hashCode() * 31 + alternates.size) * 31 + cameraLeftInsetPx * 13 + cameraTopInsetPx, cameraBottomInsetPx, map.height.toInt(), android.os.SystemClock.uptimeMillis())
                     val fp = fitPaddingBeside(map.width.toInt(), map.height.toInt(), cameraLeftInsetPx, TripFrame.topPx(cameraTopInsetPx, density.density), covered ?: cameraBottomInsetPx, TripFrame.marginPx(density.density), mapButtonsPx)
                     val bounds = builder.build()
+                    // The destination's pin stands above the end of the line.
+                    fp[1] += TripFrame.pinRoomPx(routePolyline.last().lat, bounds.latitudeNorth, bounds.latitudeSouth, density.density)
                     // A trip across a continent is framed whole too: its end alone says nothing about the way.
                     if (covered != null) runCatching {
                         flyToFit(map, bounds, fp)

@@ -2986,8 +2986,9 @@ private fun MapSurface(
         routeColor = if (saving) PowerSavingMap.ROUTE else if (state.navPaused) ROUTE_PAUSED_COLOR else if (app.vela.ui.DriveView3d.on.value && state.navigating && state.travelMode == app.vela.core.model.TravelMode.DRIVE) DriveLook3d.routeColor(mapDark) else routeTrafficColor(state.activeRoute),
         routeDashed = state.travelMode == app.vela.core.model.TravelMode.WALK ||
             state.travelMode == app.vela.core.model.TravelMode.BICYCLE,
-        doorTo = chooserDest?.location?.takeIf {
-            chooserUp && (state.travelMode == app.vela.core.model.TravelMode.WALK || state.travelMode == app.vela.core.model.TravelMode.BICYCLE)
+        doorTo = chooserDest?.location?.takeIf { chooserUp && state.travelMode != app.vela.core.model.TravelMode.TRANSIT },
+        doorFrom = (if (state.directionsReversed) state.selected?.location else state.directionsOrigin?.location ?: state.myLocation).takeIf {
+            chooserUp && state.travelMode != app.vela.core.model.TravelMode.TRANSIT
         },
         // Paused: one color end to end, no traffic colors over the lavender.
         routeTrafficSpans = if (saving || state.navPaused) emptyList() else routeTrafficSpans(state.activeRoute),
