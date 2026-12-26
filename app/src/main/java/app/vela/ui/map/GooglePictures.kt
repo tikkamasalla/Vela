@@ -15,6 +15,7 @@ import app.vela.core.data.NoGoogle
 import app.vela.core.data.google.BrowserHeaders.browserXhrHeaders
 import app.vela.core.data.google.GoogleRefusal
 import app.vela.core.gtiles.GPictures
+import app.vela.core.gtiles.GTileSource
 import app.vela.core.model.MapLabel
 import app.vela.core.net.GoogleUsage
 import app.vela.core.net.NoSession
